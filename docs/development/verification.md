@@ -4,6 +4,16 @@ Start with the published release below to identify available artifacts and their
 
 ## Current published coverage
 
+### Release 0.8.1
+
+[Release 0.8.1](https://github.com/inherent-design/reform/releases/tag/v0.8.1), source `0da4494bdf0dedf973ff6aadc9034c851f9afab1`, is public on GitHub. It simplifies seven validation, editor-availability, and time-transport feedback fallbacks and updates project, authoring, and operational documentation. Translation keys and arguments, diagnostic codes, public API, stored data, layout, and control behavior are unchanged.
+
+Local required checks, security, and a clean tagged-source reconstruction with task-output caching disabled pass. [Final Main checks](https://github.com/inherent-design/reform/actions/runs/49052188759) pass on Linux, Windows, and Intel macOS. All twelve distributions match the first stable local bytes across the three runners and the reconstruction. Configured security reports zero blocking findings, thirty reviewed supplied-host advisories, and zero secrets. [Draft preparation](https://github.com/inherent-design/reform/actions/runs/49053275252) repeats the security review and promotes the checked files without rebuilding.
+
+All sixteen public assets download anonymously and verify against both checksum sets; all archive CRCs pass. The source ZIP matches the tagged Git archive with UTC timestamps. Four independent headless consumers refresh dependencies from the public artifact-only URLs, verify the expected runtime hashes, and execute without a staged-Maven fallback. This wording-only patch adds no new native-game, physical-input, optical, or spoken-output qualification; earlier native results retain their original versions and limits.
+
+[Provider delivery](https://github.com/inherent-design/reform/actions/runs/49053530080) verifies all four Modrinth versions through authenticated metadata and exact files; anonymous project/version visibility remains unavailable. CurseForge accepts file IDs `10265265`, `10265267`, `10265270`, and `10265282` for NeoForge 1.21.1, Fabric 1.21.1, NeoForge 26.3, and Fabric 26.3, respectively. A [verification-only follow-up](https://github.com/inherent-design/reform/actions/runs/49053873493) holds all four because the original uploads remain unobservable in the catalog; it performs no replacement upload. Their public availability and moderation outcome are unconfirmed. Durable receipts retain the accepted identities for later reconciliation.
+
 ### Release 0.8.0
 
 [Release 0.8.0](https://github.com/inherent-design/reform/releases/tag/v0.8.0), source `e6343d230893ade14e66abf999e7a87fcfd844af`, is public on GitHub. It includes the explicit preview-presentation API, delayed loading feedback, optional sections, revised fact icons/tooltips, and the focused navigation/preparation corrections below. [Migration](../migration.md#preview-presentation-api) owns the source changes.
@@ -55,7 +65,7 @@ The [first delivery](https://github.com/inherent-design/reform/actions/runs/4800
 
 ## Project and interface consistency candidate
 
-`0.8.1-dev.2` is an unpublished consistency candidate. It reorganizes discovery and maintainer guidance, repairs source-example and availability references, and simplifies seven English feedback fallbacks. The original translation keys, interpolation arguments, diagnostic codes, public API, stored data, and control behavior remain unchanged. Public installation coverage above still refers to 0.8.0.
+`0.8.1-dev.2` was qualified as an unpublished consistency candidate before release 0.8.1 above. It reorganizes discovery and maintainer guidance, repairs source-example and availability references, and simplifies seven English feedback fallbacks. The original translation keys, interpolation arguments, diagnostic codes, public API, stored data, and control behavior remain unchanged. The following evidence belongs to that candidate rather than the later stable release.
 
 Local `./gradlew --no-daemon --max-workers=2 spotlessApply check build` passes on the selected ARM macOS host. Both core codec test tasks and all four native-classpath test tasks execute; their XML reports contain 4,184 execution entries, zero failures/errors, and thirty existing target-specific skips. These entries include alternate codec runs rather than 4,184 distinct tests. The gate also passes 131 repository tool tests, 280 pinned shared-workflow tests, packaged consumers, and the twelve distributions.
 
