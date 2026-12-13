@@ -44,4 +44,4 @@ A declared native child suspends the original managed flow. Its admitted return 
 
 Adding an ordinary child alone cannot impose modality on arbitrary foreign controls. The caller retains its own currentness checks and must suppress direct background callbacks while `hasModalLayer()` is true. Closing the mount does not close the borrowed owner or editor. Neither host path calls a removed foreign screen's renderer or double-ticks a parent.
 
-See [verification](verification.md#modal-host-extension) for tested targets, native evidence, and limits. Match the API minimum and exact private-candidate admission recorded in the immutable handoff; a broader runtime range does not supply missing methods.
+See [verification](verification.md#modal-host-extension) for tested targets, native evidence, and limits. Declare the API minimum used by the integration and its separate [runtime admission policy](runtime-admission.md). A broader installed range does not supply methods missing from the selected build.

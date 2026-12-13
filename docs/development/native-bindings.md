@@ -4,11 +4,9 @@ Portable client APIs use `design.inherent.reform.minecraft.client`. A `ClientReg
 
 NeoForge consumers create `NeoForgeClientRegistration.of(modBus, container)` from `design.inherent.reform.neoforge.client`. Fabric consumers create `FabricClientRegistration.of(container)` from `design.inherent.reform.fabric.client`, using their actual Fabric Loader container. Construct these on the physical client before native setup. The Fabric binding checks that its supplied container is the actual registered instance. Neither binding selects itself from foreign classes; Connector cannot cause a second bootstrap.
 
-Pass the registration to the ordinary factories:
+Pass the registration to the ordinary client factories. [ClientExample](../../examples/native/src/main/java/example/reform/ClientExample.java) supplies complete construction, imports, and the actual host/service bindings.
 
-See the [complete maintained example](../../examples/native/src/main/java/example/reform/ClientExample.java) for construction, imports, and the actual host/service bindings.
-
-These calls register bounded metadata. They perform no source IO, register no keys and invent no effective values. [Client files](client-files.md) owns file formats, initialization and application semantics; [native keys](native-keys.md) owns actual Controls persistence. Caller-owned backends remain usable through the same form and operation APIs.
+Factory calls register bounded metadata. They perform no source IO, register no keys and invent no effective values. [Client files](client-files.md) owns file formats, initialization and application semantics; [native keys](native-keys.md) owns actual Controls persistence. Caller-owned backends remain usable through the same form and operation APIs.
 
 ## Construction and activation
 

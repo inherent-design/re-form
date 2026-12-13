@@ -1,5 +1,7 @@
 # Verification
 
+Start with the published release below to identify available artifacts and their measured scope. Later sections preserve original candidate, failure, and family-specific evidence; they are not a list of current installation pins.
+
 ## Current published coverage
 
 ### Release 0.8.0
@@ -50,6 +52,16 @@ The first verification-only follow-up retained those IDs while processing was in
 The operational correction selects [shared tooling 0.2.1](https://github.com/inherent-design/mc-mod-workflows/releases/tag/v0.2.1), exact source `7b2c5ef1aad695d3b81b7bb13a196ef157a274ef`. Local required checks and [three-host checks plus security](https://github.com/inherent-design/reform/actions/runs/48042246151) pass. All twelve distributions remain byte-exact with the published files. The corrected complete provider plan equals the original, including all eight identities, digests, metadata, and hashes. All twenty prior provider receipts and the prior release receipt retain their Git blob identities; only the four new CurseForge receipts were added. The public tag, assets, and Modrinth IDs are unchanged.
 
 The [first delivery](https://github.com/inherent-design/reform/actions/runs/48007958700) verified three Modrinth targets and retained an accepted NeoForge 1.21.1 ID after a receipt refusal. [Verification-only reconciliation](https://github.com/inherent-design/reform/actions/runs/48009187826) verified that fourth ID without another upload. CurseForge stopped before entry because extraction lost the existing catalog-secret binding. Explicit caller mapping now restores that binding; the correction also verifies receipts at GitHub’s acknowledged commit. The original failed read responses were not retained, so the demonstrated mutable-branch read vulnerability is not asserted as their historical cause.
+
+## Project and interface consistency candidate
+
+`0.8.1-dev.2` is an unpublished consistency candidate. It reorganizes discovery and maintainer guidance, repairs source-example and availability references, and simplifies seven English feedback fallbacks. The original translation keys, interpolation arguments, diagnostic codes, public API, stored data, and control behavior remain unchanged. Public installation coverage above still refers to 0.8.0.
+
+Local `./gradlew --no-daemon --max-workers=2 spotlessApply check build` passes on the selected ARM macOS host. Both core codec test tasks and all four native-classpath test tasks execute; their XML reports contain 4,184 execution entries, zero failures/errors, and thirty existing target-specific skips. These entries include alternate codec runs rather than 4,184 distinct tests. The gate also passes 131 repository tool tests, 280 pinned shared-workflow tests, packaged consumers, and the twelve distributions.
+
+Markdown formatting, local links, the registered source excerpt, generated wrappers, Actionlint, and changelog integration checks pass. A fresh configured dependency scan reports zero blocking findings and thirty existing reviewed host advisories; source-secret scanning reports zero matches. Lower-severity filtering and supplied-host ownership retain the limits in [security policy](../../SECURITY.md).
+
+The review follows reconstructed author and maintainer tasks against current source, not a blind user study. It launches no game and adds no new optical, physical-input, spoken-output, Linux, Windows, Intel macOS, hosted, or public-release qualification. Historical native and publication results retain their original artifacts and limits. Shared automation remains pinned to public mc-mod-workflows 0.2.1; no upstream implementation change was needed.
 
 ## Preview presentation candidate
 

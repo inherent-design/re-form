@@ -1,6 +1,6 @@
 # Build a component picker
 
-Use a source-backed picker inside a mounted component or generated field. [Reference sources](references.md) owns lookup and source admission; this guide owns component assembly. The examples are fragments using previously declared field, source, and role bindings.
+Use a source-backed picker inside a mounted component or generated field. [Reference sources](references.md) owns lookup and source admission; this guide owns component assembly. The linked source example supplies the field, source, and role bindings used by this guide. Start with an existing [host](components.md) and its original editor when binding a document field.
 
 ## A small horizontal choice
 
@@ -36,6 +36,6 @@ For a mounted native field, the overload taking `parts.binding()` and the exact 
 
 See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformPickerChecks.java) for construction, imports, and the actual host/service bindings.
 
-This example deliberately leaves the original canonical field family attached. It does not implement the final collapsed manual-ID/control-surface policy. The lazy content creates no controller/source before expansion. The managed assembly owns its visible driver, not the borrowed source or document. Field aliasing, additional editors, fake enum shapes, or another native input are unnecessary.
+The example supplies both workflow and standalone field surfaces, including an original-input disclosure and native completion. Inspect the particular factory used by your entry rather than combining their declarations. The controller belongs to the original field scope; expansion mounts its retained picker content. The managed assembly owns its visible driver, not the borrowed source or document. Field aliasing, additional editors, fake enum shapes, or another native input are unnecessary.
 
 List paging demand comes from actual navigation/scroll gestures, outside painting. A refresh may preserve a key event when the same generation and exact item remain present; keyboard activation additionally requires the same controlled active key. Removed, changed, disabled, or different-generation items refuse. This permits Enter during harmless page/status updates without allowing stale option callbacks.

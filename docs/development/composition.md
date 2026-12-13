@@ -18,7 +18,7 @@ Use the [quickstart](getting-started.md) to create the initial form. Declare rel
 
 `FormPresentation.withLayout(FormLayout)` adds immutable local declarations. `FormLayout.Row` declares two or three distinct sibling leaf paths in their displayed order. `FormLayout.Group` declares a titled box, optional localized help, and one to 128 sibling fields or subtrees. Direct scalar and reference controls can share rows, including defaulted booleans. Other defaulted values use structural override editors and belong in groups rather than direct rows. Layout paths retain their real identities; labels do not rename them.
 
-See the [complete maintained example](../../examples/native/src/main/java/example/reform/NumericExample.java) for construction, imports, and the actual host/service bindings.
+[NumericExample](../../examples/native/src/main/java/example/reform/NumericExample.java) declares numeric rows, groups, and ranges over its original settings owner.
 
 An explicit numeric `FormPresentation.Range` already supplies its endpoint relationship and group. Do not also declare a `Row` for those endpoints. A surrounding layout group may contain the complete range. A related row or range cannot cross sibling group boundaries. Layout admission checks declared shapes without decoding values, constructing defaults, or reading sources. Owner validation still checks the actual complete candidate.
 
@@ -36,7 +36,7 @@ Use existing catalog field help or the field's `.help` translation for an inline
 
 The API supplies `FormPresentation.FieldText` for an actual static field path. Use `withFieldText(List<FieldText>)` to declare natural captions and help independently of structural catalog sections. One root section can therefore retain catalog/search for a flat feature form without declaring a section per field. `RowLabels` remains for dynamic row captions. Field text does not add catalog entries, reorder fields, alter codecs/defaults, create an editor, or grant authority.
 
-See the [complete maintained example](../../examples/native/src/main/java/example/reform/NumericExample.java) for construction, imports, and the actual host/service bindings.
+[PlatformFieldTextChecks](../../examples/platform/src/main/java/example/reform/platform/PlatformFieldTextChecks.java) supplies exact field captions, purpose keys, supplemental help, and a root catalog.
 
 The four-argument constructor derives the help key by appending `.help` to the caption key; the five-argument constructor accepts a separate help key. The complete constructor also accepts supplemental help. Resource translations replace the declared caption or purpose fallback, while supplemental facts are appended unchanged. Callers own those facts' localization and snapshot freshness. Native control labels/help, navigation/search, guarded information, review, conflict, import, and batch field captions use this same presentation. Wrapper parts retain their owning field's text; a distinct nested field does not inherit its parent's caption. Existing generated keys remain the fallback.
 
@@ -110,7 +110,7 @@ The breadcrumb draws ancestors as text links, muted `>` separators, and the high
 
 `ClientWorkflowLayout.Placement.inSection(Section)` frames selected paths with a stable content-box ID, native title, and help. `Section.withEyebrow(Component)` supplies a short context label above the box when useful. Navigation categories and content sections are separate declarations. Several placements may expose different fields from one retained document; a content box does not create a new save scope.
 
-See the [complete maintained example](../../examples/native/src/main/java/example/reform/NumericExample.java) for construction, imports, and the actual host/service bindings.
+[PlatformWorkspaceChecks](../../examples/platform/src/main/java/example/reform/platform/PlatformWorkspaceChecks.java) places original document fields into explicit content sections.
 
 Section placements must remain contiguous within an owner page. Reusing a section ID requires the same title and help. Aliases and ancestor/child selections still mount one actual control once, and retain the same actor, history, and source checks. Different owners retain different source identities even when their field paths match. Preserve meaningful source and application differences in labels and help instead of using a box to imply a transaction.
 

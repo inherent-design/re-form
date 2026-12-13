@@ -34,7 +34,7 @@ These exact coordinates supply no implicit conversion to `TimeCurve.Sample`, nat
 
 ## Original transport observations and requests
 
-Unpublished development-31 source adds `UiTimeTransport<S>` over one cached `UiRead<Source<S>>` and the original `UiCommand<Seek<S>>`. It creates no settings document, playhead setter, clock, worker, evaluator, or export queue. Its constructor admits the command's declared dependencies and same-root source before allocating a child scope.
+`UiTimeTransport<S>` borrows one cached `UiRead<Source<S>>` and the original `UiCommand<Seek<S>>`. It creates no settings document, playhead setter, clock, worker, evaluator, or export queue. Its constructor admits the command's declared dependencies and same-root source before allocating a child scope.
 
 `Source` retains the original source/authority stamp, exact time domain, optional current processed position, optional latest native request, and at most one tracked owned outcome. An observation names its optional caller UUID, source-scoped generation, exact target, explicit phase, optional position observed at settlement, and report. Foreign native requests may have no attributable caller. `request(expectedStamp, caller)` matches both the original source and caller identity, preferring the retained owned outcome. Matching target values do not prove identity or completion. Settlement requires its own exact processed-target witness; the current playhead may advance afterward. Pending, held, superseded, failed, and unknown outcomes retain their distinct meanings.
 

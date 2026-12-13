@@ -60,7 +60,7 @@ A field family provides `label`, `description`, `control`, and `feedback` descri
 
 The controlled `nativeExpanded` binding uses the ordinary retained disclosure policy. A collapsed native input is unavailable through `ClientTextInput`, even while the field's guarded picker may still stage an explicit choice. Reopening retains the original buffer and control lifetime. Qualification of raw text, caret, focus, pending receipts, and actual closure is separate from the structural surface contract; this is not autocomplete or arbitrary field hosting.
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformTypedEditorExample.java) for construction, imports, and the actual host/service bindings.
+[PlatformPickerChecks](../../examples/platform/src/main/java/example/reform/platform/PlatformPickerChecks.java) demonstrates a field-owned control surface, original input, and completion binding.
 
 Field components share one form-owned `UiLimits.STANDARD` aggregate root, rather than multiplying the payload allowance for every field. Their local state survives native reflow and temporary hiding while the same owner/session/path remains. Hidden attachments cannot dispatch; removed paths, replaced sessions, and form closure retire their scopes. Cleanup closes the presentation root and leaves domain ownership to the existing editor lifecycle. A separately declared native adapter or dedicated editor cannot also declare this component for the same field. The API provides the explicit single-contribution option below; it preserves the original field parts and native input lifetime.
 
@@ -68,7 +68,7 @@ Field components share one form-owned `UiLimits.STANDARD` aggregate root, rather
 
 `ClientFieldComponent.withNativeControl(adapter, content)` declares one adapted field contribution, registered intact with the existing `withComponent`. The form mounts the adapter through its ordinary bounded native-control pipeline and supplies that root through `parts.control`. The content arranges the same field's required label, original control, and feedback, including measured frames or clips. Neither factory runs during declaration. It creates no second owner, draft, responder, or save action.
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformTypedEditorExample.java) for construction, imports, and the actual host/service bindings.
+[PlatformClipControlChecks](../../examples/platform/src/main/java/example/reform/platform/PlatformClipControlChecks.java) composes an adapted native control with the original field label and feedback.
 
 The adapter still owns native child input, narration, and consumed-event behavior; it cannot replace a borrowed input's responder. Existing native tree, geometry, currentness, synchronization, fallback, and disposal rules remain in force. `controlSurface` is a competing control strategy and refuses for an adapted contribution. Nested native contributions and delegating this registration marker from an unrelated component also refuse. Separate `withControl` plus field/section declarations remain conflicts in either order. Section-wide adapted composition is not added by this factory. [Verification](verification.md) records the actual qualified targets and limits.
 
@@ -92,7 +92,7 @@ An explicit `FieldEdit.Typed` scalar choice uses `DraftEdit.SelectScalar` with t
 
 The component receives `ClientSectionParts<T>`. Its `fields()` preserves the generated section's declared order; `field(path, exactType)` returns that field's actual `ClientFieldParts`, requiring its exact declared type. Every field must contribute its own label, control, and feedback exactly once. A section admits one to sixty-four scalar/reference fields from one owner. Overlapping section declarations, dedicated editors, and competing field components or adapters refuse before attachment.
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformTypedEditorExample.java) for construction, imports, and the actual host/service bindings.
+[PlatformTypedEditorExample.sectionForm](../../examples/platform/src/main/java/example/reform/platform/PlatformTypedEditorExample.java) composes two fields from the same definition and retained editor.
 
 This lets two field-owned picker surfaces and one complete-draft preview share their original form panel, scroll owner, aggregate UI budget, and editor. `parts.editor()` borrows the actual retained editor when the host has one; it never creates another wrapper. `parts.graphics(limits, maximumViews)` borrows that workflow's aggregate graphics service without preparing anything. A standalone form without that service refuses with `ui.preview_host_unavailable`; this API does not invent a standalone preview host.
 

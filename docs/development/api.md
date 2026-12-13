@@ -22,7 +22,7 @@ The derivation defaults to 32 type-depth levels, 1,024 compiled record fields, 4
 
 A library API update does not bump a document version or rewrite a file. `SchemaHistory` declares explicit typed evolution; [versioned configuration](versioned-configuration.md) owns classification, migration, recovery, and format limits. Ordinary exact-version schemas retain their strict selector.
 
-See the independently built [headless example](../../examples/headless/src/main/java/example/ReviewProfile.java) for a complete example. It uses the locally staged `design.inherent:reform` publication, rather than source-set/project access. Its optional references are plain retained values; a real resolver is not implemented by this example.
+See the independently built [headless example](../../examples/headless/src/main/java/example/ReviewProfile.java) for a complete example. It resolves the neutral API from each combined `design.inherent:reform-<loader>-<game>` publication, without source-set/project access or a game launch. Its optional references are plain retained values; a real resolver is not implemented by this example.
 
 ## Declared field defaults
 

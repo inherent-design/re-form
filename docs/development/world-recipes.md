@@ -30,9 +30,9 @@ When the view is only a projection, supply an owned defaults loader as the last 
 
 Each recipe owner retains up to eight distinct default revisions and reuses an admitted revision within its session. It refuses further new revisions and releases the retained inputs on successful admission or closure. The raw draft carries a small identity and source description. Session and native-context checks bind that identity to its real owner. A successful admission ends the old basis history and keeps subsequent field edits under the newly admitted recipe. The bounds are an identity count and a domain input contract, with heap and latency depending on the supplied compiler inputs.
 
-`WorldRecipe.importCatalog(sources)` supplies this actual recipe definition's standard bounded value/envelope import formats. `screen(title, catalog)` declares those admitted sources on the same generated form; it checks the exact definition before constructing a view. For example:
+`WorldRecipe.importCatalog(sources)` supplies this actual recipe definition's standard bounded value/envelope import formats. `screen(title, catalog)` declares those admitted sources on the same generated form; it checks the exact definition before constructing a view.
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformWorldDefaultsChecks.java) for construction, imports, and the actual host/service bindings.
+[PlatformWorldDefaultsChecks](../../examples/platform/src/main/java/example/reform/platform/PlatformWorldDefaultsChecks.java) supplies the defaults owner, recipe, registered import source, and their actual host/service bindings.
 
 The defaults document and creation recipe may have different logical IDs while their explicitly declared import format admits compatible authored values. No conversion is inferred from matching Java class names or filesystem paths. Target constraints still validate the whole imported candidate.
 

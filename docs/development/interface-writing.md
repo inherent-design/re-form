@@ -57,8 +57,12 @@ Use native Components and narration paths. Retain errors and recovery informatio
 
 Keep interpolation arguments, plural forms, units, and sentinel meanings intact. Group labels, controls, help, and status in the same measured entry. Check long translations and narrow/high-scale layouts when copy changes geometry; do not reduce the font to conceal an overflow.
 
+Use short paragraphs, usually one or two sentences, and finish one point before introducing the next. Put an ordinary task before specialized recovery or implementation detail.
+
 Use complete, direct sentences for explanations and concise phrases for labels. Apply Oxford commas to English lists. Prefer ordinary punctuation to dramatic asides, marketing claims, and repeated caveats. Follow each locale's grammar rather than copying English word order.
 
 ## Review
+
+Review one operation from its actual source facts through labels, tooltips, command output, and narration. Distinguish what was requested, captured, saved, applied, and verified; a populated display fixture does not prove that the real producer supplies those observations.
 
 Check related labels, tooltips, command output, and narration together. Verify that text matches permissions, source observations, effect timing, and recovery behavior. Run formatting and link checks for documentation; use affected compilation/tests when changing executable strings or tooling. Native layout, input-method, and spoken-output claims require their own observations; a copy edit does not establish them.

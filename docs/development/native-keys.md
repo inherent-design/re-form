@@ -26,6 +26,12 @@ NeoForge exposes its actual modifier set and conflict-context identities. Minecr
 
 Minecraft 1.21.1 admits its actual GLFW keysym/scancode ranges and zero-based mouse buttons. Minecraft 26.3 uses SDL physical keyboard scancodes and one-based mouse buttons; its parser, capture and viewport paths use those native constants. Release-only macOS Fn/scancode 63 filtering applies only to 1.21.1. These representations are not interchangeable across games.
 
+### Translate generated row labels
+
+The ordinary generated form uses the same field-caption keys as other settings. Its key is `<namespace>:settings/<document-path>/fields/<mapping-name>`, escaping `%` as `%25` and `/` as `%2F` within each path segment. For document `example:controls` and mapping `key.example.action`, declare `example:settings/controls/fields/key.example.action` in the mod's language file; append `.help` for its purpose text.
+
+The native key-capture dialog separately uses the mapping's original Minecraft translation key. Supplying that key alone does not label the generated row. Keep both translations where needed rather than renaming a mapping, document, or Options entry.
+
 ## Observe and prepare
 
 `session(access)` supplies the common `DocumentSession` interface used by `EditorActor` and `DocumentActions`. Sessions retain actual context/access and have bounded lifetimes. The standard owner admits 64 mappings, 64 sessions and sixteen queued operations, with a 256 KiB native-source read bound. Conflict review separately admits at most 4,096 native Controls entries. Consumers may explicitly choose other supported bounds. No file is initialized during construction or browsing.

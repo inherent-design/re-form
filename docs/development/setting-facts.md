@@ -10,11 +10,7 @@ See the [complete maintained example](../../examples/platform/src/main/java/exam
 
 `ClientForm.withEntryFacts(map)` and `SettingsScreen.withEntryFacts(map)` attach static declarations before activation. Navigation aliases retain them. Paths must identify actual declared fields; collection and optional fields remain supported. Structured declarations have one owner per field. An explicit structured declaration supersedes that field's older text-only metadata in the native row; it does not mutate the original metadata object.
 
-For live status, use `FormEntryFacts.of(definition, paths, (path, editorView) -> facts)`. Attach it directly with `SettingsScreen.withEntryFacts(binding)` or alongside the existing owner Information provider:
-
-This fragment assumes an existing `ClientFormOptions<T>` named `existingOptions` and the owner's callbacks. Use the returned options when constructing the form.
-
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformSettingFactsChecks.java) for construction, imports, and the actual host/service bindings.
+For live status, use `FormEntryFacts.of(definition, paths, (path, editorView) -> facts)` and attach it with `SettingsScreen.withEntryFacts(binding)`. The example supplies this binding alongside the original Information provider; neither creates another editor or source lookup.
 
 The callback runs on the native owner thread during initialization or ticks, outside rendering, searching, tooltips, and narration. It receives the actual editor's immutable cached view. Read that view and already-published owner observations. Do not perform IO, validate the whole configuration, invoke application, or enter another writer. Keep work bounded; this is an observation callback, not an asynchronous task launcher. Equal facts do not request a new layout.
 

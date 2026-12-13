@@ -1,8 +1,10 @@
-# Publishing
+# Use and publish re:form artifacts
+
+Resolve a released library from GitHub assets, or qualify and promote a new release from checked source. Consumer dependency setup and maintainer delivery are separate tasks; neither requires copying the publisher into a consumer.
 
 ## Identity and artifacts
 
-Display name is **re:form**. Repository and mod ID are `reform`; Java packages use `design.inherent.reform`. `gradle.properties` owns the library version. [Native targets](development/platform-targets.md) owns version-specific names, dependency pins and update procedures.
+The display name is **re:form**, the repository and mod ID are `reform`, and Java packages use `design.inherent.reform`. Select a game/loader combination from [native targets](development/platform-targets.md); its matrix and pins determine filenames and dependencies. `gradle.properties` supplies the library version.
 
 Source builds check four selected game/loader products and stage twelve files under `build/distributions/`.
 
@@ -16,7 +18,7 @@ The separate development core JAR is for headless development. Minecraft supplie
 
 ## Consumer resolution
 
-The release assets supply an artifact-only Ivy repository for Gradle. Resolve an exact qualified build version and verify the selected installed combined JAR. An application's installed admission window is a separate contract under [runtime admission](development/runtime-admission.md): a checked API floor, bounded stable family, qualifier guards, and exclusions can admit compatible updates without changing the build pin. NeoForge metadata must still declare `reform` as required on the sides using its APIs. For a target-specific release, the Maven module identifies the lane while the asset pattern uses its actual filename. Substituting `[artifact]` for the fixed `reform` filename prefix would request a nonexistent file.
+Resolve an exact release from GitHub's artifact-only Ivy repository. The following Gradle fragment selects NeoForge 1.21.1; set `reform_version` to the published version your project has selected. Keep the fixed `reform` filename prefix, since substituting `[artifact]` would request a nonexistent asset.
 
 ```groovy
 def reformVersion = providers.gradleProperty('reform_version').get()
@@ -37,9 +39,13 @@ dependencies {
 }
 ```
 
-Set `reform_version` to an available release selected for your project. This example selects NeoForge 1.21.1; use the chosen target's module and game/loader filename together for another target. Fabric 1.21.1's remapping build uses `modImplementation`; unobfuscated Fabric 26.3 uses its ordinary `implementation` dependency. These build choices are separate from the installed mod identity. [Verification](development/verification.md#current-published-coverage) records public availability and checked resolution.
+For another target, change the module and game/loader filename together. Fabric 1.21.1's remapping build uses `modImplementation`; unobfuscated Fabric 26.3 uses its ordinary `implementation` dependency. These build choices are separate from the installed mod identity. [Verification](development/verification.md#current-published-coverage) records public availability and checked resolution.
 
-Compare the resolved JAR against the release checksum. Native mods can use a nontransitive dependency because Minecraft supplies DFU and Gson. The artifact-only repository does not read the supplied POM. Headless consumers must also declare the selected game's exact DFU and Gson inputs from the [target pins](development/platform-targets.md), admitting `com.mojang` from `https://libraries.minecraft.net/` and other dependencies from Maven Central. `verifyPublicConsumer` exercises every target through both its staged Maven metadata and its release-shaped artifact-only repository. The latter has no staged-Maven fallback and declares those serialization dependencies explicitly. These local checks do not establish public upload availability.
+Compare the resolved JAR against the release checksum. Declare `reform` as required in loader metadata on the sides using its APIs. Native mods can use a nontransitive dependency because Minecraft supplies DFU and Gson. The artifact-only repository does not read the supplied POM. Headless consumers must also declare the selected game's exact DFU and Gson inputs from the [target pins](development/platform-targets.md), admitting `com.mojang` from `https://libraries.minecraft.net/` and other dependencies from Maven Central. `verifyPublicConsumer` exercises every target through both its staged Maven metadata and its release-shaped artifact-only repository. The latter has no staged-Maven fallback and declares those serialization dependencies explicitly. These local checks do not establish public upload availability.
+
+Keep the build pin separate from installed [runtime admission](development/runtime-admission.md). A checked API floor, bounded stable family, qualifier guards, and exclusions can admit an update attempt without changing the engineering pin. Admission alone does not establish that an update was tested.
+
+### Try an unpublished candidate
 
 For an unpublished trial, `./gradlew :<target>:publishMavenJavaPublicationToStagingRepository` creates the selected target's local Maven publication under `build/repository/`. A coordinate is immutable from its first local publication, including an internal or failed check build. Select a new development version before changing product bytes; retain original binaries, sources, and POMs, and verify the consumer's actual resolved hash. A named or remapped runtime can differ from its original Maven input: retain its actual archive identity and class-resource witnesses separately. Keep machine-local repositories out of release builds. Publish re:form before releasing a consumer that requires it.
 
@@ -76,7 +82,7 @@ GitHub release intent and per-asset results live on `provider-publications` in a
 
 ## Provider projects
 
-[release-providers.json](../release-providers.json) owns the public Modrinth and CurseForge project IDs. Scripts can import this JSON directly; these identifiers do not require an environment file or mise environment settings. Upload credentials belong in the organization-provided Actions secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`.
+[release-providers.json](../release-providers.json) owns the public Modrinth and CurseForge project IDs. Scripts can import this JSON directly; these identifiers do not require an environment file or mise environment settings. Credentials stay in the configured Actions secrets or local credential tooling. [Provider credentials](development/provider-promotion.md#credentials) distinguishes upload access from CurseForge catalog-read access and gives the actual environment roles.
 
 The provider-only workflow promotes existing published release assets without rebuilding. It starts on GitHub release publication or manual tag selection and retains durable per-target receipts. [Provider promotion](development/provider-promotion.md) owns configuration, credentials, planning, safe resumption, and public verification. Upload acceptance, moderation approval, and verified public availability remain separate observations; current live qualification belongs in verification.
 
@@ -86,7 +92,9 @@ Producer main compilation processes the complete source set when it runs: javac 
 
 `org.gradle.caching=true` enables Gradle's native task-output cache. A cacheable `Test` task with matching declared inputs restores its results without launching the test JVM. This works across fresh checkouts, unlike workspace-only `UP-TO-DATE` checks. Test inputs explicitly include OS, architecture, and the selected Java runtime and vendor, in addition to Gradle's test classes, classpath, and task configuration. Different targets and codec runtimes retain separate tasks and classpaths. Native game journeys, external services, and undeclared custom task effects are not automatically reusable test results.
 
-CI uses the pinned Gradle action's enhanced provider to retain Gradle User Home, including its local build cache, in GitHub Actions cache. This public repository reuses state across source-only changes without enabling a Develocity backend, Build Scan upload, or predictive test selection. Cache storage and eviction follow the repository's configured GitHub policy. Eviction can cause misses, and restoring dependencies still costs time. No second cache action should compete for the same Gradle User Home.
+CI uses the pinned Gradle action's enhanced provider to retain Gradle User Home, including its local build cache, in GitHub Actions cache. Reuse does not enable a Develocity backend, Build Scan upload, or predictive test selection.
+
+GitHub's cache policy controls storage and eviction. Eviction can cause misses, and restoring dependencies still costs time. Do not add a competing cache action for the same Gradle User Home.
 
 A fresh cache must execute tests once before later identical tasks can hit it. Use `--no-build-cache --rerun-tasks` when qualification explicitly requires fresh execution, and retain the actual command and task outcomes. Security scanning remains fresh even when compilation and tests are reused. Clean reproducibility checks disable task-output caching separately.
 
@@ -94,7 +102,7 @@ See [Gradle task caching](https://docs.gradle.org/current/userguide/build_cache.
 
 ## Dependency and adapter maintenance
 
-Renovate proposes version-catalog, Gradle wrapper, mise tool and GitHub Actions updates on a weekly schedule. Merges are manual. Its custom manager also tracks the explicit Trivy version in the workflow. The native version pin and consumer data formats remain deliberate release choices.
+Renovate uses the reviewed shared preset plus local dependency rules. It proposes version-catalog, Gradle wrapper, mise tool, and GitHub Actions updates during the configured weekly window, with three open PRs and no automerge. Trivy remains explicitly pinned in `mise.toml`, which Renovate can review through its mise manager. The shared preset leaves tooling upgrades to the explicit reviewed pin-and-wrapper procedure above. Native game versions and consumer data formats remain deliberate release choices.
 
 | Changed boundary                     | Required review and affected checks                                                                                                                                                                                                       |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -108,6 +116,12 @@ Renovate proposes version-catalog, Gradle wrapper, mise tool and GitHub Actions 
 
 Renovate keeps CI Java major changes explicit and leaves the Minecraft-owned DFU version under manual platform review. Mojang does not publish a Maven version index for that dependency. The formatter version in the catalog has an explicit Maven extraction rule; review its updates together with Spotless. Other proposed updates still require manual merge and the affected checks above.
 
-`tools/security.init.gradle` resolves separate inventories for the neutral core and every checked native target under `build/security/<project>/gradle.lockfile`. Runtime and test classpaths are included, together with the explicit 26.3 native runtime where supplied by the build adapter. These inventories include game/loader-provided libraries; their presence does not mean those libraries are bundled into re:form. `--write-locks` also emits an empty settings-catalog lock, which is ignored as a scan artifact. The regular build keeps its declared dependency resolution. CI generates the inventories in the checked Linux build and passes those exact artifacts to the security workflow, avoiding another cold dependency download. Scheduled and manual security runs resolve their own inventories. Trivy scans them for vulnerabilities and scans the source tree for secrets, skipping generated runs and caches. [Security reporting](../SECURITY.md) owns applicability boundaries and the exact provided-runtime classification policy. Reviewed provided-runtime findings remain visible as advisories under `security-policy.json`. Unclassified or library-owned HIGH/CRITICAL findings, source secrets, scanner errors and incomplete inventories still fail release qualification. The security job retains raw scanner JSON and the ownership summary. Publishing a mod does not authorize replacing the host's libraries.
+`tools/security.init.gradle` resolves separate inventories for the neutral core and every checked native target under `build/security/<project>/gradle.lockfile`. Runtime and test classpaths are included, together with the explicit 26.3 native runtime where supplied by the build adapter. These inventories include game/loader-provided libraries; their presence does not mean those libraries are bundled into re:form. `--write-locks` also emits an empty settings-catalog lock, which is ignored as a scan artifact. The regular build keeps its declared dependency resolution.
+
+CI generates the inventories in the checked Linux build and passes those exact artifacts to the security workflow, avoiding another cold dependency download. Scheduled and manual security runs resolve their own inventories.
+
+Trivy scans them for vulnerabilities and scans the source tree for secrets, skipping generated runs and caches. [Security reporting](../SECURITY.md) owns applicability boundaries and the exact provided-runtime classification policy.
+
+Reviewed provided-runtime findings remain visible as advisories under `security-policy.json`. Unclassified or library-owned HIGH/CRITICAL findings, source secrets, scanner errors and incomplete inventories still fail release qualification. The security job retains raw scanner JSON and the ownership summary. Publishing a mod does not authorize replacing the host's libraries.
 
 Keep credentials in the host or CI credential mechanism. In-game settings continue to use their declared files and native owners.

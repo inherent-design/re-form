@@ -1,6 +1,8 @@
 # Preview composition and changing poses
 
-The source-branch and changing-frame APIs are implemented and qualified within the published family. The immutable presentation declaration is a source-breaking development update, with separate [presentation qualification](../development/verification.md#preview-presentation-candidate). [Graphics verification](../development/verification.md#graphics-composition) retains the earlier exact source/frame evidence. [Preparation](../development/previews.md), [rendering](../development/preview-rendering.md), and [mounted controls](../development/component-previews.md) own their current contracts.
+The published 0.8 API includes source branches, changing frames, and immutable presentation declarations. The presentation declaration replaces the 0.7 positional helpers without changing stored settings. [Published coverage](../development/verification.md#current-published-coverage), [original presentation qualification](../development/verification.md#preview-presentation-candidate), and [graphics verification](../development/verification.md#graphics-composition) retain their distinct source and runtime evidence.
+
+[Preparation](../development/previews.md), [rendering](../development/preview-rendering.md), and [mounted controls](../development/component-previews.md) describe current construction.
 
 The extension allows an applied baseline to remain visible while a candidate is invalid, animates prepared geometry without allocating a complete graphic for every pose, and exposes a small semantic description at viewport focus. It uses the existing host, renderer, source capture, subjects, camera, ledgers, and render-use lifetime. It supplies no animation evaluator, world simulation, visual interpretation, or second settings owner.
 
@@ -90,7 +92,9 @@ Routine waits reserve no additional content row and retain no earlier image. Mea
 
 ## Implementation and verification
 
-Implement source branches/coordinator first, prepared changing-mesh data and frame ports next, grouped native installation after that, then semantic descriptions and examples. Preserve static/draft/loaded entry points through the same machinery. Reconcile actual exported signatures and current-vs-planned docs before candidate freeze; reserve a new private coordinate before changed product bytes. The current candidate and historical qualification remain immutable.
+Source branches, prepared changing-mesh data, frame ports, grouped native installation, and semantic descriptions use the same original host machinery. Preserve static, draft, and loaded entry points when changing any of these layers.
+
+Before freezing another candidate, reconcile exported signatures, guides, examples, and the affected acceptance cases below. Reserve a new private coordinate before changing product bytes, and preserve historical artifacts and qualification.
 
 | ID     | Required observation                                                                                                                                                                                                                   |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
