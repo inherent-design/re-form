@@ -1152,8 +1152,8 @@ final class ReviewView<T> extends MetadataView implements ClientInspection {
         notice =
             validationMatches()
                 ? checked.report().valid()
-                    ? text("valid", "The actual owner accepted validation.")
-                    : text("invalid", "The actual owner reported validation issues.")
+                    ? text("valid", "Validation passed.")
+                    : text("invalid", "Validation found issues.")
                 : text(
                     "validation_other",
                     "Validation belongs to another draft version; refresh the view.");
@@ -1224,10 +1224,10 @@ final class ReviewView<T> extends MetadataView implements ClientInspection {
       return operation.snapshot().cancellationRequested()
           ? text("draining", "Cancellation requested; waiting for current work to finish.")
           : validating
-              ? text("validating", "Validating with the actual owner…")
-              : text("preparing", "Preparing the identified view…");
+              ? text("validating", "Validating values…")
+              : text("preparing", "Preparing values…");
     if (notice != null) return notice;
-    if (!wasAvailable) return text("unavailable", "This editing owner is unavailable.");
+    if (!wasAvailable) return text("unavailable", "This editor is unavailable.");
     return review == null
         ? text("waiting", "Refresh the view to inspect observed values.")
         : wasCurrent

@@ -249,7 +249,7 @@ public final class UiTimeTransport<S> implements AutoCloseable {
                   if (!prepared.source().stamp().equals(current.source().stamp()))
                     throw new PolicyRefusal(
                         "transport.source_changed",
-                        "The replay changed. Use its current transport.");
+                        "The transport source changed. Use its current state.");
                   if (!current.availability().available())
                     throw new PolicyRefusal(current.availability().report());
                   return new Seek<>(prepared.source().stamp(), caller, target);

@@ -54,7 +54,7 @@ final class TimeTransportWidget extends NativeChoiceWidget implements NativeCapt
   static Component usage(TimeTransportParts<?> parts) {
     return Component.translatableWithFallback(
         "reform.ui.transport_usage",
-        "Drag to request replay positions continuously. Filled marker: processed position; outlined marker: pending request. Outside the visible time span, no new target is requested; capture continues. Left/Right seek by %s; Shift uses %s. Home/End request the visible endpoints. Escape ends local scrubbing; entered seeks continue. This does not edit keys, save, or cancel native work.",
+        "Drag to request positions continuously. Filled marker: processed position; outlined marker: pending request. Outside the visible time span, no new target is requested; capture continues. Left/Right seek by %s; Shift uses %s. Home/End request the visible endpoints. Escape ends local scrubbing; entered seeks continue. This does not edit keys, save, or cancel native work.",
         exact(parts.keyStep()),
         exact(parts.fineStep()));
   }
