@@ -2,6 +2,19 @@
 
 <!-- git-cliff: end of header -->
 
+## 0.8.1
+
+### Fixes
+
+- **ui:** Clarify validation and transport feedback
+
+### Documentation
+
+- Record public 0.8.0 qualification
+- Confirm approved 0.8.0 provider files
+- Reconcile project and operational guidance
+- Add project-page description with full links
+
 ## 0.8.0
 
 ### Features
