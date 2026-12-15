@@ -37,6 +37,10 @@ Use `FormSpec` for typed labels/control/layout declarations and `registerMenu(sp
 
 Initialization completion concerns configuration, not the availability of a title screen, player, world or rendering resources. A completion observer can start an explicit retry immediately. The attempt being completed releases its tracking slot before invoking observers, so shutdown retains and settles a newer pending retry instead of stranding it.
 
+`Status.initializationReceipt()` reports persistence, application, and saved-revision facts. `READY`, an unchanged file, or newly created defaults alone cannot determine whether domain resources need reloading.
+
+For resources generated during initial loading, observe successful native completion and compare the qualified, live generation's consumed revision with the current saved revision. Reuse a matching publication; request corrective work for an actual mismatch. Keep this startup reconciliation separate from explicit reload or recovery actions and retain source, failure, and lifetime checks.
+
 Unexpected setup, owner-construction or completion-observation exceptions keep the document unavailable and log the original cause with its document ID and lifecycle stage. Structured policy refusals retain their supplied report without becoming unexpected-error log entries. User-facing reports do not expose source content or substitute effective defaults. A setup cleanup exception is retained as suppressed context on the original failure.
 
 Native client setup supplies the actual client executor and loader root. Missing validated factory data is created once through the shared file owner's create-if-absent initialization. Existing valid data is read unchanged; malformed/unreadable/unsupported data is retained with an error. The new-JSON location/envelope remain `config/<mod-id>/<document-key>.json` and `{schemaVersion, values}`. Existing/custom bindings retain their declared paths and representations. No helper adds an environment/JVM/launcher settings-value provider.
