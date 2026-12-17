@@ -2,6 +2,10 @@
 
 Use the matching source tag and artifact when updating. Keep the exact build pin separate from the installed runtime window, and qualify the APIs and behaviors your integration uses. [Runtime admission](development/runtime-admission.md) owns floors, stable families, qualifier guards, and private exceptions; [publishing](publishing.md#consumer-resolution) owns dependency resolution.
 
+## Workflow content selection in 0.9 development
+
+The 0.9 development API changes the `ClientWorkflowLayout.Placement` and `Group` record shapes. Migrate placements to typed `FormSelection` declarations, and select direct task pages explicitly when needed. The [workflow migration guide](development/client-workflows.md#migrate-a-field-only-placement) gives the constructor, accessor, and navigation changes. Stored schemas, values, and whole-document command scope stay with their original owners. Consumers of this API need the 0.9 floor and a qualified artifact; the [verification record](development/verification.md#workflow-content-selection-development) distinguishes development checks from public availability.
+
 ## Preview presentation API
 
 The 0.8 preview presentation API is a source break from 0.7. Replace no-argument and positional-height preview helpers with one immutable `PreviewPresentation`, selected before mounting:
