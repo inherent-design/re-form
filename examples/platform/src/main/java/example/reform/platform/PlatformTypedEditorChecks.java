@@ -63,6 +63,8 @@ final class PlatformTypedEditorChecks implements PlatformFormProbe.Scene {
   private CompletableFuture<NavigationAttempt.Result> navigation;
   private design.inherent.reform.operation.OperationHandle<?> undo;
   private Button pressed, retired;
+  private EditBox documentInput;
+  private String documentOriginal;
   private byte[] before;
   private int stage;
   private long frame;
@@ -247,10 +249,23 @@ final class PlatformTypedEditorChecks implements PlatformFormProbe.Scene {
                       form.route(),
                       PlatformTypedEditorExample.DEFINITION,
                       (scope, owner, state) ->
-                          design.inherent.reform.minecraft.client.ui.Views.text(
+                          design.inherent.reform.minecraft.client.ui.Views.column(
                               "details",
-                              Component.literal("Shared owner details"),
-                              Component.empty())));
+                              List.of(
+                                  design.inherent.reform.minecraft.client.ui.Views.text(
+                                      "title",
+                                      Component.literal("Shared owner details"),
+                                      Component.empty()),
+                                  design.inherent.reform.minecraft.client.ui.Views.component(
+                                      "original-label",
+                                      (branch, ignored) ->
+                                          owner
+                                              .field(
+                                                  branch,
+                                                  PlatformTypedEditorExample.DEFINITION.field(
+                                                      "label", String.class))
+                                              .standard("field"),
+                                      0)))));
         ClientWorkflowLayout layout = null;
         if (sectionMode)
           layout =
@@ -526,9 +541,42 @@ final class PlatformTypedEditorChecks implements PlatformFormProbe.Scene {
           showInspector(true);
           advance(180);
         } else {
-          closeAssociatedOwner();
-          finishClose();
+          documentInput =
+              (EditBox) editor.form().fieldControl(PlatformTypedEditorExample.LABEL).orElseThrow();
+          check(
+              "document component mounts the original visible native input",
+              documentInput.visible && documentInput.active);
+          documentOriginal = documentInput.getValue();
+          replace(workflow.screen(), documentInput, documentOriginal + " detail");
+          frame = PlatformFrameObservations.sequence();
+          stage = 185;
         }
+      }
+      case 185 -> {
+        if (editor.busy() || PlatformFrameObservations.sequence() - frame < 4) return false;
+        check(
+            "borrowed document input edits the original draft without saving",
+            editor.dirty()
+                && documentInput.getValue().equals(documentOriginal + " detail")
+                && editor.form().fieldControl(PlatformTypedEditorExample.LABEL).orElseThrow()
+                    == documentInput
+                && Arrays.equals(before, source()));
+        stage = 90;
+        driver.capture("typed-document-field.png", () -> stage = 186);
+      }
+      case 186 -> {
+        undo = editor.actions().undo(EntryPoint.GUI);
+        stage = 187;
+      }
+      case 187 -> {
+        if (!undo.snapshot().terminal() || editor.busy()) return false;
+        check(
+            "original Undo restores the borrowed input and source remains untouched",
+            !editor.dirty()
+                && documentInput.getValue().equals(documentOriginal)
+                && Arrays.equals(before, source()));
+        closeAssociatedOwner();
+        finishClose();
       }
       case 180 -> {
         if (!settled()) return false;

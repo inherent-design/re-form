@@ -22,6 +22,9 @@ import net.minecraft.client.gui.components.AbstractWidget;
  * family requires exactly one label, control, and feedback part; description is optional.
  */
 public final class ClientFieldParts<V> {
+  /** An internal identity minted once by the retained native editor, never by a view. */
+  static final class Origin {}
+
   /**
    * An opaque field-owned surface. Its native-input slot is supplied by the form, not the caller.
    */
@@ -81,6 +84,7 @@ public final class ClientFieldParts<V> {
   }
 
   private final UiScope owner;
+  private final Origin origin;
   private final FieldBinding<?, V> binding;
   private final UiText label, description;
   private final String anchor;
@@ -133,6 +137,31 @@ public final class ClientFieldParts<V> {
       Supplier<Optional<ClientTextInput>> input,
       String anchor,
       ClientControlAdapter nativeAdapter) {
+    this(
+        owner,
+        binding,
+        label,
+        description,
+        controls,
+        nativeControls,
+        input,
+        anchor,
+        nativeAdapter,
+        null);
+  }
+
+  ClientFieldParts(
+      UiScope owner,
+      FieldBinding<?, V> binding,
+      UiText label,
+      UiText description,
+      Supplier<List<AbstractWidget>> controls,
+      Supplier<List<AbstractWidget>> nativeControls,
+      Supplier<Optional<ClientTextInput>> input,
+      String anchor,
+      ClientControlAdapter nativeAdapter,
+      Origin origin) {
+    this.origin = origin;
     this.anchor = anchor;
     this.nativeAdapter = nativeAdapter;
     this.owner = Objects.requireNonNull(owner);
@@ -245,6 +274,10 @@ public final class ClientFieldParts<V> {
 
   boolean belongsTo(UiScope root) {
     return owner == root && owner.isOpen();
+  }
+
+  boolean belongsTo(UiScope root, Origin expected) {
+    return expected != null && origin == expected && owner.isOpen() && root.contains(owner);
   }
 
   ClientFieldParts<V> nativeBorrower(

@@ -94,7 +94,9 @@ public final class ClientCustomView<S> {
   /**
    * Associate a lazy component with one declared form route and exact document schema. Navigation
    * reuses the existing editor/load lane; construction enters no owner or source. Discarding that
-   * editor ends this component lifetime, including its retained local state.
+   * editor ends this component lifetime, including its retained local state. Canonical fields
+   * borrowed through that editor may use the supplied scope or its live component descendants. Each
+   * presented field still needs its original label, control, and feedback.
    */
   public static <T, S> ClientCustomView<S> documentComponent(
       ViewKey<S> key,
@@ -149,16 +151,16 @@ public final class ClientCustomView<S> {
       // The component host drains these cached observations on its update boundary. Do not rebuild
       // the native tree reentrantly inside an in-progress semantic action.
       var state = new ClientViewState<>(initial, context, () -> {});
-      return new CustomView(
-          context,
-          MountedUiTree.open(
-              context,
-              componentLimits,
-              component != null
-                  ? component
-                  : (scope, value) -> ownedComponent.build(scope, editor, value),
-              state),
-          focus);
+      UiComponent<ClientViewState<S>> content =
+          component != null
+              ? component
+              : (scope, value) -> ownedComponent.build(scope, editor, value);
+      var tree =
+          ownedComponent == null
+              ? MountedUiTree.open(context, componentLimits, content, state)
+              : MountedUiTree.document(
+                  context, componentLimits, content, state, editor.presentation().fieldOrigin());
+      return new CustomView(context, tree, focus);
     }
     var state = new ClientViewState<>(initial, context, changed);
     var content = Objects.requireNonNull(factory.open(context, state));

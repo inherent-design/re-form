@@ -61,6 +61,12 @@ import net.minecraft.network.chat.MutableComponent;
 
 /** Generated recursive native form over the same admitted owner/operation services. */
 final class SettingsView<T> extends FormView implements SettingsForm<T> {
+  private final ClientFieldParts.Origin fieldOrigin = new ClientFieldParts.Origin();
+
+  ClientFieldParts.Origin fieldOrigin() {
+    return fieldOrigin;
+  }
+
   private record Control(
       AbstractWidget widget,
       Consumer<String> display,
@@ -338,7 +344,8 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
                   : Optional.empty();
             },
             key(ref.path()),
-            nativeAdapter(ref.path()))
+            nativeAdapter(ref.path()),
+            fieldOrigin)
         .nativeBorrower(active -> borrowNativeField(scope, ref.path(), active));
   }
 

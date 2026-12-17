@@ -38,6 +38,244 @@ class ClientFieldPartsTest {
   @TempDir Path directory;
 
   @Test
+  void documentMountBorrowsOriginalFieldAtRootOrLiveDescendantWithoutAnotherWriter()
+      throws Exception {
+    try (var h = new Host(directory)) {
+      var before = java.nio.file.Files.readAllBytes(h.path);
+      for (boolean nested : List.of(false, true)) {
+        var seen = new AtomicReference<ClientFieldParts<String>>();
+        try (var tree =
+            document(
+                h,
+                scope -> {
+                  var field = h.parts(nested ? scope.child("retained") : scope);
+                  seen.set(field);
+                  return field.standard("field");
+                })) {
+          assertTrue(tree.failure().isEmpty());
+          var field = seen.get();
+          assertSame(h.actions.schema(), field.binding().identity().schema());
+          assertEquals(h.actions.context(), field.binding().identity().context());
+          var result =
+              field
+                  .binding()
+                  .edits()
+                  .invoke(
+                      new design.inherent.reform.presentation.ui.FieldEdit.Typed<>(
+                          "document change"));
+          assertInstanceOf(
+                  design.inherent.reform.presentation.ui.UiActionResult.Pending.class, result)
+              .operation()
+              .completion()
+              .toCompletableFuture()
+              .join();
+          tree.refresh(false);
+          assertEquals("document change", field.state().snapshot().value().value().orElseThrow());
+          h.actions.undo(EntryPoint.GUI).completion().toCompletableFuture().join();
+          tree.refresh(false);
+          assertEquals("original", field.state().snapshot().value().value().orElseThrow());
+          assertArrayEquals(before, java.nio.file.Files.readAllBytes(h.path));
+        }
+        assertThrows(PolicyRefusal.class, () -> seen.get().state().snapshot());
+        assertTrue(h.actions.isOpen());
+      }
+    }
+  }
+
+  @Test
+  void documentSwitchRetiresOldFamilyAndAdmitsItsNewOriginalBranch() {
+    try (var h = new Host(directory)) {
+      var selected = new AtomicReference<design.inherent.reform.presentation.ui.UiLocal<Boolean>>();
+      var seen = new AtomicReference<ClientFieldParts<String>>();
+      try (var tree =
+          document(
+              h,
+              scope -> {
+                var visible =
+                    scope.local(
+                        new design.inherent.reform.presentation.ViewStateKey<>(
+                            DocumentId.parse("example:document_field_visible"), ValueTypes.bool()),
+                        true);
+                selected.set(visible);
+                return Views.switchOn(
+                    "selected",
+                    List.of(
+                        new design.inherent.reform.minecraft.client.ui.ViewSpec.Case(
+                            "field",
+                            visible,
+                            branch -> {
+                              var field = h.parts(branch);
+                              seen.set(field);
+                              return field.standard("field");
+                            })),
+                    branch -> Views.text("empty", Component.empty(), Component.empty()),
+                    true);
+              })) {
+        var old = seen.get();
+        selected.get().replace(false);
+        tree.refresh(false);
+        assertThrows(PolicyRefusal.class, () -> old.state().snapshot());
+        selected.get().replace(true);
+        tree.refresh(false);
+        assertNotSame(old, seen.get());
+        assertTrue(tree.failure().isEmpty());
+      }
+    }
+  }
+
+  @Test
+  void documentMountRejectsForeignEditorUnrelatedKernelAndRetiredBranch() throws Exception {
+    try (var h = new Host(directory);
+        var other = new Host(java.nio.file.Files.createDirectory(directory.resolve("other")))) {
+      for (int kind : List.of(0, 1, 2)) {
+        var failed =
+            assertThrows(
+                PolicyRefusal.class,
+                () ->
+                    document(
+                        h,
+                        scope -> {
+                          if (kind == 0) return other.parts(scope).standard("foreign-editor");
+                          if (kind == 1) return h.parts(h.scope).standard("unrelated-kernel");
+                          var branch = scope.child();
+                          var field = h.parts(branch);
+                          branch.close();
+                          return field.standard("retired");
+                        }));
+        assertEquals("ui.foreign_field_part", failed.report().issues().getFirst().code());
+        assertTrue(h.actions.isOpen());
+        assertTrue(other.actions.isOpen());
+      }
+    }
+  }
+
+  @Test
+  void documentMountKeepsCompleteFamilyAndDuplicatePartRequirements() {
+    try (var h = new Host(directory)) {
+      for (int kind : List.of(0, 1, 2)) {
+        var failed =
+            assertThrows(
+                PolicyRefusal.class,
+                () ->
+                    document(
+                        h,
+                        scope -> {
+                          var field = h.parts(scope);
+                          return kind == 0
+                              ? Views.column(
+                                  "missing",
+                                  List.of(field.label("label"), field.control("control")))
+                              : kind == 1
+                                  ? Views.column(
+                                      "duplicate",
+                                      List.of(field.standard("one"), field.standard("two")))
+                                  : Views.column(
+                                      "duplicate-field",
+                                      List.of(
+                                          field.standard("one"), h.parts(scope).standard("two")));
+                        }));
+        assertEquals(
+            kind == 0 ? "ui.missing_field_part" : "ui.duplicate_field_part",
+            failed.report().issues().getFirst().code());
+      }
+    }
+  }
+
+  @Test
+  void unassociatedComponentStillCannotClaimDocumentFields() {
+    try (var h = new Host(directory)) {
+      var failed =
+          assertThrows(
+              PolicyRefusal.class,
+              () ->
+                  MountedUiTree.open(
+                      ClientViewContext.borrow(h.context),
+                      UiLimits.STANDARD,
+                      (scope, ignored) -> h.parts(scope).standard("field"),
+                      true));
+      assertEquals("ui.foreign_field_part", failed.report().issues().getFirst().code());
+    }
+  }
+
+  private static MountedUiTree document(
+      Host host, design.inherent.reform.minecraft.client.ui.UiBody body) {
+    return MountedUiTree.document(
+        ClientViewContext.borrow(host.context),
+        UiLimits.STANDARD,
+        (scope, ignored) -> body.build(scope),
+        true,
+        host.origin);
+  }
+
+  @Test
+  void documentFieldReadWithdrawalHidesTheOriginalPartsWithoutReplacingTheOwner() {
+    try (var h = new Host(directory);
+        var tree = document(h, scope -> h.parts(scope).standard("field"))) {
+      assertFalse(tree.snapshot().isEmpty());
+      h.readable = false;
+      tree.refresh(false);
+      assertTrue(tree.snapshot().isEmpty());
+      h.readable = true;
+      tree.refresh(false);
+      assertTrue(tree.failure().isEmpty());
+      assertTrue(h.actions.isOpen());
+    }
+  }
+
+  @Test
+  void documentMountRejectsDuplicateAndOrphanedOriginalNativeSlots() {
+    try (var h = new Host(directory)) {
+      for (boolean duplicate : List.of(false, true)) {
+        var failed =
+            assertThrows(
+                PolicyRefusal.class,
+                () ->
+                    document(
+                        h,
+                        scope -> {
+                          var field = h.parts(scope);
+                          var expanded =
+                              scope.local(
+                                  new design.inherent.reform.presentation.ViewStateKey<>(
+                                      DocumentId.parse("example:document_native_input"),
+                                      ValueTypes.bool()),
+                                  false);
+                          var surface =
+                              (design.inherent.reform.minecraft.client.ui.ViewSpec.FieldSurface)
+                                  field.controlSurface(
+                                      "control",
+                                      Views.text(
+                                          "replacement", Component.empty(), Component.empty()),
+                                      design.inherent.reform.presentation.ui.UiBindings.local(
+                                          expanded),
+                                      UiText.of(Component.literal("Native input")));
+                          var nativeInput =
+                              new design.inherent.reform.minecraft.client.ui.ViewSpec
+                                  .NativeFieldInput("one", surface.surface());
+                          return Views.column(
+                              "field",
+                              duplicate
+                                  ? List.of(
+                                      field.label("label"),
+                                      surface,
+                                      nativeInput,
+                                      new design.inherent.reform.minecraft.client.ui.ViewSpec
+                                          .NativeFieldInput("two", surface.surface()),
+                                      field.feedback("feedback"))
+                                  : List.of(
+                                      field.label("label"),
+                                      field.control("control"),
+                                      nativeInput,
+                                      field.feedback("feedback")));
+                        }));
+        assertEquals(
+            duplicate ? "ui.duplicate_field_part" : "ui.foreign_field_part",
+            failed.report().issues().getFirst().code());
+      }
+    }
+  }
+
+  @Test
   void surfaceLinksOnlyItsOwnCollapsedErrorWithoutAddingVisibleCopies() {
     try (var h = new Host(directory)) {
       var expanded = new AtomicReference<design.inherent.reform.presentation.ui.UiLocal<Boolean>>();
@@ -750,6 +988,7 @@ class ClientFieldPartsTest {
   }
 
   private static final class Host implements AutoCloseable {
+    final ClientFieldParts.Origin origin = new ClientFieldParts.Origin();
     final OwnerContext context =
         new OwnerContext(Runnable::run, Runnable::run, () -> {}, OwnerContext.Limits.STANDARD);
     final design.inherent.reform.value.ValueType<String> type;
@@ -808,7 +1047,8 @@ class ClientFieldPartsTest {
           List::of,
           Optional::empty,
           null,
-          adapter);
+          adapter,
+          origin);
     }
 
     @Override

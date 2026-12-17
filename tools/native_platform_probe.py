@@ -2999,6 +2999,8 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
                         native[key]["captures"] = retain_captures(fixture, reports, native[key].get("captures", []), roles, reopen)
             elif isolated_scene in ("typed-editor", "typed-section", "workflow-inspection"):
                 roles = {"platform-typed-editor-invalid.png"}
+                if isolated_scene == "typed-section":
+                    roles.add("platform-typed-document-field.png")
                 if isolated_scene == "workflow-inspection":
                     roles.update({"platform-workflow-inspector-section.png", "platform-workflow-inspector-custom.png"})
                 for key in (("workflowInspection", "sceneFailure") if isolated_scene == "workflow-inspection"

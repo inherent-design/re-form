@@ -86,6 +86,12 @@ The independent platform example `PlatformTypedEditorExample` registers two expl
 
 An explicit `FieldEdit.Typed` scalar choice uses `DraftEdit.SelectScalar` with the current exact draft target. Each accepted choice has its own Undo boundary; two preset choices undo to the previous choice, then the original value. Raw text and unit input retain their existing typing groups. Stale or foreign scalar selections refuse without changing the draft. The edit-request codec appends the bounded `scalar_selection` variant; callers must not send it to an older library, and exhaustive handling of the sealed `DraftEdit.Action` hierarchy must account for the new subtype. This changes no stored setting format and does not define continuous gesture commit/cancel behavior.
 
+### Borrowing fields in a document component
+
+`ClientCustomView.documentComponent` supplies the exact retained editor for its declared document route. Inside that callback, use `editor.field(scope, definition.field("name", String.class))` to borrow an admitted field and arrange its canonical parts, or return `field.standard(key)`. The supplied root and its live descendant component branches are supported. The field retains its original native input, validation, history, and writer; composing it does not save or apply the document.
+
+Every presented field family needs its label, control, and feedback exactly once. Two families for the same original field, duplicate native slots, foreign editors, unrelated presentation roots, and retired branches refuse. A generic component without a declared document association cannot claim these fields. Generated field and section mounts retain their explicit required-field sets. [Document component admission](component-pickers.md#source-backed-picker-assembly) describes the route and lifetime boundary.
+
 ### Canonical generated sections
 
 `ClientFormOptions.withSection(target, component)` composes the actual fields of a generated group or range under one retained component scope. `SettingsScreen.withSections` supplies the same declaration for a standalone form. The target is a `FormTarget.Section` from the form presentation, such as `group:profiles` for a declared `FormLayout.Group`, or `range:distance` for a declared range. A workflow navigation section ID is a different identity and cannot manufacture a group or field path.

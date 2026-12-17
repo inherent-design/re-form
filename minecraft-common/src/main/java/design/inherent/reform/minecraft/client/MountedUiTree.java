@@ -704,15 +704,21 @@ final class MountedUiTree implements AutoCloseable {
           }
           case ViewSpec.Section section -> add(declared, section.title().dependencies());
           case ViewSpec.FieldPart part -> {
+            requireField(part.field());
             add(declared, List.of(part.field().state()));
             add(declared, part.field().labelText().dependencies());
             add(declared, part.field().descriptionText().dependencies());
           }
-          case ViewSpec.FieldSurface surface ->
-              add(declared, List.of(surface.surface().field().state()));
-          case ViewSpec.NativeFieldInput input ->
-              add(declared, List.of(input.surface().field().state()));
+          case ViewSpec.FieldSurface surface -> {
+            requireField(surface.surface().field());
+            add(declared, List.of(surface.surface().field().state()));
+          }
+          case ViewSpec.NativeFieldInput input -> {
+            requireField(input.surface().field());
+            add(declared, List.of(input.surface().field().state()));
+          }
           case ViewSpec.FieldCompletion input -> {
+            requireField(input.surface().field());
             add(declared, List.of(input.surface().field().state()));
             add(declared, input.parts().label().dependencies());
           }
@@ -2280,6 +2286,7 @@ final class MountedUiTree implements AutoCloseable {
   private Optional<design.inherent.reform.presentation.UiHostEnvironment> hostEnvironment =
       Optional.empty();
   private java.util.Set<ClientFieldParts<?>> requiredFields = java.util.Set.of();
+  private final ClientFieldParts.Origin fieldOrigin;
   private UiActionResult lastAction;
   private UiDisclosure lastActionDisclosure = UiDisclosure.OPEN;
   private FormPanel environmentPanel;
@@ -2291,7 +2298,12 @@ final class MountedUiTree implements AutoCloseable {
   }
 
   private MountedUiTree(UiScope admitted) {
+    this(admitted, null);
+  }
+
+  private MountedUiTree(UiScope admitted, ClientFieldParts.Origin fieldOrigin) {
     root = admitted;
+    this.fieldOrigin = fieldOrigin;
     root.onRetire(
         () -> {
           clearEnvironmentCache();
@@ -2307,7 +2319,22 @@ final class MountedUiTree implements AutoCloseable {
 
   static <P> MountedUiTree open(
       ClientViewContext context, UiLimits limits, UiComponent<P> component, P props) {
-    var mounted = new MountedUiTree(context, limits);
+    return build(new MountedUiTree(context, limits), component, props);
+  }
+
+  static <P> MountedUiTree document(
+      ClientViewContext context,
+      UiLimits limits,
+      UiComponent<P> component,
+      P props,
+      ClientFieldParts.Origin origin) {
+    return build(
+        new MountedUiTree(context.openScope(limits), Objects.requireNonNull(origin)),
+        component,
+        props);
+  }
+
+  private static <P> MountedUiTree build(MountedUiTree mounted, UiComponent<P> component, P props) {
     try {
       mounted.tree =
           mounted
@@ -2428,7 +2455,7 @@ final class MountedUiTree implements AutoCloseable {
         surfaces.put(field, surface.surface());
       } else if (row.node().spec instanceof ViewSpec.FieldCompletion input) {
         field = input.surface().field();
-        if (!requiredFields.contains(field) || !field.belongsTo(root))
+        if (!ownsField(field))
           throw new PolicyRefusal(
               "ui.foreign_field_part", "Suggestions need their original field surface.");
         if (completionSlots.put(input.surface(), true) != null)
@@ -2436,7 +2463,7 @@ final class MountedUiTree implements AutoCloseable {
         continue;
       } else if (row.node().spec instanceof ViewSpec.NativeFieldInput input) {
         field = input.surface().field();
-        if (!requiredFields.contains(field) || !field.belongsTo(root))
+        if (!ownsField(field))
           throw new PolicyRefusal(
               "ui.foreign_field_part", "Field parts must belong to this mounted field.");
         if (nativeSlots.put(input.surface(), true) != null)
@@ -2444,7 +2471,7 @@ final class MountedUiTree implements AutoCloseable {
               "ui.duplicate_field_part", "Use the original native input only once.");
         continue;
       } else continue;
-      if (!requiredFields.contains(field) || !field.belongsTo(root))
+      if (!ownsField(field))
         throw new PolicyRefusal(
             "ui.foreign_field_part", "Field parts must belong to this mounted field.");
       var roles =
@@ -2452,6 +2479,14 @@ final class MountedUiTree implements AutoCloseable {
               field, ignored -> java.util.EnumSet.noneOf(ClientFieldParts.Role.class));
       if (!roles.add(role))
         throw new PolicyRefusal("ui.duplicate_field_part", "Use each field part only once.");
+    }
+    if (fieldOrigin != null) {
+      var identities =
+          new HashSet<design.inherent.reform.presentation.ui.FieldBinding.Identity<?, ?>>();
+      for (var field : families.keySet())
+        if (!identities.add(field.binding().identity()))
+          throw new PolicyRefusal(
+              "ui.duplicate_field_part", "Present each original field only once.");
     }
     for (var surface : nativeSlots.keySet())
       if (surfaces.get(surface.field()) != surface)
@@ -2482,6 +2517,18 @@ final class MountedUiTree implements AutoCloseable {
               ClientFieldParts.Role.FEEDBACK)))
         throw new PolicyRefusal(
             "ui.missing_field_part", "A field needs its label, control, and feedback parts.");
+  }
+
+  private boolean ownsField(ClientFieldParts<?> field) {
+    return fieldOrigin == null
+        ? requiredFields.contains(field) && field.belongsTo(root)
+        : field.belongsTo(root, fieldOrigin);
+  }
+
+  private void requireField(ClientFieldParts<?> field) {
+    if (!ownsField(field))
+      throw new PolicyRefusal(
+          "ui.foreign_field_part", "Field parts must belong to this mounted field.");
   }
 
   private void add(List<UiRead<?>> target, List<UiRead<?>> inputs) {
