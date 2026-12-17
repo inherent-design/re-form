@@ -8,7 +8,6 @@ import design.inherent.reform.minecraft.client.*;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -81,7 +80,10 @@ public final class PlatformNavigationTickChecks implements AutoCloseable {
                 Component.empty())),
         List.of(
             new ClientWorkflowLayout.Placement(
-                form.route(), form.route(), form.title(), Optional.empty())),
+                form.route(),
+                form.route(),
+                form.title(),
+                new design.inherent.reform.presentation.FormSelection.All())),
         List.of());
   }
 

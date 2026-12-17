@@ -33,7 +33,6 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
@@ -899,7 +898,8 @@ final class NativeWorkflowControls {
                 hierarchyId("distance"),
                 form.route(),
                 Component.literal("Map distance"),
-                Optional.of(FieldPath.ROOT.field("distance")),
+                new design.inherent.reform.presentation.FormSelection.Subtree(
+                    FieldPath.ROOT.field("distance")),
                 Component.literal("The far horizon planning threshold"),
                 Set.of(ApplicationEffects.Timing.GAME_RESTART)));
         for (int i = 0; i < 130; i++)
@@ -908,7 +908,8 @@ final class NativeWorkflowControls {
                   hierarchyId("label/" + i),
                   form.route(),
                   Component.literal("Map label " + i),
-                  Optional.of(FieldPath.ROOT.field("label"))));
+                  new design.inherent.reform.presentation.FormSelection.Subtree(
+                      FieldPath.ROOT.field("label"))));
         hierarchy =
             ClientEditingWorkflow.open(
                 parent,

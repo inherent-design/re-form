@@ -314,7 +314,13 @@ final class PlatformWorkspaceChecks implements PlatformFormProbe.Scene {
 
   private ClientWorkflowLayout.Placement placement(
       String name, DocumentId route, String label, Optional<FieldPath> path) {
-    return new ClientWorkflowLayout.Placement(id(name), route, Component.literal(label), path)
+    return new ClientWorkflowLayout.Placement(
+            id(name),
+            route,
+            Component.literal(label),
+            path.<design.inherent.reform.presentation.FormSelection>map(
+                    design.inherent.reform.presentation.FormSelection.Subtree::new)
+                .orElseGet(design.inherent.reform.presentation.FormSelection.All::new))
         .inSection(
             new ClientWorkflowLayout.Section(
                 id("content/" + name),

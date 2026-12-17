@@ -28,6 +28,7 @@ import design.inherent.reform.presentation.FormDependencies;
 import design.inherent.reform.presentation.FormGeometry;
 import design.inherent.reform.presentation.FormModel;
 import design.inherent.reform.presentation.FormPresentation;
+import design.inherent.reform.presentation.FormSelection;
 import design.inherent.reform.presentation.FormTarget;
 import design.inherent.reform.presentation.NumericInput;
 import design.inherent.reform.presentation.ui.UiActionResult;
@@ -1572,12 +1573,12 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
   }
 
   record Selection(
-      FieldPath path,
+      FormSelection selection,
       Component title,
       Component help,
       Optional<ClientWorkflowLayout.Section> section) {
     Selection {
-      Objects.requireNonNull(path);
+      Objects.requireNonNull(selection);
       title = Objects.requireNonNull(title).copy();
       help = Objects.requireNonNull(help).copy();
       Objects.requireNonNull(section);
@@ -1588,6 +1589,30 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
 
   /** Compose rows from this actual owner; the host owns the shared scroll/focus surface. */
   void compose(FormPanel panel, List<Selection> selections) {
+    for (var item : selections) item.selection().validate(definition.type(), presentation);
+    var closedBoxes = new java.util.HashSet<Optional<ClientWorkflowLayout.Section>>();
+    Optional<ClientWorkflowLayout.Section> previousBox = null;
+    for (var item : selections) {
+      if (previousBox != null && !previousBox.equals(item.section())) {
+        closedBoxes.add(previousBox);
+        if (closedBoxes.contains(item.section()))
+          throw new IllegalArgumentException(
+              "Owner content boxes, including unboxed fields, must be contiguous");
+      }
+      previousBox = item.section();
+    }
+    for (int i = 0; i < selections.size(); i++)
+      for (int j = i + 1; j < selections.size(); j++) {
+        var first = selections.get(i);
+        var second = selections.get(j);
+        if (!first.section().equals(second.section())
+            && first.selection().roots(presentation).stream()
+                .anyMatch(
+                    a ->
+                        second.selection().roots(presentation).stream()
+                            .anyMatch(b -> a.startsWith(b) || b.startsWith(a))))
+          throw new IllegalArgumentException("Overlapping fields need one workflow content box");
+      }
     composition = new Composition(Objects.requireNonNull(panel), List.copyOf(selections));
   }
 
@@ -1706,6 +1731,16 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
         limits.maximumTotalLabelCharacters(),
         limits.maximumQueryCharacters(),
         limits.maximumHistoryEntries());
+  }
+
+  boolean selectionContains(List<FormSelection> selections, FormTarget target) {
+    for (var selection : selections) selection.validate(definition.type(), presentation);
+    return FormSelection.contains(selections, presentation, target);
+  }
+
+  List<FieldPath> selectionRoots(FormSelection selection) {
+    selection.validate(definition.type(), presentation);
+    return selection.roots(presentation);
   }
 
   List<FormNavigationIndex.Target> navigationTargets() {
@@ -2669,39 +2704,59 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     if (content.error() != null)
       panel.row(text("form_unavailable", "Form unavailable"), content.error());
     else if (content.model() != null) {
-      var nodes = new LinkedHashMap<FieldPath, FormModel.Node>();
-      var pending = new java.util.ArrayDeque<FormModel.Node>();
-      pending.push(content.model().root());
-      while (!pending.isEmpty()) {
-        var node = pending.pop();
-        nodes.put(node.path(), node);
-        for (var child : node.children().reversed()) pending.push(child);
+      for (int offset = 0; offset < composition.selections().size(); ) {
+        var first = composition.selections().get(offset);
+        var section = first.section().orElse(null);
+        var selected = new ArrayList<FormSelection>();
+        int end = offset;
+        while (end < composition.selections().size()
+            && composition.selections().get(end).section().equals(first.section())) {
+          var item = composition.selections().get(end++);
+          selected.add(item.selection());
+        }
+        if (section != null) {
+          if (!section.eyebrow().getString().isBlank()) panel.eyebrow(section.eyebrow());
+          panel.beginGroup(scoped("section:" + section.id()), section.title());
+          if (!section.help().getString().isBlank()) panel.row(Component.empty(), section.help());
+        }
+        var parts = FormSelection.project(selected, content.model(), presentation);
+        if (parts.size() == 1
+            && parts.getFirst()
+                instanceof design.inherent.reform.presentation.FormComposition.Field field
+            && field.node().path().equals(FieldPath.ROOT)) {
+          var rootCaption =
+              composition.selections().subList(offset, end).stream()
+                  .filter(item -> item.selection().roots(presentation).contains(FieldPath.ROOT))
+                  .findFirst()
+                  .orElse(first)
+                  .title();
+          if (section == null) panel.section(key(FieldPath.ROOT), rootCaption);
+          else panel.anchor(key(FieldPath.ROOT));
+        }
+        for (int i = offset; i < end; i++) {
+          var item = composition.selections().get(i);
+          if (!item.help().getString().isBlank()) panel.row(Component.empty(), item.help());
+        }
+        if (parts.isEmpty())
+          panel.row(first.title(), text("field_unavailable", "Unavailable in this draft"));
+        else if (parts.size() == 1
+            && parts.getFirst()
+                instanceof design.inherent.reform.presentation.FormComposition.Field field
+            && selected.stream().allMatch(FormSelection.Subtree.class::isInstance)) {
+          var caption =
+              composition.selections().subList(offset, end).stream()
+                  .filter(
+                      item ->
+                          item.selection() instanceof FormSelection.Subtree subtree
+                              && subtree.path().equals(field.node().path()))
+                  .findFirst()
+                  .orElse(first)
+                  .title();
+          fields(field.node(), caption);
+        } else composed(parts);
+        if (section != null) panel.endGroup();
+        offset = end;
       }
-      ClientWorkflowLayout.Section openSection = null;
-      for (var selection : composition.selections()) {
-        var section = selection.section().orElse(null);
-        if (!Objects.equals(openSection, section)) {
-          if (openSection != null) panel.endGroup();
-          openSection = section;
-          if (section != null) {
-            if (!section.eyebrow().getString().isBlank()) panel.eyebrow(section.eyebrow());
-            panel.beginGroup(scoped("section:" + section.id()), section.title());
-            if (!section.help().getString().isBlank()) panel.row(Component.empty(), section.help());
-          }
-        }
-        var node = nodes.get(selection.path());
-        if (node == null) {
-          panel.row(selection.title(), text("field_unavailable", "Unavailable in this draft"));
-          continue;
-        }
-        if (node.path().equals(FieldPath.ROOT)) {
-          if (openSection == null) panel.section(key(node.path()), selection.title());
-          else panel.anchor(key(node.path()));
-        }
-        if (!selection.help().getString().isBlank()) panel.row(Component.empty(), selection.help());
-        fields(node, selection.title());
-      }
-      if (openSection != null) panel.endGroup();
     }
     retainModelInputs();
     displayed = current;

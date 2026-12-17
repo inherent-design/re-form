@@ -65,7 +65,7 @@ final class PlatformShellChecks implements AutoCloseable {
                       "reform_platform_example:limit_placement/" + group + "/" + placement),
                   route,
                   Component.literal("Limit placement " + group + "." + placement),
-                  Optional.empty()));
+                  new design.inherent.reform.presentation.FormSelection.All()));
       groups.add(new ClientWorkflowLayout.Group(path, placements, List.of()));
     }
     return new ClientWorkflowLayout(groups, List.of());

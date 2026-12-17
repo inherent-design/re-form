@@ -1,10 +1,10 @@
 package design.inherent.reform.minecraft.client;
 
 import design.inherent.reform.definition.DocumentId;
-import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.operation.DocumentBatch;
 import design.inherent.reform.operation.OperationHandle;
 import design.inherent.reform.owner.ApplicationEffects;
+import design.inherent.reform.presentation.FormSelection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -55,16 +55,17 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
             throw new IllegalArgumentException("A content section needs one stable title and help");
         }
         var id = section == null ? null : section.id();
+        boolean hadPrevious = currentSections.containsKey(placement.route());
         var previous = currentSections.get(placement.route());
-        if (!Objects.equals(previous, id)) {
+        if (hadPrevious && !Objects.equals(previous, id)) {
           var closed =
               closedSections.computeIfAbsent(placement.route(), ignored -> new HashSet<>());
-          if (previous != null) closed.add(previous);
-          if (id != null && closed.contains(id))
+          closed.add(previous);
+          if (closed.contains(id))
             throw new IllegalArgumentException(
                 "Content sections must be contiguous within an owner page");
-          currentSections.put(placement.route(), id);
         }
+        currentSections.put(placement.route(), id);
       }
       for (var action : group.actions())
         if (!actions.add(action.id()))
@@ -125,7 +126,7 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
       DocumentId id,
       DocumentId route,
       Component title,
-      Optional<FieldPath> field,
+      FormSelection selection,
       Component help,
       Set<ApplicationEffects.Timing> timings,
       Optional<Section> section) {
@@ -133,28 +134,28 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
         DocumentId id,
         DocumentId route,
         Component title,
-        Optional<FieldPath> field,
+        FormSelection selection,
         Component help,
         Set<ApplicationEffects.Timing> timings) {
-      this(id, route, title, field, help, timings, Optional.empty());
+      this(id, route, title, selection, help, timings, Optional.empty());
     }
 
-    public Placement(DocumentId id, DocumentId route, Component title, Optional<FieldPath> field) {
-      this(id, route, title, field, Component.empty(), Set.of(), Optional.empty());
+    public Placement(DocumentId id, DocumentId route, Component title, FormSelection selection) {
+      this(id, route, title, selection, Component.empty(), Set.of(), Optional.empty());
     }
 
     public Placement {
       Objects.requireNonNull(id);
       Objects.requireNonNull(route);
       title = Objects.requireNonNull(title).copy();
-      Objects.requireNonNull(field);
+      Objects.requireNonNull(selection);
       help = Objects.requireNonNull(help).copy();
       timings = Set.copyOf(timings);
       Objects.requireNonNull(section);
     }
 
     public Placement inSection(Section section) {
-      return new Placement(id, route, title, field, help, timings, Optional.of(section));
+      return new Placement(id, route, title, selection, help, timings, Optional.of(section));
     }
 
     @Override

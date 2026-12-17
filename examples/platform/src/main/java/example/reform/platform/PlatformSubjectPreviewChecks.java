@@ -1976,9 +1976,25 @@ public final class PlatformSubjectPreviewChecks implements PlatformFormProbe.Sce
                                 DocumentId.parse("fixture:preview_settings"),
                                 text("Settings"),
                                 Component.empty())),
-                        List.of(
-                            new ClientWorkflowLayout.Placement(
-                                form.route(), form.route(), form.title(), Optional.empty())),
+                        sectionMode
+                            ? List.of(
+                                new ClientWorkflowLayout.Placement(
+                                    DocumentId.parse("fixture:profile_section"),
+                                    form.route(),
+                                    form.title(),
+                                    new FormSelection.Section(
+                                        new FormTarget.Section("group:profiles"))),
+                                new ClientWorkflowLayout.Placement(
+                                    DocumentId.parse("fixture:distance_section"),
+                                    form.route(),
+                                    text("Distance"),
+                                    new FormSelection.Subtree(FieldPath.ROOT.field("distance"))))
+                            : List.of(
+                                new ClientWorkflowLayout.Placement(
+                                    form.route(),
+                                    form.route(),
+                                    form.title(),
+                                    new FormSelection.All())),
                         List.of())),
                 readOnlyMode
                     ? List.of(

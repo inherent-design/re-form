@@ -285,7 +285,10 @@ final class PlatformReadWithdrawalChecks implements PlatformFormProbe.Scene {
                             Component.empty())),
                     List.of(
                         new ClientWorkflowLayout.Placement(
-                            form.route(), form.route(), form.title(), Optional.empty())),
+                            form.route(),
+                            form.route(),
+                            form.title(),
+                            new design.inherent.reform.presentation.FormSelection.All())),
                     List.of())),
             List.of());
     var selected = state;

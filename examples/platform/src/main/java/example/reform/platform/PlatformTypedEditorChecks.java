@@ -283,7 +283,7 @@ final class PlatformTypedEditorChecks implements PlatformFormProbe.Scene {
                                   form.route(),
                                   form.route(),
                                   form.title(),
-                                  java.util.Optional.empty())),
+                                  new design.inherent.reform.presentation.FormSelection.All())),
                           List.of()),
                       new ClientWorkflowLayout.Group(
                           List.of(

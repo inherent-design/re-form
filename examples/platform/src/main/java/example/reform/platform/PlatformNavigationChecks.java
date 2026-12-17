@@ -96,7 +96,7 @@ final class PlatformNavigationChecks implements AutoCloseable {
                                 route,
                                 route,
                                 Component.literal("Delayed preferences"),
-                                Optional.empty())),
+                                new design.inherent.reform.presentation.FormSelection.All())),
                         List.of(operation)),
                     new ClientWorkflowLayout.Group(
                         List.of(
@@ -109,7 +109,7 @@ final class PlatformNavigationChecks implements AutoCloseable {
                                 refusedRoute,
                                 refusedRoute,
                                 Component.literal("Refused context"),
-                                Optional.empty())),
+                                new design.inherent.reform.presentation.FormSelection.All())),
                         List.of())),
                 List.of());
         workflow =

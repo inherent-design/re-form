@@ -56,7 +56,10 @@ class ClientCustomViewTest {
                             destination.value(), Component.literal("Task"), Component.empty())),
                     List.of(
                         new ClientWorkflowLayout.Placement(
-                            route, route, Component.literal("Owner"), Optional.empty())),
+                            route,
+                            route,
+                            Component.literal("Owner"),
+                            new design.inherent.reform.presentation.FormSelection.All())),
                     List.of())),
             List.of());
     var shell =

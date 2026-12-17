@@ -40,6 +40,31 @@ See [retained conflict review](workspace-tasks.md#retained-conflict-review).
 
 See [retained operation inspection](workspace-tasks.md#retained-operation-inspection).
 
+## Select content from one document
+
+A `ClientWorkflowLayout.Placement` declares its route, navigation identity, and one `FormSelection`. Content selection changes the visible page while retaining the original document, editor, complete draft, input bindings, and writer. It does not create a save scope.
+
+| Selector                                           | Visible content                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `new FormSelection.All()`                          | The complete original form                                                     |
+| `new FormSelection.Subtree(path)`                  | One real field and its descendants                                             |
+| `new FormSelection.Section(target)`                | One declared `FormTarget.Section`, such as `group:selection` or `range:limits` |
+| `new FormSelection.Fields(List.of(first, second))` | The exact field anchors and their descendants, in the form's authored order    |
+
+`Fields` accepts one to 128 distinct non-root anchors. It rejects duplicate or ancestor/descendant overlaps within that declaration; use `All` for the root. Each anchor includes its original structured or defaulted payload. Section identities come from the form presentation rather than fabricated data paths. Missing declarations refuse; an inactive or unavailable value keeps its actual state instead of substituting another field.
+
+Complete selected groups reach the original `ClientFormOptions.withSection` composition with their canonical field parts. A partial group retains only the selected ordinary fields and cannot force a complete custom section with missing members. A partial range uses its selected ordinary fields without a complete-range box. Existing `Subtree` selections retain their direct-node composition and do not acquire an enclosing sibling group.
+
+Placements for the same owner on one page share physical fields. Overlapping aliases in the same content box project once. Content boxes, including unboxed fields, must remain contiguous; assigning overlapping fields to different boxes refuses before mounting. A workflow `Placement.inSection(...)` supplies an outer content box; it does not select a generated form section.
+
+Search, reveal, navigation, and page filters use selected membership. A field link outside the current placement resolves to a declared placement containing that field, without adding the field to the current page. Navigation preserves the complete draft and the original source and lifetime checks. **Save**, history, Defaults, and owner-wide review still include fields hidden on another page. Keep operation IDs unique rather than copying an owner's Reload or Save action onto every placement.
+
+### Migrate a field-only placement
+
+The 0.9 API replaces the old `Optional<FieldPath>` record component with `FormSelection`; it does not provide the old `field()` accessor or record-pattern shape. Change `Optional.empty()` to `new FormSelection.All()`, and `Optional.of(path)` to `new FormSelection.Subtree(path)`. Read `selection()` where the caller inspects a placement. Use `Section` or `Fields` when the page needs richer content selection. Constructors retain their other arguments and meanings.
+
+This is a source and binary API change, with no saved-data migration. Consumers using it require the 0.9 API and a reviewed runtime family; keeping an old 0.8 admission range does not make the new record compatible. Keep an engineering pin separate from runtime admission, and admit an unpublished candidate only through an exact qualified exception. See [runtime admission](runtime-admission.md).
+
 ## Workspace shell
 
 See [workspace shell](workspace-navigation.md#workspace-shell).

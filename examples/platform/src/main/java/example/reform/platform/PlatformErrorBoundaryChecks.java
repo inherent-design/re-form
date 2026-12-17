@@ -15,7 +15,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import net.minecraft.client.Minecraft;
@@ -459,7 +458,10 @@ final class PlatformErrorBoundaryChecks implements PlatformFormProbe.Scene {
                                 Component.empty())),
                         List.of(
                             new ClientWorkflowLayout.Placement(
-                                form.route(), form.route(), form.title(), Optional.empty())),
+                                form.route(),
+                                form.route(),
+                                form.title(),
+                                new design.inherent.reform.presentation.FormSelection.All())),
                         List.of())),
                 List.of());
         var body =

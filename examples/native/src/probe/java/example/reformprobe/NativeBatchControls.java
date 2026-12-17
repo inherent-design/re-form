@@ -200,10 +200,15 @@ final class NativeBatchControls {
                 .map(
                     form ->
                         new ClientWorkflowLayout.Placement(
-                            form.route(), form.route(), form.title(), Optional.empty()))
+                            form.route(),
+                            form.route(),
+                            form.title(),
+                            new design.inherent.reform.presentation.FormSelection.All()))
                 .toList();
         var first = new java.util.ArrayList<>(general);
-        var field = Optional.of(FieldPath.ROOT.field("distance"));
+        var field =
+            new design.inherent.reform.presentation.FormSelection.Subtree(
+                FieldPath.ROOT.field("distance"));
         first.addFirst(
             new ClientWorkflowLayout.Placement(
                 ROUTE_FIRST, PREFERENCES_ROUTE, Component.literal("Basic preferences"), field));

@@ -13,6 +13,7 @@ import design.inherent.reform.owner.OwnerContext;
 import design.inherent.reform.owner.PolicyRefusal;
 import design.inherent.reform.presentation.DestinationId;
 import design.inherent.reform.presentation.FormGeometry;
+import design.inherent.reform.presentation.FormSelection;
 import design.inherent.reform.presentation.FormTarget;
 import design.inherent.reform.validation.ValidationReport;
 import java.util.ArrayDeque;
@@ -352,7 +353,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
             .findFirst()
             .orElseThrow(ClientEditingWorkflow::missingDestination);
     var alias = Optional.of(new DestinationId(placement.id()));
-    var target = key.target().or(() -> placement.field().map(FormTarget.Field::new));
+    var target = key.target().or(() -> placement.selection().focus());
     return target.orElse(null) instanceof FormTarget.Field field
         ? new ClientDestination.Field(placement.route(), field.path(), alias)
         : target.orElse(null) instanceof FormTarget.Section section
@@ -473,6 +474,43 @@ public final class ClientEditingWorkflow implements AutoCloseable {
         "navigation.target_missing", "That destination is absent from this workflow or draft.");
   }
 
+  private List<FormSelection> placementContentBox(ClientWorkflowLayout.Placement placement) {
+    if (layout == null) return List.of(placement.selection());
+    return layout.groups().stream()
+        .filter(group -> group.placements().contains(placement))
+        .findFirst()
+        .orElseThrow(ClientEditingWorkflow::missingDestination)
+        .placements()
+        .stream()
+        .filter(
+            item ->
+                item.route().equals(placement.route())
+                    && item.section().equals(placement.section()))
+        .map(ClientWorkflowLayout.Placement::selection)
+        .toList();
+  }
+
+  private boolean selectionContains(ClientWorkflowLayout.Placement placement, FormTarget target) {
+    var editor = entry(placement.route()).editor;
+    if (editor != null)
+      return editor
+          .presentation()
+          .selectionContains(
+              target instanceof FormTarget.Section
+                  ? placementContentBox(placement)
+                  : List.of(placement.selection()),
+              target);
+    // Unknown section membership is only an unopened candidate. Resolve again after exact loading.
+    if (target instanceof FormTarget.Section) return true;
+    if (placement.selection() instanceof FormSelection.All) return true;
+    if (placement.selection() instanceof FormSelection.Subtree subtree)
+      return target instanceof FormTarget.Field field && field.path().startsWith(subtree.path());
+    if (placement.selection() instanceof FormSelection.Fields fields)
+      return target instanceof FormTarget.Field field
+          && fields.paths().stream().anyMatch(field.path()::startsWith);
+    return true;
+  }
+
   private NavigationSelection resolveDestination(ClientDestination target) {
     if (target instanceof ClientDestination.Inspection inspection)
       target = new ClientDestination.Document(inspection.route());
@@ -521,7 +559,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
               .orElseThrow(ClientEditingWorkflow::missingDestination);
       route = declared.route();
       alias = Optional.of(placement.id());
-      focus = declared.field().map(FormTarget.Field::new);
+      focus = declared.selection().focus();
     } else if (target instanceof ClientDestination.Document document) route = document.route();
     else if (target instanceof ClientDestination.Field field) {
       route = field.route();
@@ -535,18 +573,23 @@ public final class ClientEditingWorkflow implements AutoCloseable {
     if (!entries.containsKey(route)) throw missingDestination();
     final var requestedAlias = alias;
     final var requestedFocus = focus;
+    var candidates =
+        overview.allPlacements().stream().filter(item -> item.route().equals(route)).toList();
+    if (requestedAlias.isPresent()
+        && candidates.stream()
+            .noneMatch(item -> item.id().equals(requestedAlias.orElseThrow().value())))
+      throw missingDestination();
     var placement =
-        overview.allPlacements().stream()
-            .filter(item -> item.route().equals(route))
+        candidates.stream()
             .filter(
                 item ->
-                    requestedAlias.isEmpty()
-                        || item.id().equals(requestedAlias.orElseThrow().value()))
-            .filter(
-                item ->
-                    !(requestedFocus.orElse(null) instanceof FormTarget.Field field)
-                        || item.field().isEmpty()
-                        || field.path().startsWith(item.field().orElseThrow()))
+                    requestedFocus.isEmpty()
+                        || selectionContains(item, requestedFocus.orElseThrow()))
+            .sorted(
+                java.util.Comparator.comparing(
+                    item ->
+                        requestedAlias.isPresent()
+                            && !item.id().equals(requestedAlias.orElseThrow().value())))
             .findFirst()
             .orElseThrow(ClientEditingWorkflow::missingDestination);
     List<ClientWorkflowLayout.Category> path = List.of();
@@ -1009,13 +1052,14 @@ public final class ClientEditingWorkflow implements AutoCloseable {
             null);
         return;
       }
-      if (selected.target().isPresent()
+      var resolved = resolveDestination(attempt.target());
+      if (resolved.target().isPresent()
           && !Objects.requireNonNull(editor)
               .presentation()
-              .navigationTargetExists(selected.target().orElseThrow())) throw missingDestination();
+              .navigationTargetExists(resolved.target().orElseThrow())) throw missingDestination();
       var bookmark = navigationBookmarks.get(attempt.id());
       overview.mountDestination(
-          selected,
+          resolved,
           editor,
           restoring,
           bookmark == null ? null : bookmark.navigation().orElse(null),
@@ -2948,11 +2992,9 @@ public final class ClientEditingWorkflow implements AutoCloseable {
       var selected = new LinkedHashMap<DocumentId, List<SettingsView.Selection>>();
       for (var item : page) {
         var selections = selected.computeIfAbsent(item.route(), ignored -> new ArrayList<>());
-        var path = item.field().orElse(FieldPath.ROOT);
-        // Aliases and ancestor/child placements share one physical control, draft and history.
-        if (selections.stream().anyMatch(before -> path.startsWith(before.path()))) continue;
-        selections.removeIf(before -> before.path().startsWith(path));
-        selections.add(new SettingsView.Selection(path, item.title(), item.help(), item.section()));
+        selections.add(
+            new SettingsView.Selection(
+                item.selection(), item.title(), item.help(), item.section()));
       }
       var taskDeclaration = declaredTask();
       if (taskDeclaration != null) selected.put(taskDeclaration.route(), List.of());
@@ -3738,7 +3780,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
                           bound.form.route(),
                           bound.form.route(),
                           bound.form.title(),
-                          Optional.empty()))
+                          new design.inherent.reform.presentation.FormSelection.All()))
               .toList()
           : layout.groups().stream().flatMap(group -> group.placements().stream()).toList();
     }
@@ -3867,13 +3909,12 @@ public final class ClientEditingWorkflow implements AutoCloseable {
                     + entry(placement.route()).form.title().getString()));
         var bound = entry(placement.route());
         if (bound.editor == null || !bound.editor.isOpen()) continue;
-        var anchor = placement.field().orElse(FieldPath.ROOT);
         var targets = bound.editor.presentation().navigationTargets();
         var targetKeys = new LinkedHashMap<FormTarget, WorkspaceNavigation.Key>();
         for (var node : targets) {
-          if (!node.scope().startsWith(anchor)
-              || node.id() instanceof FormTarget.Field field && field.path().equals(anchor))
-            continue;
+          if (!selectionContains(placement, node.id())
+              || node.id() instanceof FormTarget.Field field && field.path().equals(FieldPath.ROOT)
+              || placement.selection().focus().filter(node.id()::equals).isPresent()) continue;
           targetKeys.put(node.id(), WorkspaceNavigation.Key.form(placement.id(), node.id()));
         }
         var byTarget = new LinkedHashMap<FormTarget, FormNavigationIndex.Target>();
@@ -3933,16 +3974,20 @@ public final class ClientEditingWorkflow implements AutoCloseable {
       if (selectedFilter == Filter.ALL) return true;
       var editor = entry(placement.route()).editor;
       var view = editor == null ? null : editor.view();
-      var field = placement.field();
+      var selected =
+          editor == null
+              ? List.<FieldPath>of()
+              : editor.presentation().selectionRoots(placement.selection());
       return switch (selectedFilter) {
         case ALL -> true;
         case MODIFIED ->
-            state.dirty()
-                && (field.isEmpty() || view != null && view.changedAt(field.orElseThrow()));
+            state.dirty() && (view != null && selected.stream().anyMatch(view::changedAt));
         case INVALID ->
             view != null
-                && (hasError(view.validation(), field)
-                    || hasError(view.observationReport(), field));
+                && (selected.stream()
+                        .anyMatch(path -> hasError(view.validation(), Optional.of(path)))
+                    || selected.stream()
+                        .anyMatch(path -> hasError(view.observationReport(), Optional.of(path))));
         case RESTART ->
             placement.timings().stream()
                     .anyMatch(
@@ -3956,7 +4001,9 @@ public final class ClientEditingWorkflow implements AutoCloseable {
                         .flatMap(receipt -> receipt.requirements().stream())
                         .anyMatch(
                             required ->
-                                relevant(field, required.path())
+                                selected.stream()
+                                        .anyMatch(
+                                            path -> relevant(Optional.of(path), required.path()))
                                     && switch (required.kind()) {
                                       case WORLD_RESTART, GAME_RESTART, NEW_WORLD -> true;
                                       default -> false;

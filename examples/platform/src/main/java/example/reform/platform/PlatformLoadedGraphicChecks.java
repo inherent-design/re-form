@@ -200,7 +200,10 @@ public final class PlatformLoadedGraphicChecks {
                         List.of(settings),
                         List.of(
                             new ClientWorkflowLayout.Placement(
-                                form.route(), form.route(), form.title(), Optional.empty())),
+                                form.route(),
+                                form.route(),
+                                form.title(),
+                                new design.inherent.reform.presentation.FormSelection.All())),
                         List.of())),
                 List.of());
         var body =

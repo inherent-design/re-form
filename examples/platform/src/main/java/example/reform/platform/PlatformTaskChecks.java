@@ -335,7 +335,7 @@ public final class PlatformTaskChecks {
                                 DocumentId.parse("fixture:appearance"),
                                 DEFINITION.id(),
                                 Component.literal("Appearance"),
-                                Optional.empty())),
+                                new design.inherent.reform.presentation.FormSelection.All())),
                         List.of()),
                     new ClientWorkflowLayout.Group(
                         List.of(

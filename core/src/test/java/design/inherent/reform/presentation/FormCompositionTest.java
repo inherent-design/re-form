@@ -57,6 +57,180 @@ class FormCompositionTest {
   }
 
   @Test
+  void selectedFieldsKeepCompleteCustomSectionAndExcludeUnselectedSiblings() {
+    var presentation =
+        FormPresentation.EMPTY.withLayout(
+            new FormLayout(List.of(), List.of(group("selection", List.of(B, C)))));
+    var model = model();
+    var flow = new FormSelection.Fields(List.of(C, A, B)).project(model, presentation);
+    assertEquals(List.of(A, B, C), paths(flow));
+    var box = assertInstanceOf(FormComposition.Box.class, flow.get(1));
+    assertEquals("group:selection", box.id());
+    assertEquals(List.of(B, C), paths(box.children()));
+    assertSame(model.root().children().get(1), FormComposition.fields(box.children()).getFirst());
+    assertSame(
+        model.root().children().get(2).input(),
+        FormComposition.fields(box.children()).get(1).input());
+  }
+
+  @Test
+  void partialSelectionNeverAcquiresMissingCustomSectionMembers() {
+    var presentation =
+        FormPresentation.EMPTY.withLayout(
+            new FormLayout(List.of(), List.of(group("selection", List.of(B, C)))));
+    var partial = new FormSelection.Fields(List.of(B)).project(model(), presentation);
+    var box = assertInstanceOf(FormComposition.Box.class, partial.getFirst());
+    assertEquals(List.of(B), paths(box.children()));
+    assertNotEquals(List.of(B, C), paths(box.children()));
+    assertFalse(new FormSelection.Fields(List.of(B)).contains(presentation, C));
+    assertTrue(
+        new FormSelection.Fields(List.of(B))
+            .contains(presentation, new FormTarget.Section("group:selection")));
+  }
+
+  @Test
+  void subtreeNavigationCannotAdvertiseAnEnclosingBoxMissingFromItsBody() {
+    var presentation =
+        FormPresentation.EMPTY.withLayout(
+            new FormLayout(List.of(), List.of(group("selection", List.of(B, C)))));
+    var subtree = new FormSelection.Subtree(B);
+    assertFalse(subtree.contains(presentation, new FormTarget.Section("group:selection")));
+    assertEquals(List.of(B), paths(subtree.project(model(), presentation)));
+    assertTrue(
+        new FormSelection.Subtree(FieldPath.ROOT)
+            .contains(presentation, new FormTarget.Section("group:selection")));
+  }
+
+  @Test
+  void sectionSelectionAliasesAndSubtreePreserveOriginalIdentityAndOrder() {
+    var presentation =
+        FormPresentation.EMPTY.withLayout(
+            new FormLayout(List.of(), List.of(group("selection", List.of(C, B)))));
+    var model = model();
+    var section = new FormSelection.Section(new FormTarget.Section("group:selection"));
+    assertEquals(List.of(C, B), paths(section.project(model, presentation)));
+    assertEquals(
+        List.of(C, B),
+        paths(
+            FormSelection.project(
+                List.of(section, new FormSelection.Subtree(B)), model, presentation)));
+    assertSame(
+        model.root(),
+        ((FormComposition.Field) new FormSelection.All().project(model, presentation).getFirst())
+            .node());
+    assertSame(
+        model.root().children().get(1),
+        ((FormComposition.Field)
+                new FormSelection.Subtree(B).project(model, presentation).getFirst())
+            .node());
+    assertEquals(List.of(B), paths(new FormSelection.Subtree(B).project(model, presentation)));
+    assertEquals(section.target(), section.focus().orElseThrow());
+  }
+
+  @Test
+  void completeMembersAcrossPlacementsComposeOnceAndPartialRangesUseOrdinaryFields() {
+    var presentation =
+        new FormPresentation(
+                List.of(new FormPresentation.Range("bounds", "fixture.bounds", "Bounds", "", B, C)))
+            .withLayout(new FormLayout(List.of(), List.of(group("selection", List.of(B, C)))));
+    var full =
+        FormSelection.project(
+            List.of(
+                new FormSelection.Subtree(B),
+                new FormSelection.Subtree(C),
+                new FormSelection.Subtree(B)),
+            model(),
+            presentation);
+    assertEquals(List.of(B, C), paths(full));
+    assertEquals(
+        "range:bounds",
+        ((FormComposition.Box) ((FormComposition.Box) full.getFirst()).children().getFirst()).id());
+    var partial = new FormSelection.Fields(List.of(B));
+    assertEquals(List.of(B), paths(partial.project(model(), presentation)));
+    assertFalse(partial.contains(presentation, new FormTarget.Section("range:bounds")));
+    var group = (FormComposition.Box) partial.project(model(), presentation).getFirst();
+    assertInstanceOf(FormComposition.Field.class, group.children().getFirst());
+  }
+
+  @Test
+  void fieldAnchorsRetainOriginalStructuredPayloadWithoutSelectingOtherRootFields() {
+    record Nested(Values preferences, boolean extra) {}
+    var preferences = FieldKey.of("preferences", TYPE);
+    var extra = FieldKey.of("extra", ValueTypes.bool());
+    var type =
+        RecordType.<Nested>builder(v -> new Nested(v.get(preferences), v.get(extra)))
+            .field(preferences, Nested::preferences)
+            .field(extra, Nested::extra)
+            .build();
+    var model =
+        new FormModel(
+            type,
+            DraftTree.from(
+                type, new Nested(new Values(1, 2, 3, 4), true), DraftLimits.CONFIGURATION));
+    var path = FieldPath.ROOT.field("preferences");
+    var selection = new FormSelection.Fields(List.of(path));
+    var projected =
+        (FormComposition.Field) selection.project(model, FormPresentation.EMPTY).getFirst();
+    assertSame(model.root().children().getFirst(), projected.node());
+    assertEquals(4, projected.node().children().size());
+    assertTrue(selection.contains(FormPresentation.EMPTY, path.field("b")));
+    assertFalse(selection.contains(FormPresentation.EMPTY, FieldPath.ROOT.field("extra")));
+    var nestedLeaf = new FormSelection.Fields(List.of(path.field("b")));
+    var leaf = (FormComposition.Field) nestedLeaf.project(model, FormPresentation.EMPTY).getFirst();
+    assertSame(model.root().children().getFirst().children().get(1), leaf.node());
+  }
+
+  @Test
+  void aliasMultiplicityCannotChangeSubtreeWrappersAndUnionSectionsRemainAddressable() {
+    var presentation =
+        FormPresentation.EMPTY.withLayout(
+            new FormLayout(
+                List.of(),
+                List.of(group("selection", List.of(B, C)), group("single", List.of(A)))));
+    var subtree = new FormSelection.Subtree(B);
+    var original = model();
+    var single = subtree.project(original, presentation);
+    var duplicate = FormSelection.project(List.of(subtree, subtree), original, presentation);
+    assertEquals(single, duplicate);
+    assertInstanceOf(FormComposition.Field.class, duplicate.getFirst());
+    var target = new FormTarget.Section("group:selection");
+    assertFalse(FormSelection.contains(List.of(subtree, subtree), presentation, target));
+    var combined = List.<FormSelection>of(subtree, new FormSelection.Subtree(C));
+    assertTrue(FormSelection.contains(combined, presentation, target));
+    assertEquals(
+        target.id(),
+        ((FormComposition.Box) FormSelection.project(combined, model(), presentation).getFirst())
+            .id());
+    assertFalse(
+        new FormSelection.Subtree(A)
+            .contains(presentation, new FormTarget.Section("group:single")));
+  }
+
+  @Test
+  void selectionRefusesUnknownMembersDuplicateAnchorsAndUnknownSections() {
+    assertThrows(IllegalArgumentException.class, () -> new FormSelection.Fields(List.of()));
+    assertThrows(IllegalArgumentException.class, () -> new FormSelection.Fields(List.of(B, B)));
+    assertThrows(
+        IllegalArgumentException.class, () -> new FormSelection.Fields(List.of(FieldPath.ROOT)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new FormSelection.Fields(List.of(B, B.field("child"))));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new FormSelection.Fields(List.of(FieldPath.ROOT.field("foreign")))
+                .project(model(), FormPresentation.EMPTY));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new FormSelection.Section(new FormTarget.Section("group:absent"))
+                .project(model(), FormPresentation.EMPTY));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> FormSelection.project(List.of(), model(), FormPresentation.EMPTY));
+  }
+
+  @Test
   void bodyAndCatalogShareAuthoredGroupRowOrderWithoutChangingCompressedCodec() {
     var value = new Values(1, 2, 3, 4);
     var encoded = TYPE.codec().encodeStart(JsonOps.COMPRESSED, value).getOrThrow();
