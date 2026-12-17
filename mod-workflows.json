@@ -8,7 +8,7 @@
   },
   "tooling": {
     "repository": "inherent-design/mc-mod-workflows",
-    "sha": "7b2c5ef1aad695d3b81b7bb13a196ef157a274ef"
+    "sha": "f8eca301bc9322ec215427814b781bbd9cbadfef"
   },
   "version": {
     "file": "gradle.properties",
