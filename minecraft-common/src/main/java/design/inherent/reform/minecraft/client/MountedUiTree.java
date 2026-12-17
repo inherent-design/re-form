@@ -3116,6 +3116,19 @@ final class MountedUiTree implements AutoCloseable {
           && row.kind() != Kind.LAYOUT_END
           && row.kind() != Kind.LAYOUT_CELL)
         panel.disclosure(row.node().id, row.disclosure(), root.disclosureLimit());
+    if (fieldOrigin != null) {
+      var borrowing =
+          java.util.Collections.newSetFromMap(
+              new java.util.IdentityHashMap<ClientFieldParts<?>, Boolean>());
+      for (var row : rows) {
+        if (row.kind() != Kind.FIELD || !row.disclosure().allowed()) continue;
+        var field =
+            row.node().spec instanceof ViewSpec.NativeFieldInput input
+                ? input.surface().field()
+                : ((ViewSpec.FieldPart) row.node().spec).field();
+        if (borrowing.add(field)) field.borrowNative(() -> nativeFieldAttached(field));
+      }
+    }
     if (failure != null) panel.row(nativePrefix + "failure", failureFeedback(), Component.empty());
     tree.focusRedirects(panel);
     final class ActionFlow {
@@ -3171,32 +3184,48 @@ final class MountedUiTree implements AutoCloseable {
                   panel.anchorRow(node.id + ":completion-feedback", Component.empty(), feedback);
               }
               case TEXT -> {
-                if (row.node().spec instanceof ViewSpec.FieldPart part
-                    && part.role() == ClientFieldParts.Role.LABEL
-                    && part.field().anchor() != null) panel.anchor(part.field().anchor());
-                if (!(row.node().spec instanceof ViewSpec.FieldPart)
-                    || !row.label().getString().isBlank()
-                    || !row.body().getString().isBlank())
-                  panel.anchorRow(row.node().id, row.label(), row.body());
+                var anchor =
+                    row.node().spec instanceof ViewSpec.FieldPart part
+                        ? part.field().anchor()
+                        : null;
+                panel.entry(
+                    anchor,
+                    () -> {
+                      if (row.node().spec instanceof ViewSpec.FieldPart part
+                          && part.role() == ClientFieldParts.Role.LABEL
+                          && anchor != null) panel.anchor(anchor);
+                      if (!(row.node().spec instanceof ViewSpec.FieldPart)
+                          || !row.label().getString().isBlank()
+                          || !row.body().getString().isBlank())
+                        panel.anchorRow(row.node().id, row.label(), row.body());
+                    });
               }
               case FIELD -> {
-                var widgets =
+                var field =
                     row.node().spec instanceof ViewSpec.NativeFieldInput input
-                        ? input.surface().field().nativeWidgets()
-                        : ((ViewSpec.FieldPart) row.node().spec).field().widgets();
+                        ? input.surface().field()
+                        : ((ViewSpec.FieldPart) row.node().spec).field();
+                var widgets =
+                    row.node().spec instanceof ViewSpec.NativeFieldInput
+                        ? field.nativeWidgets()
+                        : field.widgets();
                 if (blocksIndependentControls() || !row.availability().available()) {
                   for (var widget : widgets) {
                     widget.active = false;
                     if (widget instanceof FormEditBox input) input.setEditable(false);
                   }
                 }
-                panel.field(
-                    row.node().id,
-                    Component.empty(),
-                    row.availability().available()
-                        ? Component.empty()
-                        : report(row.availability().report()),
-                    widgets.toArray(net.minecraft.client.gui.components.AbstractWidget[]::new));
+                panel.entry(
+                    field.anchor(),
+                    () ->
+                        panel.field(
+                            row.node().id,
+                            Component.empty(),
+                            row.availability().available()
+                                ? Component.empty()
+                                : report(row.availability().report()),
+                            widgets.toArray(
+                                net.minecraft.client.gui.components.AbstractWidget[]::new)));
               }
               case SEGMENTED_CHOICE -> {
                 var node = row.node();
@@ -3742,6 +3771,21 @@ final class MountedUiTree implements AutoCloseable {
           });
     }
     actions.flush();
+  }
+
+  private boolean nativeFieldAttached(ClientFieldParts<?> field) {
+    return root.isOpen()
+        && attached
+        && nativeAttachmentPanel != null
+        && rows.stream()
+            .anyMatch(
+                row ->
+                    row.kind() == Kind.FIELD
+                        && row.disclosure().allowed()
+                        && (row.node().spec instanceof ViewSpec.NativeFieldInput input
+                            ? input.surface().field() == field
+                            : row.node().spec instanceof ViewSpec.FieldPart part
+                                && part.field() == field));
   }
 
   private boolean retainedChoice(

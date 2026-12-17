@@ -18,6 +18,10 @@ The scoped canvas factory receives a `ClientViewContext`. Register partial-resou
 
 Theme propagation, typed navigation, and responsive tasks use the declared workspace and retained services. Check the actual composed host and changed interaction boundary; a header color alone does not establish every control's behavior. [Verification](verification.md) owns qualified artifacts and limits.
 
+Navigation disclosures follow the children visible in the current browsing or search context. A destination with only search-only children is a selectable leaf during ordinary browsing; those children remain searchable and addressable. Search shows a disclosure only when the result contains children beneath it.
+
+Explicit field navigation reveals and focuses the original control, with an inset left-side active marker spanning its label, control, help, and feedback. Section navigation marks the heading. The default yellow marker is two pixels wide, twice the containing outline, and does not change measured content positions. Reflow retains the marker and native focus without repeatedly scrolling to the target. Normal focus restoration retains the viewport; it is not a new navigation request.
+
 ### Typed destination links
 
 `workflow.navigation()` provides `ClientNavigation` over that workflow's retained owners and history. `ClientDestination` distinguishes Home, a declared category, a document route, a placement alias, an actual field, a presentation section, a declared operation, and an exact retained operation result. A section uses `FormTarget.Section`, not an invented settings path. A field carries the actual `FieldPath`, including stable collection-row identities. An optional placement identity keeps a field or section link in its declared alias context.

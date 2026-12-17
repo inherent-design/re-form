@@ -56,6 +56,7 @@ final class PlatformDependencyChecks implements PlatformFormProbe.Scene {
   private String original;
   private long version;
   private boolean availabilityChecked;
+  private JsonObject enabledGeometry;
 
   PlatformDependencyChecks(
       boolean reopen, Consumer<String> progress, BiConsumer<String, Runnable> capture) {
@@ -119,6 +120,20 @@ final class PlatformDependencyChecks implements PlatformFormProbe.Scene {
 
   private AbstractWidget control(String id) {
     return form.fieldControl(path(id)).orElseThrow();
+  }
+
+  private JsonObject entryGeometry() {
+    var result = new JsonObject();
+    for (var id : List.of("enabled", "mode", "height", "detail")) {
+      var widget = control(id);
+      var bounds = new JsonArray();
+      bounds.add(widget.getX());
+      bounds.add(widget.getY());
+      bounds.add(widget.getWidth());
+      bounds.add(widget.getHeight());
+      result.add(id, bounds);
+    }
+    return result;
   }
 
   private FormDependencies.State state(String id) {
@@ -255,11 +270,21 @@ final class PlatformDependencyChecks implements PlatformFormProbe.Scene {
             "unrelated owner error leaves local availability known",
             state("height") == FormDependencies.State.AVAILABLE && control("mode").active);
         verify("owner validation blocks Save", !button(form, "Save and apply").active);
+        verify(
+            "controller receives explicit native focus before geometry capture",
+            form.focusField(path("enabled")));
+        enabledGeometry = entryGeometry();
+        report.add("enabledEntryGeometry", enabledGeometry.deepCopy());
         press(control("enabled"));
         next("terrain controller switched off through native input");
       }
       case 2 -> {
         if (!raw("enabled").equals("false")) return false;
+        var disabledGeometry = entryGeometry();
+        report.add("disabledEntryGeometry", disabledGeometry.deepCopy());
+        verify(
+            "changing availability retains original entry geometry",
+            enabledGeometry.equals(disabledGeometry));
         verify(
             "disabled controller retains own available control",
             control("enabled").active && !control("mode").active);

@@ -153,6 +153,7 @@ public final class PlatformClient {
       if ("colors".equals(isolatedScene) || "colors-save".equals(isolatedScene))
         PlatformColorExample.register(registration);
       if ("quantities".equals(isolatedScene)) PlatformNumericExample.register(registration);
+      if ("dependencies".equals(isolatedScene)) PlatformDependencyExample.register(registration);
       if ("typed-editor".equals(isolatedScene)
           || "typed-section".equals(isolatedScene)
           || "workflow-inspection".equals(isolatedScene)
@@ -836,6 +837,12 @@ public final class PlatformClient {
             stage = 33;
             return;
           }
+          if ("dependencies".equals(isolatedScene)) {
+            pending =
+                PlatformDependencyChecks.run(clientRegistration, reopen).toCompletableFuture();
+            stage = 14;
+            return;
+          }
           if ("controls".equals(isolatedScene)) {
             pending = PlatformControlAdapterChecks.run(clientRegistration).toCompletableFuture();
             stage = 32;
@@ -940,6 +947,10 @@ public final class PlatformClient {
         case 14 -> {
           if (!pending.isDone()) return;
           authoringResult("dependencies");
+          if ("dependencies".equals(isolatedScene)) {
+            beginShutdown();
+            return;
+          }
           pending = PlatformImportChecks.run(clientRegistration, reopen).toCompletableFuture();
           stage = 15;
         }

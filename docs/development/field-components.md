@@ -90,6 +90,8 @@ An explicit `FieldEdit.Typed` scalar choice uses `DraftEdit.SelectScalar` with t
 
 `ClientCustomView.documentComponent` supplies the exact retained editor for its declared document route. Inside that callback, use `editor.field(scope, definition.field("name", String.class))` to borrow an admitted field and arrange its canonical parts, or return `field.standard(key)`. The supplied root and its live descendant component branches are supported. The field retains its original native input, validation, history, and writer; composing it does not save or apply the document.
 
+A document component borrows the supported inline scalar or reference input, including its configured native adapter, without requiring an earlier visit to the generated form. The active mount reuses the original input and acknowledgment path; it does not create a hidden full form or enter unrelated components. Two active hosts cannot borrow the same native field at once. Hiding or retiring the mount withdraws its input access. Structural and dedicated auxiliary editors continue through their original form rather than being reconstructed inside a control part.
+
 Every presented field family needs its label, control, and feedback exactly once. Two families for the same original field, duplicate native slots, foreign editors, unrelated presentation roots, and retired branches refuse. A generic component without a declared document association cannot claim these fields. Generated field and section mounts retain their explicit required-field sets. [Document component admission](component-pickers.md#source-backed-picker-assembly) describes the route and lifetime boundary.
 
 ### Canonical generated sections

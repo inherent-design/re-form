@@ -855,6 +855,16 @@ final class FormPanel extends ScrollFrame {
   private int extent;
   private boolean finished;
   private String highlighted;
+  private final java.util.Map<Row, String> entryAnchors = new java.util.IdentityHashMap<>();
+
+  /** Preserve semantic field identity across separately arranged label/control/feedback rows. */
+  void entry(String anchor, Runnable append) {
+    int first = rows.size();
+    append.run();
+    if (anchor != null)
+      for (int i = first; i < rows.size(); i++) entryAnchors.put(rows.get(i), anchor);
+  }
+
   private SectionNavigation sections = new SectionNavigation();
 
   FormPanel(Minecraft client, int x, int y, int width, int height, boolean navigation) {
@@ -1077,6 +1087,8 @@ final class FormPanel extends ScrollFrame {
                 row.labelRole,
                 row.disclosure,
                 row.summaryDisclosure));
+        var entryAnchor = entryAnchors.remove(row);
+        if (entryAnchor != null) entryAnchors.put(rows.get(i), entryAnchor);
         // Initial reference/dependency summaries can change while groups are still appended.
         // finish() measures the complete tree and retains its group-balance checks.
         if (!finished) return;
@@ -2340,6 +2352,20 @@ final class FormPanel extends ScrollFrame {
         endPaintClip(graphics, outline);
       }
     }
+    for (var marker : targetMarkers()) {
+      if (!beginPaintClip(graphics, marker.source, relativeY)) continue;
+      try {
+        var bounds = marker.bounds;
+        graphics.fill(
+            left + border + bounds.x(),
+            relativeY + bounds.y(),
+            left + border + bounds.x() + bounds.width(),
+            relativeY + bounds.y() + bounds.height(),
+            FormCanvas.textColor(marker.source.row.theme.color(ClientTheme.TextRole.ACTIVE)));
+      } finally {
+        endPaintClip(graphics, marker.source);
+      }
+    }
     for (var at : layout) {
       var row = at.row;
       if (!row.disclosure.allowed()) continue;
@@ -2370,10 +2396,7 @@ final class FormPanel extends ScrollFrame {
           drawWidget(graphics, row.controls.getFirst(), mx, my);
         else {
           var theme = row.theme;
-          int color =
-              row.anchor != null && row.anchor.equals(highlighted)
-                  ? theme.color(ClientTheme.TextRole.ACTIVE)
-                  : theme.color(row.labelRole);
+          int color = theme.color(row.labelRole);
           var lines = client.font.split(row.label, at.textWidth);
           for (int line = 0; line < lines.size(); line++)
             graphics.drawArgb(
@@ -2407,6 +2430,41 @@ final class FormPanel extends ScrollFrame {
         endPaintClip(graphics, at);
       }
     }
+  }
+
+  private record TargetMarker(Layout source, FormGeometry.Placement bounds) {}
+
+  private List<TargetMarker> targetMarkers() {
+    if (highlighted == null) return List.of();
+    var markers = new java.util.LinkedHashMap<ClipState, TargetMarker>();
+    for (var at : layout) {
+      var row = at.row;
+      if (!row.disclosure.allowed()
+          || !(highlighted.equals(row.anchor)
+              || highlighted.equals(row.key)
+              || highlighted.equals(entryAnchors.get(row)))) continue;
+      if (at.height <= 0
+          || row.label.getString().isEmpty()
+              && row.summary.getString().isEmpty()
+              && row.controls.isEmpty()) continue;
+      var clip = paintClips.get(at);
+      if (clip != null && (!clip.disclosure.allowed() || clip.bounds.isEmpty())) continue;
+      // Outlines are one pixel. Use the existing gutter for a double-width inset marker;
+      // no measured content or native control moves when its destination is highlighted.
+      int x = Math.max(2 - border, at.x - 4);
+      var prior = markers.get(clip);
+      int y = at.y, end = at.y + at.height;
+      if (prior != null) {
+        x = Math.min(x, prior.bounds.x());
+        y = Math.min(y, prior.bounds.y());
+        end = Math.max(end, prior.bounds.y() + prior.bounds.height());
+      }
+      markers.put(
+          clip,
+          new TargetMarker(
+              prior == null ? at : prior.source, new FormGeometry.Placement(x, y, 2, end - y)));
+    }
+    return List.copyOf(markers.values());
   }
 
   private boolean beginPaintClip(FormCanvas canvas, Object key, int relativeY) {

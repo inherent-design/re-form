@@ -473,15 +473,6 @@ final class WorkspaceNavigation {
             true,
             theme);
     Objects.requireNonNull(prefix).accept(panel);
-    var children = new LinkedHashMap<Key, List<Entry>>();
-    var roots = new ArrayList<Entry>();
-    for (var entry : entries.values()) {
-      if (entry.parent().isEmpty()) roots.add(entry);
-      else
-        children
-            .computeIfAbsent(entry.parent().orElseThrow(), ignored -> new ArrayList<>())
-            .add(entry);
-    }
     var matches = new HashSet<>(matching(entries));
     if (temporaryReveal != null && !query.isBlank()) {
       for (var reveal = entries.get(temporaryReveal);
@@ -489,6 +480,8 @@ final class WorkspaceNavigation {
           reveal = reveal.parent().map(entries::get).orElse(null)) matches.add(reveal.key());
     }
     boolean filtering = !query.isBlank();
+    var children = visibleChildren(entries, matches, filtering);
+    var roots = entries.values().stream().filter(entry -> entry.parent().isEmpty()).toList();
     var shownSelected = nearest(selected, entries);
     while (!filtering
         && shownSelected != null
@@ -554,6 +547,20 @@ final class WorkspaceNavigation {
       pendingUi = null;
     }
     return new Widgets(search, panel, historyButtons);
+  }
+
+  /** The disclosure and traversal share exactly the children admitted by this view. */
+  static Map<Key, List<Entry>> visibleChildren(
+      Map<Key, Entry> entries, Set<Key> matches, boolean filtering) {
+    var children = new LinkedHashMap<Key, List<Entry>>();
+    for (var entry : entries.values()) {
+      if (filtering ? !matches.contains(entry.key()) : entry.searchOnly()) continue;
+      entry
+          .parent()
+          .ifPresent(
+              parent -> children.computeIfAbsent(parent, ignored -> new ArrayList<>()).add(entry));
+    }
+    return children;
   }
 
   private static Key nearest(Key requested, Map<Key, Entry> entries) {

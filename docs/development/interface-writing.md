@@ -37,6 +37,8 @@ For a problem, lead with the failed action or affected value, explain the useful
 
 Keep missing, invalid, unavailable, stale, unknown, and deliberately disabled states distinct. Derive feedback and action eligibility from structured observations, not translated captions. The same caption can accompany changed Retry availability. A failed read must not be described as an empty value or repaired by silently loading defaults.
 
+Keep ordinary field help stable when availability changes. Use the disabled control appearance with its reason available through tooltip, Information, and narration, rather than adding or removing inline availability paragraphs. Preserve inline validation, source failures, and save/application outcomes. A change in enabled state alone should not move unrelated controls; a declared visibility or structural change can still reflow the form.
+
 ## Preview feedback and facts
 
 Keep routine preparation and frame transitions quiet. The shared delayed loading mark has one stable accessible name; it does not narrate each animation phase. Report actual unavailable, refused, failed, cancelled, or empty results without describing them as loading. Proven equality quietly omits a redundant comparison pane. [Preview presentation](changing-previews.md) owns the timing, optional sections, and retained-control contract.

@@ -117,8 +117,8 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
                 ClientSettingsRuntime.requireClientThread();
                 if (updating) return;
                 if (!live
-                    || !isCurrent()
-                    || !visibleFields.contains(path)
+                    || !fieldInputCurrent(path, token)
+                    || !nativeFieldVisible(path)
                     || controls.get(path) == null
                     || controls.get(path).token() != token
                     || !state.editable()
@@ -208,7 +208,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
 
     void refresh() {
       if (!live || failed) return;
-      state = customState(path, nativeControl, visibleFields.contains(path), resolvedTheme);
+      state = customState(path, nativeControl, nativeFieldVisible(path), resolvedTheme);
       boolean prior = updating;
       updating = true;
       try {
@@ -330,13 +330,14 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     if (ref.schema() != definition)
       throw new IllegalArgumentException("Use a field from the actual editor schema");
     if (closed) throw new PolicyRefusal("editor.closed", "This editor is closed");
+    var borrowed = new FieldBorrow(scope, ref.path());
     return new ClientFieldParts<>(
             scope,
             bindField(scope, ref.path(), ref.type()),
             design.inherent.reform.minecraft.client.ui.UiText.of(inputLabel(ref.path())),
             design.inherent.reform.minecraft.client.ui.UiText.of(fieldHelp(ref.path())),
-            () -> fieldWidgets(ref.path(), false),
-            () -> fieldWidgets(ref.path(), true),
+            () -> fieldWidgets(borrowed, false),
+            () -> fieldWidgets(borrowed, true),
             () -> {
               var control = controls.get(ref.path());
               return control != null && control.widget() instanceof FormEditBox
@@ -346,36 +347,49 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
             key(ref.path()),
             nativeAdapter(ref.path()),
             fieldOrigin)
-        .nativeBorrower(active -> borrowNativeField(scope, ref.path(), active));
+        .nativeBorrower(borrowed::activate);
   }
 
   private final Map<FieldPath, NativeFieldLease> borrowedNativeFields = new LinkedHashMap<>();
 
-  private void borrowNativeField(
-      design.inherent.reform.presentation.ui.UiScope scope,
-      FieldPath path,
-      java.util.function.BooleanSupplier active) {
-    scope.requireCurrent();
-    var control = controls.get(path);
-    if (closed || isCurrent() || control == null || !visibleFields.contains(path))
-      throw new PolicyRefusal(
-          "field.native_borrow_unavailable",
-          "Retain the original field through a declared auxiliary entry before borrowing it.");
-    if (!(control.shape() instanceof ValueShape.Scalar) || nativeAdapter(path) != null)
-      throw new PolicyRefusal(
-          "field.native_borrow_unsupported",
-          "Use the original full-page form for structural or adapted native editors.");
-    var prior = borrowedNativeFields.get(path);
-    if (prior != null && prior.isOpen())
-      throw new PolicyRefusal(
-          "field.native_already_borrowed", "Close the other presentation of this field first.");
-    var lease = new NativeFieldLease(scope, control.token(), active);
-    scope.onRetire(
-        () -> {
-          lease.revoke();
-          borrowedNativeFields.remove(path, lease);
-        });
-    borrowedNativeFields.put(path, lease);
+  private final class FieldBorrow {
+    final design.inherent.reform.presentation.ui.UiScope scope;
+    final FieldPath path;
+    NativeFieldLease lease;
+    Object token;
+
+    FieldBorrow(design.inherent.reform.presentation.ui.UiScope scope, FieldPath path) {
+      this.scope = scope;
+      this.path = path;
+      scope.onRetire(
+          () -> {
+            if (lease != null) {
+              lease.revoke();
+              borrowedNativeFields.remove(path, lease);
+            }
+          });
+    }
+
+    void activate(java.util.function.BooleanSupplier active) {
+      scope.requireCurrent();
+      if (closed || isCurrent() && bodyVisible && visibleFields.contains(path))
+        throw new PolicyRefusal(
+            "field.native_borrow_unavailable",
+            "Hide the original form before borrowing its native field.");
+      var control = prepareBorrowedControl(path);
+      var prior = borrowedNativeFields.get(path);
+      if (prior != null && prior != lease && prior.admits(control.token()))
+        throw new PolicyRefusal(
+            "field.native_already_borrowed", "Close the other presentation of this field first.");
+      if (prior != null && prior != lease) prior.revoke();
+      if (lease == null || !lease.isOpen() || token != control.token()) {
+        if (lease != null) lease.revoke();
+        token = control.token();
+        lease = new NativeFieldLease(scope, token, active);
+      } else lease.active(active);
+      borrowedNativeFields.put(path, lease);
+      nativeControlFeedback(actions.view());
+    }
   }
 
   private boolean fieldInputCurrent(FieldPath path, Object token) {
@@ -394,23 +408,106 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
             });
   }
 
-  private List<AbstractWidget> fieldWidgets(FieldPath path, boolean nativeOnly) {
-    var field = composedFields.get(path);
-    if (closed || !bodyVisible || !visibleFields.contains(path) || field == null)
+  private List<AbstractWidget> fieldWidgets(FieldBorrow borrowed, boolean nativeOnly) {
+    var path = borrowed.path;
+    var control = controls.get(path);
+    if (closed
+        || !borrowed.scope.isOpen()
+        || borrowed.lease == null
+        || borrowedNativeFields.get(path) != borrowed.lease
+        || !borrowed.lease.isOpen()
+        || control == null
+        || control.token() != borrowed.token
+        || !borrowablePath(path))
       throw new PolicyRefusal(
           "field.unavailable", "This field has no admitted current native surface.");
-    var widgets = nativeOnly ? field.nativeWidgets : field.widgets;
-    var lease = borrowedNativeFields.get(path);
     // Information and availability open full-page navigation owned by the original form.
     // A borrowed scalar supplies its inline description/feedback instead of dead child buttons.
-    return lease != null && lease.isOpen()
-        ? widgets.stream()
-            .filter(
-                widget ->
-                    widget != informationButtons.get(path)
-                        && widget != availabilityButtons.get(path))
-            .toList()
-        : widgets;
+    var widgets = scalarWidgets(control);
+    if (!nativeOnly && nativeAdapter(path) != null) {
+      var adapted = adaptedControl(path, control, inputLabel(path));
+      adapted.refresh();
+      var presented = new ArrayList<>(widgets);
+      presented.set(0, adapted.widget());
+      return List.copyOf(presented);
+    }
+    return widgets;
+  }
+
+  private boolean borrowablePath(FieldPath path) {
+    var snapshot = actions.view().snapshot();
+    if (closed
+        || snapshot.isEmpty()
+        || !snapshot.orElseThrow().draft().contains(path)
+        || !snapshot.orElseThrow().draft().activeAt(path)) return false;
+    var prefix = FieldPath.ROOT;
+    if (declaredCondition(prefix, true) != ConditionState.MATCHED) return false;
+    for (var segment : path.segments()) {
+      prefix = prefix.append(segment);
+      if (declaredCondition(prefix, true) != ConditionState.MATCHED) return false;
+    }
+    return true;
+  }
+
+  private boolean nativeFieldVisible(FieldPath path) {
+    if (bodyVisible && visibleFields.contains(path)) return true;
+    var control = controls.get(path);
+    var lease = borrowedNativeFields.get(path);
+    return control != null
+        && lease != null
+        && lease.admits(control.token())
+        && borrowablePath(path);
+  }
+
+  private Control prepareBorrowedControl(FieldPath path) {
+    actions.requireInspection();
+    if (!borrowablePath(path))
+      throw new PolicyRefusal(
+          "field.unavailable", "This field is unavailable in the current draft.");
+    var snapshot = actions.view().snapshot().orElseThrow();
+    var pending = new java.util.ArrayDeque<FormModel.Node>();
+    pending.push(model(snapshot.draft()).root());
+    FormModel.Node field = null;
+    while (!pending.isEmpty()) {
+      var node = pending.pop();
+      if (node.path().equals(path)) {
+        field = node;
+        break;
+      }
+      for (var child : node.children()) pending.push(child);
+    }
+    var shape = field == null || field.type().isEmpty() ? null : field.type().orElseThrow().shape();
+    var inputShape =
+        shape instanceof ValueShape.Reference<?> reference ? reference.element().shape() : shape;
+    if (field == null
+        || !(field.input() instanceof DraftNode.Scalar)
+        || !(inputShape instanceof ValueShape.Scalar)
+        || fieldEditors.at(path, field.type().orElseThrow()).isPresent())
+      throw new PolicyRefusal(
+          "field.native_borrow_unsupported",
+          "Use the original form for structural or auxiliary native editors.");
+    if (minecraft == null) minecraft = net.minecraft.client.Minecraft.getInstance();
+    if (font == null) font = minecraft.font;
+    if (documentTheme == null) documentTheme = super.theme().child(presentation.theme().root());
+    if (displayedLanguage == null) displayedLanguage = Language.getInstance();
+    if (widgetGeneration == null) widgetGeneration = new Object();
+    if (formSession != null && !snapshot.session().equals(formSession)) {
+      closeFieldComponents();
+      inputPositions.clear();
+    }
+    formSession = snapshot.session();
+    formGeneration = snapshot.generation();
+    formLayout = model(snapshot.draft()).layout();
+    return scalarControl(field, inputLabel(path), true);
+  }
+
+  private List<AbstractWidget> scalarWidgets(Control control) {
+    if (control.quantity() == null) return List.of(control.widget());
+    var quantity = control.quantity();
+    ControlSizing.offer(quantity.units, unitWidth(quantity.input), 20);
+    return quantity.slider == null
+        ? List.of(control.widget(), quantity.less, quantity.more, quantity.units)
+        : List.of(control.widget(), quantity.less, quantity.more, quantity.units, quantity.slider);
   }
 
   private final Map<FieldPath, ComposedField> composedFields = new LinkedHashMap<>();
@@ -602,7 +699,8 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
   }
 
   private boolean nativeInputVisible(FieldPath path) {
-    if (!bodyVisible || !visibleFields.contains(path)) return false;
+    if (!nativeFieldVisible(path)) return false;
+    if (!bodyVisible) return true;
     var tree = activeFieldTree(path);
     return tree == null || tree.nativeInputVisible(path);
   }
@@ -819,7 +917,8 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
 
   private boolean customEditable(FieldPath path, Control control, boolean visible) {
     return visible
-        && isCurrent()
+        && control != null
+        && fieldInputCurrent(path, control.token())
         && !closed
         && !loading
         && !saving
@@ -921,6 +1020,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     final Component help;
     EditorActor.View<T> described;
     ReferenceTitles.Snapshot observed;
+    Component availabilityReason;
     String raw;
 
     TitledReference(
@@ -941,7 +1041,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
             view.validation().issues().stream()
                 .filter(value -> value.path().equals(path) || value.related().contains(path))
                 .findFirst();
-        var explanation = locallyAvailable(path) ? help : dependencyText(path);
+        var explanation = help;
         panel.summary(
             key(path) + ":editor",
             expandedEditors.contains(path)
@@ -961,14 +1061,20 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
         return;
       String nextRaw = raw(view.snapshot().orElseThrow().draft().at(path));
       var next = titles.snapshot();
-      if (observed == next && Objects.equals(raw, nextRaw) && !changed) return;
+      var nextReason = locallyAvailable(path) ? Component.empty() : dependencyText(path);
+      if (observed == next
+          && Objects.equals(raw, nextRaw)
+          && !changed
+          && Objects.equals(availabilityReason, nextReason)) return;
       observed = next;
+      availabilityReason = nextReason;
       raw = nextRaw;
       var title = next.title(raw).orElseGet(() -> Component.literal("ID: " + clip(raw, 160)));
       button.setMessage(title);
       var tooltip =
           title.copy().append("\n").append(clip(raw, 512)).append("\n").append(source.toString());
-      if (!locallyAvailable(path)) tooltip.append("\n").append(dependencyText(path));
+      if (!availabilityReason.getString().isEmpty())
+        tooltip.append("\n").append(availabilityReason);
       button.setTooltip(Tooltip.create(tooltip));
     }
   }
@@ -1004,7 +1110,6 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
   private final Map<AbstractWidget, Boolean> structureButtons = new LinkedHashMap<>();
   private final Map<AbstractWidget, FieldPath> structurePaths = new LinkedHashMap<>();
   private final Map<FieldPath, Button> availabilityButtons = new LinkedHashMap<>();
-  private final Map<FieldPath, String> availabilityRows = new LinkedHashMap<>();
   private EditorActor.View<T> dependencyView;
   private long dependencyVersion = -1;
   private FormDependencies.Evaluation dependencyEvaluation;
@@ -1780,10 +1885,9 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     actions.requireInspection();
     var control = controls.get(path);
     if (closed
-        || !isCurrent()
-        || !visibleFields.contains(path)
-        || !nativeInputVisible(path)
         || control == null
+        || !fieldInputCurrent(path, control.token())
+        || !nativeInputVisible(path)
         || !(control.widget() instanceof FormEditBox input))
       throw new PolicyRefusal(
           "field.input_unavailable", "Reveal this field's text input before editing.");
@@ -1832,9 +1936,9 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
           admitted.requireInspection();
           var current = controls.get(path);
           if (closed
-              || !isCurrent()
-              || !nativeInputVisible(path)
               || current == null
+              || !fieldInputCurrent(path, current.token())
+              || !nativeInputVisible(path)
               || current.token() != stamp.control)
             throw new PolicyRefusal("field.input_unavailable", "This field input is unavailable.");
         });
@@ -2101,15 +2205,14 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
 
   /** Current native control only; the caller gains no owner or persistence authority. */
   public Optional<AbstractWidget> fieldControl(FieldPath path) {
-    if (closed || !actions.isOpen() || !isCurrent()) return Optional.empty();
-    if (!visibleFields.contains(path) && !editorButtons.containsKey(path)) return Optional.empty();
-    var scalar = visibleFields.contains(path) ? controls.get(path) : null;
-    return scalar != null
-        ? Optional.of(presentedControl(path, scalar))
-        : Optional.ofNullable(
-            defaultControls.containsKey(path)
-                ? defaultControls.get(path)
-                : editorButtons.get(path));
+    if (closed || !actions.isOpen() || !actions.mayInspect()) return Optional.empty();
+    var scalar = controls.get(path);
+    if (scalar != null && nativeFieldVisible(path) && fieldInputCurrent(path, scalar.token()))
+      return Optional.of(presentedControl(path, scalar));
+    if (!isCurrent() || !visibleFields.contains(path) && !editorButtons.containsKey(path))
+      return Optional.empty();
+    return Optional.ofNullable(
+        defaultControls.containsKey(path) ? defaultControls.get(path) : editorButtons.get(path));
   }
 
   @Override
@@ -2235,6 +2338,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     if (focus == null) return false;
     setFocused(panel);
     panel.revealFocus(focus);
+    panel.highlight(key(controlPath) + (control == null ? ":editor" : ""));
     return true;
   }
 
@@ -2319,13 +2423,13 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     widgetGeneration = new Object();
     float scroll = panel == null ? 0 : panel.scroll();
     String focus = panel == null ? null : panel.focusKey();
+    String highlight = panel == null ? null : panel.highlighted();
     footer.clear();
     footerCallbacks.clear();
     structureButtons.clear();
     structurePaths.clear();
     defaultControls.clear();
     availabilityButtons.clear();
-    availabilityRows.clear();
     editorButtons.clear();
     titledReferences.clear();
     disclosureButtons.clear();
@@ -2406,6 +2510,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     retainModelInputs();
     if (bodyVisible) addRenderableWidget(panel);
     panel.finish(scroll);
+    panel.highlight(highlight);
     panel.rememberFocus(retainedBodyFocus);
     panel.restoreFocus(focus);
     if (focus != null) setFocused(panel);
@@ -2904,14 +3009,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
       panel.field(
           key(path) + ":editor",
           label,
-          presentation
-              .unavailableAt(path)
-              .map(ignored -> dependencyText(path))
-              .orElseGet(
-                  () ->
-                      text(
-                          "editor_help",
-                          "Edit this field, or show its raw controls to repair input.")),
+          text("editor_help", "Edit this field, or show its raw controls to repair input."),
           change,
           raw,
           informationButton(path, label));
@@ -2935,8 +3033,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     if (!(shape instanceof ValueShape.Scalar || shape instanceof ValueShape.Reference<?>)
         && hasAvailability(path)) {
       String key = key(path) + ":availability";
-      availabilityRows.put(path, key);
-      panel.row(key, label, dependencyText(path), availabilityButton(path, label));
+      panel.row(key, label, Component.empty(), availabilityButton(path, label));
     }
     if (shape instanceof ValueShape.ObjectValue && node instanceof DraftNode.ObjectValue) {
       if (!path.equals(FieldPath.ROOT)) panel.section(key(path), label);
@@ -3116,11 +3213,10 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     scalarContents(field, label);
   }
 
-  private void scalarContents(FormModel.Node field, Component label) {
+  private Control scalarControl(FormModel.Node field, Component label, boolean borrowing) {
     var path = field.path();
     var node = field.input();
     var shape = field.type().orElseThrow().shape();
-    visibleFields.add(path);
     var control = controls.get(path);
     var raw = raw(node);
     boolean cycle =
@@ -3147,8 +3243,8 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
       control = createControl(shape, path, node, label, cycle, null);
       if (control.quantity() != null) local.put(path, control.quantity().input.text());
       controls.put(path, control);
-    } else if (!previousFields.contains(path)
-        || adaptedControls.containsKey(path) && !adaptedControls.get(path).matchesTheme()) {
+    } else if ((!borrowing && !previousFields.contains(path))
+        || (adaptedControls.containsKey(path) && !adaptedControls.get(path).matchesTheme())) {
       // Keep the editing state; a detached native widget must not become current again.
       var retiredQuantity = control.quantity();
       control = createControl(shape, path, node, label, cycle, control);
@@ -3168,6 +3264,15 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
       controls.put(path, control);
     }
     ControlSizing.own(control.widget(), control.token());
+    return control;
+  }
+
+  private void scalarContents(FormModel.Node field, Component label) {
+    var path = field.path();
+    var node = field.input();
+    var shape = field.type().orElseThrow().shape();
+    visibleFields.add(path);
+    var control = scalarControl(field, label, false);
     if (shape instanceof ValueShape.Reference<?> reference) {
       var source = sources.get(reference.source());
       var generation = widgetGeneration;
@@ -3328,6 +3433,19 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
         structuralButton(path, text("remove", "Remove"), rowContext, new DraftEdit.RemoveRow(row)));
   }
 
+  private AdaptedControl adaptedControl(FieldPath path, Control base, Component label) {
+    var adapted = adaptedControls.get(path);
+    if (adapted == null || adapted.token != base.token() || !adapted.matchesTheme()) {
+      if (adapted != null) {
+        adapted.rememberSelection();
+        adapted.retire();
+      }
+      adapted = new AdaptedControl(path, base, label);
+      adaptedControls.put(path, adapted);
+    }
+    return adapted;
+  }
+
   private void fieldRow(FieldPath path, Component label, AbstractWidget... widgets) {
     fieldRow(path, label, List.of(widgets), List.of(widgets));
   }
@@ -3343,15 +3461,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     var nativeRow = new ArrayList<>(nativeWidgets);
     var base = controls.get(path);
     if (base != null && nativeAdapter(path) != null) {
-      var adapted = adaptedControls.get(path);
-      if (adapted == null || adapted.token != base.token()) {
-        if (adapted != null) {
-          adapted.rememberSelection();
-          adapted.retire();
-        }
-        adapted = new AdaptedControl(path, base, label);
-        adaptedControls.put(path, adapted);
-      }
+      var adapted = adaptedControl(path, base, label);
       adapted.refresh();
       int index = row.indexOf(base.widget());
       if (index >= 0) row.set(index, adapted.widget());
@@ -4650,13 +4760,13 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     var actual = controls.get(path);
     return !closed
         && fieldInputCurrent(path, token)
-        && bodyVisible
-        && visibleFields.contains(path)
+        && nativeFieldVisible(path)
         && actual != null
         && actual.token() == token
         && actual.quantity() == quantity
         && quantity.sliderScope.isOpen()
-        && panel.children().contains(quantity.slider);
+        && ((borrowedNativeFields.containsKey(path) && borrowedNativeFields.get(path).admits(token))
+            || panel != null && panel.children().contains(quantity.slider));
   }
 
   private void quantityOutcome(Quantity quantity, UiActionResult result) {
@@ -4698,7 +4808,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     var control = controls.get(path);
     if (closed
         || !fieldInputCurrent(path, token)
-        || !visibleFields.contains(path)
+        || !nativeFieldVisible(path)
         || control == null
         || control.token() != token
         || control.quantity() == null
@@ -4733,7 +4843,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
   }
 
   private UiActionResult edit(FieldPath path, Object token, String value) {
-    if (closed || !fieldInputCurrent(path, token) || !visibleFields.contains(path))
+    if (closed || !fieldInputCurrent(path, token) || !nativeFieldVisible(path))
       return new UiActionResult.Applied();
     var current = controls.get(path);
     if (current == null || current.token() != token) return new UiActionResult.Applied();
@@ -5011,6 +5121,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
 
   private void feedback() {
     var current = actions.view();
+    nativeControlFeedback(current);
     if (save == null) return;
     if (capturedSaveNotice != null && !capturedInteraction()) {
       // This is a resolved local-input refusal, not an owner/operation failure. Do not clear
@@ -5091,6 +5202,17 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
                     && !saving
                     && pendingEdits == 0
                     && !unaccepted);
+    availabilityButtons.forEach(
+        (path, button) -> {
+          button.active = current.availability() == EditorActor.Availability.READY && !loading;
+          button.setTooltip(Tooltip.create(dependencyText(path)));
+        });
+    informationButtons.values().forEach(button -> button.active = mayInspect() && !loading);
+    refreshReferenceTitles();
+  }
+
+  private void nativeControlFeedback(EditorActor.View<T> current) {
+    boolean unaccepted = unsent();
     controls.forEach(
         (path, control) -> {
           boolean availableHere = locallyAvailable(path);
@@ -5180,17 +5302,13 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
                           control.quantity() == null
                               ? Component.empty()
                               : numericNotice(control.quantity()));
-          if (!availableHere) {
-            var explanation = dependencyText(path).copy();
-            if (!summary.getString().isEmpty()) explanation.append("\n").append(summary);
-            summary = explanation;
-          }
           var help = fieldHelp(path);
           if (!help.getString().isEmpty()) {
             if (!summary.getString().isEmpty()) help = help.copy().append("\n").append(summary);
             summary = help;
           }
-          if (activeFieldTree(path) == null) panel.summary(key(path), summary);
+          if (bodyVisible && panel != null && activeFieldTree(path) == null)
+            panel.summary(key(path), summary);
           if (control.widget() instanceof EditBox input && control.editable()) {
             if (input instanceof NativeTextInput themed) {
               // A surface retains the original buffer while its native slot is hidden. Its
@@ -5202,18 +5320,16 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
               input.setTextColor(
                   FormCanvas.textColor(
                       issue.isEmpty() ? FormPanel.TITLE_TEXT : FormPanel.ERROR_TEXT));
-            input.setTooltip(issue.isEmpty() && availableHere ? null : Tooltip.create(summary));
+            var tooltip = summary;
+            if (!availableHere) {
+              tooltip = dependencyText(path).copy();
+              if (!summary.getString().isEmpty())
+                tooltip = tooltip.copy().append("\n").append(summary);
+            }
+            input.setTooltip(issue.isEmpty() && availableHere ? null : Tooltip.create(tooltip));
           }
         });
-    availabilityButtons.forEach(
-        (path, button) -> {
-          button.active = current.availability() == EditorActor.Availability.READY && !loading;
-          button.setTooltip(Tooltip.create(dependencyText(path)));
-        });
-    availabilityRows.forEach((path, key) -> panel.summary(key, dependencyText(path)));
-    informationButtons.values().forEach(button -> button.active = mayInspect() && !loading);
     adaptedControls.values().forEach(AdaptedControl::refresh);
-    refreshReferenceTitles();
   }
 
   private static Component numericNotice(Quantity quantity) {
@@ -5298,7 +5414,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     for (var entry : controls.entrySet()) {
       var quantity = entry.getValue().quantity();
       if (quantity != null && quantity.slider != null) {
-        if (visibleFields.contains(entry.getKey())) quantity.slider.poll();
+        if (nativeFieldVisible(entry.getKey())) quantity.slider.poll();
         else quantity.slider.suspend();
       }
     }

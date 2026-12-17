@@ -27,6 +27,12 @@ final class NativeFieldLease {
     return active.getAsBoolean();
   }
 
+  void active(BooleanSupplier next) {
+    lifetime.requireCurrent();
+    if (!isOpen()) throw new IllegalStateException("This native field lease has ended");
+    active = Objects.requireNonNull(next);
+  }
+
   void revoke() {
     active = null;
     control = null;

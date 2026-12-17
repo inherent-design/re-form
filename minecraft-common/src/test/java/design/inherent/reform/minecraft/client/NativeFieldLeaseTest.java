@@ -50,4 +50,21 @@ class NativeFieldLeaseTest {
       assertFalse(second.admits(firstControl));
     }
   }
+
+  @Test
+  void reattachmentRechecksTheCurrentHostWithoutRevivingARetiredLease() {
+    try (var owner =
+            new OwnerContext(Runnable::run, Runnable::run, () -> {}, OwnerContext.Limits.STANDARD);
+        var root = UiScope.borrow(owner, UiLimits.STANDARD)) {
+      var control = new Object();
+      var lease = new NativeFieldLease(root, control, () -> false);
+      assertFalse(lease.admits(control));
+      lease.active(() -> true);
+      assertTrue(lease.admits(control));
+      assertFalse(lease.admits(new Object()));
+      lease.revoke();
+      assertThrows(IllegalStateException.class, () -> lease.active(() -> true));
+      assertFalse(lease.admits(control));
+    }
+  }
 }

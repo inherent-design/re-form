@@ -1434,7 +1434,7 @@ class OptionalAdmissionTests(unittest.TestCase):
 
     def test_cli_accepts_recovery_facts_and_gesture_modes_and_refuses_unknown(self):
         for scene, expected in [("workflow-recovery", 0), ("setting-facts", 0),
-                                ("gestures-field", 0), ("caller-gestures", 0), ("not-a-scene", 2)]:
+                                ("gestures-field", 0), ("caller-gestures", 0), ("dependencies", 0), ("not-a-scene", 2)]:
             with self.subTest(scene=scene):
                 result = subprocess.run(
                     [sys.executable, str(Path(platform.__file__).resolve()),

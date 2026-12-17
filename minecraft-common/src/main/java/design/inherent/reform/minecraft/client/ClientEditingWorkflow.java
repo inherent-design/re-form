@@ -2878,6 +2878,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
     private Object navigationRequest;
     private boolean drawerOpen, resetList, restoringDestination;
     private String retainedFocus;
+    private String retainedHighlight;
     private String retainedBodyFocus;
     private design.inherent.reform.presentation.SectionNavigation.Bookmark retainedScroll;
     private DocumentId actionRoute;
@@ -3401,6 +3402,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
         if (taskBody != null) taskBody.finish();
         else if (metadata == null) {
           panel.finish(0);
+          if (!resetList) panel.highlight(retainedHighlight);
           // Remember the body target without taking focus from a header or footer action.
           panel.rememberFocus(
               returned != null ? returned.focus() : !resetList ? retainedBodyFocus : null);
@@ -4051,6 +4053,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
       information.preserve(getFocused());
       if (panel != null) {
         retainedScroll = panel.bookmark();
+        retainedHighlight = panel.highlighted();
         retainedBodyFocus = panel.rememberedFocusKey();
         retainedFocus = getFocused() == panel ? retainedBodyFocus : null;
       }
