@@ -4,6 +4,25 @@ Start with the published release below to identify available artifacts and their
 
 ## Current published coverage
 
+### Release 0.8.2
+
+[Release 0.8.2](https://github.com/inherent-design/reform/releases/tag/v0.8.2), source `0af928bd4bd8d9eee2b94d3f53aea76d2eaaeda1`, is public on GitHub. It repairs canonical field mounting in document components, including cold configured controls and original Default/On/Off controls for defaulted booleans. It also stabilizes availability feedback geometry, removes empty navigation disclosures, and marks explicit destinations with an inset yellow left border. No public API or stored-data migration is required.
+
+Local required checks and fresh security review pass: the reports contain 4,256 XML execution entries, zero failures or errors, and thirty existing skips; configured security has zero blocking findings, thirty reviewed host advisories, and zero secrets. All four stable runtimes retain the exact class bytes of qualified candidate `0.8.2-dev.6`. [Final Main checks](https://github.com/inherent-design/reform/actions/runs/50074826827) pass on Linux, Windows, and Intel macOS, and the [fresh hosted maintenance scan](https://github.com/inherent-design/reform/actions/runs/50074882063) passes on the same source. Shared automation uses public mc-mod-workflows 0.2.3. The [draft workflow](https://github.com/inherent-design/reform/actions/runs/50077443734) promotes those retained files without rebuilding.
+
+All sixteen assets download anonymously with exact SHA-256/SHA-512 checksums; all archive CRCs pass. The twelve distributions match the first stable local files, and the source ZIP matches the tagged Git archive with UTC timestamps. The independent headless example refreshes dependencies from the public artifact-only URLs on all four targets, verifies the expected runtime hashes, and executes without a staged-Maven fallback. Global dependency caches may remain warm. Native evidence is attributed to the qualified candidates below; this release adds no new all-loader native, physical-input, or spoken-output matrix. The baseline glyph-capture finding and unobserved real scheduled dispatch retain their explicit limits in [field repair qualification](#field-mounting-and-interface-repair-candidate).
+
+[Provider delivery](https://github.com/inherent-design/reform/actions/runs/50078224249) retains four verified Modrinth versions and four accepted CurseForge IDs. [Verification](https://github.com/inherent-design/reform/actions/runs/50079442747) confirms three CurseForge files' public status, metadata, and exact downloads; independent anonymous downloads reproduce their GitHub bytes. The [Fabric 26.3 follow-up](https://github.com/inherent-design/reform/actions/runs/50080361649) still holds its original ID at provider status `3`, without another upload.
+
+| Target          | Modrinth version ID | CurseForge file ID | CurseForge observation               |
+| --------------- | ------------------- | ------------------ | ------------------------------------ |
+| NeoForge 1.21.1 | `msBBjL6g`          | `10383906`         | Public; exact download verified      |
+| Fabric 1.21.1   | `YghnIB5j`          | `10383917`         | Public; exact download verified      |
+| NeoForge 26.3   | `5ruu2ueT`          | `10383922`         | Public; exact download verified      |
+| Fabric 26.3     | `yl8Fa4XF`          | `10383930`         | Pending; public download unconfirmed |
+
+Modrinth's authenticated metadata and files verify, but anonymous project/version requests return HTTP 404. Public visibility there and the final CurseForge file's moderation/download outcome remain unconfirmed. Preserve the accepted identities and reconcile them before retrying; do not create replacement uploads.
+
 ### Release 0.8.1
 
 [Release 0.8.1](https://github.com/inherent-design/reform/releases/tag/v0.8.1), source `0da4494bdf0dedf973ff6aadc9034c851f9afab1`, is public on GitHub. It simplifies seven validation, editor-availability, and time-transport feedback fallbacks and updates project, authoring, and operational documentation. Translation keys and arguments, diagnostic codes, public API, stored data, layout, and control behavior are unchanged.
