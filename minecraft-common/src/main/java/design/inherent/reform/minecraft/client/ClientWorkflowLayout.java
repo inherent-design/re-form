@@ -81,6 +81,11 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
               "Each group category needs one stable parent, title and description");
       }
     }
+    for (int index = 0; index < groups.size(); index++)
+      if (groups.get(index).path().isEmpty()
+          && prefixes.containsKey(DocumentId.parse("reform:workflow_group/" + index)))
+        throw new IllegalArgumentException(
+            "Generated group and declared category identities must be distinct");
     for (var group : groups)
       if (group.navigation() == GroupNavigation.PAGE && !group.path().isEmpty())
         for (var other : groups)

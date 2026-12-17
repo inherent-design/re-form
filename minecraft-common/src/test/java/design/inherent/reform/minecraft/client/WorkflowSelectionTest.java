@@ -122,6 +122,29 @@ class WorkflowSelectionTest {
   }
 
   @Test
+  void generatedGroupKeysCannotCollideWithDeclaredCategories() {
+    var implicit =
+        new ClientWorkflowLayout.Group(Component.literal("Appearance"), List.of(), List.of())
+            .withNavigation(ClientWorkflowLayout.GroupNavigation.PAGE);
+    var collision =
+        new ClientWorkflowLayout.Category(
+            DocumentId.parse("reform:workflow_group/0"),
+            Component.literal("Fresh Objects"),
+            Component.empty());
+    var child =
+        new ClientWorkflowLayout.Category(
+            DocumentId.parse("test:child"), Component.literal("Child"), Component.empty());
+    for (var path : List.of(List.of(collision), List.of(collision, child)))
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              new ClientWorkflowLayout(
+                  List.of(implicit, new ClientWorkflowLayout.Group(path, List.of(), List.of())),
+                  List.of()),
+          "A generated page and a declared category cannot resolve to one navigation key");
+  }
+
+  @Test
   void unboxedAliasesCannotReturnAfterAnotherContentBoxAndMountOneInputTwice() {
     var box =
         new ClientWorkflowLayout.Section(

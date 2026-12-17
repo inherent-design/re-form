@@ -1915,7 +1915,8 @@ public final class PlatformSubjectPreviewChecks implements PlatformFormProbe.Sce
       return false;
     }
     if (editorCloseMode && stage >= 2) return tickEditorClose();
-    if (sectionMode && stage >= 80) return tickNativeSection();
+    // Layout's wait phase 720 is not a native section-input phase.
+    if (sectionMode && (stage >= 80 && stage <= 89 || stage >= 800)) return tickNativeSection();
     if (layoutMode && stage >= 70) return tickLayout();
     if (inlineMode && stage > 0) return tickSelections();
     if (basisMode && stage > 0) return tickBasis();
@@ -3368,7 +3369,7 @@ public final class PlatformSubjectPreviewChecks implements PlatformFormProbe.Sce
                 && attributes.lastModifiedTime().equals(after.lastModifiedTime())
                 && Objects.equals(attributes.fileKey(), after.fileKey()));
         check(
-            "six exact complete-draft preparations retire without failure",
+            "all admitted complete-draft preparations retire without failure",
             entries.size() == (sectionMode ? 7 : 6) && host.releaseFailure().isEmpty());
         complete = true;
         NativeScreens.open(client, parent);
