@@ -765,6 +765,27 @@ final class PlatformTypedEditorChecks implements PlatformFormProbe.Scene {
     report.addProperty("status", stage == 9 ? "PASS" : "INCOMPLETE");
     report.add("checks", checks.deepCopy());
     report.add("inspection", inspectionFacts.deepCopy());
+    if (editor != null && editor.isOpen()) {
+      var control = new JsonObject();
+      var issues = new JsonArray();
+      for (var issue : editor.form().controlReport().issues()) {
+        var detail = new JsonObject();
+        detail.addProperty("code", issue.code());
+        detail.addProperty("message", issue.fallback());
+        issues.add(detail);
+      }
+      control.add("issues", issues);
+      editor
+          .form()
+          .controlFailure()
+          .ifPresent(
+              cause -> {
+                var writer = new java.io.StringWriter();
+                cause.printStackTrace(new java.io.PrintWriter(writer));
+                control.addProperty("cause", writer.toString());
+              });
+      report.add("nativeControl", control);
+    }
     if (workflowInspectorMode) {
       inspectorFacts.addProperty("targetCalls", inspectorCaptureCalls);
       report.add("workflowInspector", inspectorFacts.deepCopy());

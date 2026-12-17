@@ -2608,9 +2608,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     panel = composition.panel();
     if (composition.selections().isEmpty()) {
       hideBody();
-      adaptedControls.values().forEach(AdaptedControl::rememberSelection);
-      adaptedControls.values().forEach(AdaptedControl::retire);
-      adaptedControls.clear();
+      retireUnpresentedAdapters();
       displayed = current;
       feedback();
       if (!requested) {
@@ -2693,14 +2691,16 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     }
   }
 
-  private void retainModelInputs() {
+  private void retireUnpresentedAdapters() {
     var retiring =
-        adaptedControls.values().stream()
-            .filter(value -> !visibleFields.contains(value.path))
-            .toList();
+        adaptedControls.values().stream().filter(value -> !nativeFieldVisible(value.path)).toList();
     retiring.forEach(AdaptedControl::rememberSelection);
     retiring.forEach(AdaptedControl::retire);
     retiring.forEach(value -> adaptedControls.remove(value.path));
+  }
+
+  private void retainModelInputs() {
+    retireUnpresentedAdapters();
     var retained =
         formLayout.stream()
             .map(FormModel.Layout::path)
