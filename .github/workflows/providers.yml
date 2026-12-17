@@ -28,9 +28,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deliver:
-    uses: inherent-design/mc-mod-workflows/.github/workflows/providers.yml@f8eca301bc9322ec215427814b781bbd9cbadfef
+    uses: inherent-design/mc-mod-workflows/.github/workflows/providers.yml@c8e1e1362ac3267c3e990eb6144a21ec593e3f08
     with:
-      tooling-sha: f8eca301bc9322ec215427814b781bbd9cbadfef
+      tooling-sha: c8e1e1362ac3267c3e990eb6144a21ec593e3f08
       config: mod-workflows.json
       tag: ${{ inputs.tag || github.event.release.tag_name }}
       mode: ${{ inputs.mode || 'publish' }}
