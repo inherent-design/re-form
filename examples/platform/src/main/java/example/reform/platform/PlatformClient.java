@@ -946,11 +946,12 @@ public final class PlatformClient {
         }
         case 14 -> {
           if (!pending.isDone()) return;
-          authoringResult("dependencies");
           if ("dependencies".equals(isolatedScene)) {
+            report.add("dependencies", (JsonObject) pending.join());
             beginShutdown();
             return;
           }
+          authoringResult("dependencies");
           pending = PlatformImportChecks.run(clientRegistration, reopen).toCompletableFuture();
           stage = 15;
         }
