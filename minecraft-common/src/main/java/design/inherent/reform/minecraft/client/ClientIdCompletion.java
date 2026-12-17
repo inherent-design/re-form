@@ -16,7 +16,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** Field-owned popup over the original text input. Only explicit acceptance invokes its writer. */
 final class ClientIdCompletion implements AutoCloseable {
-  private record Prepared(
+  record Prepared(
       Optional<ClientTextInput.State> input,
       ChoiceListData data,
       Map<String, ReferenceSuggestions.Option> options,
@@ -289,18 +289,28 @@ final class ClientIdCompletion implements AutoCloseable {
 
   private void publish(Prepared next) {
     var nextDisclosure =
-        UiDisclosure.all(
-            List.of(input.state().disclosure(), source.state().disclosure()),
-            scope.disclosureLimit());
+        publicationDisclosure(next, input.state(), source.state(), scope.disclosureLimit());
     if (prepared.equals(next) && preparedDisclosure.sameAdmission(nextDisclosure)) return;
     preparedDisclosure = nextDisclosure;
     prepared = next;
     revision = Math.incrementExact(revision);
     scope.refreshObservation(admitted);
-    if (admitted.snapshot() instanceof UiObservation.Unavailable<Prepared>)
-      throw new PolicyRefusal(
-          "ui.budget_exceeded",
-          "Suggestions exceed this view's allowance. Keep editing the ID manually.");
+    requirePublished(admitted);
+  }
+
+  static UiDisclosure publicationDisclosure(
+      Prepared next, UiRead<?> input, UiRead<?> suggestions, int maximumChecks) {
+    // Clearing carries no input or source data. Its own scope still enforces lifetime and bytes.
+    if (next.equals(Prepared.empty())) return UiDisclosure.OPEN;
+    return UiDisclosure.all(List.of(input.disclosure(), suggestions.disclosure()), maximumChecks);
+  }
+
+  static void requirePublished(UiRead<?> admitted) {
+    if (admitted.snapshot() instanceof UiObservation.Unavailable<?> missing) {
+      var failure = new PolicyRefusal(missing.report());
+      missing.cause().ifPresent(failure::initCause);
+      throw failure;
+    }
   }
 
   private void measure() {
