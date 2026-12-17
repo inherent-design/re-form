@@ -81,6 +81,48 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
               "Each group category needs one stable parent, title and description");
       }
     }
+    for (var group : groups)
+      if (group.navigation() == GroupNavigation.PAGE && !group.path().isEmpty())
+        for (var other : groups)
+          if (other.path().size() > group.path().size()
+              && other.path().subList(0, group.path().size()).equals(group.path()))
+            throw new IllegalArgumentException("A workflow page cannot also contain other groups");
+  }
+
+  WorkspaceNavigation.Key pageKey(int index) {
+    var path = groups.get(index).path();
+    return new WorkspaceNavigation.Key(
+        WorkspaceNavigation.Kind.CATEGORY,
+        path.isEmpty() ? DocumentId.parse("reform:workflow_group/" + index) : path.getLast().id(),
+        Optional.empty());
+  }
+
+  WorkspaceNavigation.Key placementKey(Placement placement) {
+    for (int index = 0; index < groups.size(); index++)
+      if (groups.get(index).navigation() == GroupNavigation.PAGE
+          && groups.get(index).placements().contains(placement)) return pageKey(index);
+    return new WorkspaceNavigation.Key(
+        WorkspaceNavigation.Kind.DESTINATION, placement.id(), Optional.empty());
+  }
+
+  List<Group> selectedGroups(WorkspaceNavigation.Key selected, List<Category> categoryPath) {
+    for (int index = 0; index < groups.size(); index++) {
+      var group = groups.get(index);
+      boolean owns =
+          pageKey(index).equals(selected)
+              || selected != null
+                  && selected.kind() != WorkspaceNavigation.Kind.CATEGORY
+                  && group.placements().stream()
+                      .anyMatch(placement -> placement.id().equals(selected.placement()));
+      if (owns && (group.navigation() == GroupNavigation.PAGE || group.path().isEmpty()))
+        return List.of(group);
+    }
+    return groups.stream()
+        .filter(
+            group ->
+                group.path().size() >= categoryPath.size()
+                    && group.path().subList(0, categoryPath.size()).equals(categoryPath))
+        .toList();
   }
 
   /** A content box, independent of navigation and source ownership. */
@@ -187,8 +229,24 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
     }
   }
 
+  public enum GroupNavigation {
+    /** Show the declared category path and each placement beneath it. */
+    GROUPED,
+    /** Show one task page, retaining placements as internal aliases and field/section anchors. */
+    PAGE
+  }
+
   public record Group(
-      Component title, List<Placement> placements, List<Action<?>> actions, List<Category> path) {
+      Component title,
+      List<Placement> placements,
+      List<Action<?>> actions,
+      List<Category> path,
+      GroupNavigation navigation) {
+    public Group(
+        Component title, List<Placement> placements, List<Action<?>> actions, List<Category> path) {
+      this(title, placements, actions, path, GroupNavigation.GROUPED);
+    }
+
     public Group(Component title, List<Placement> placements, List<Action<?>> actions) {
       this(title, placements, actions, List.of());
     }
@@ -202,6 +260,7 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
       placements = List.copyOf(placements);
       actions = List.copyOf(actions);
       path = List.copyOf(path);
+      Objects.requireNonNull(navigation);
       if (path.size() > MAXIMUM_CATEGORY_DEPTH
           || path.stream().map(Category::id).distinct().count() != path.size())
         throw new IllegalArgumentException("Group paths have at most four distinct categories");
@@ -210,6 +269,10 @@ public record ClientWorkflowLayout(List<Group> groups, List<ReviewScope> reviews
     @Override
     public Component title() {
       return title.copy();
+    }
+
+    public Group withNavigation(GroupNavigation navigation) {
+      return new Group(title, placements, actions, path, navigation);
     }
   }
 

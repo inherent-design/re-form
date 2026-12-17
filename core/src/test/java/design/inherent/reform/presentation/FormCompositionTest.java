@@ -207,6 +207,45 @@ class FormCompositionTest {
   }
 
   @Test
+  void everyNonemptyFieldSubsetRetainsOriginalAuthoredOrderAndInputIdentity() {
+    var presentation =
+        FormPresentation.EMPTY.withLayout(
+            new FormLayout(
+                List.of(),
+                List.of(group("style", List.of(A, D)), group("selection", List.of(C, B)))));
+    var original = model();
+    var authored =
+        FormComposition.fields(FormComposition.resolve(original.root().children(), presentation));
+    var declarations = List.of(A, B, C, D);
+    for (int mask = 1; mask < 16; mask++) {
+      var selected = new java.util.ArrayList<FieldPath>();
+      for (int i = 0; i < declarations.size(); i++)
+        if ((mask & (1 << i)) != 0) selected.add(declarations.get(i));
+      java.util.Collections.reverse(selected); // Declaration order must not become display order.
+      var projected =
+          FormComposition.fields(
+              new FormSelection.Fields(selected).project(original, presentation));
+      var expected = authored.stream().filter(node -> selected.contains(node.path())).toList();
+      assertEquals(expected.size(), projected.size());
+      for (int i = 0; i < expected.size(); i++) assertSame(expected.get(i), projected.get(i));
+    }
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new FormSelection.Fields(
+                java.util.stream.IntStream.range(0, 129)
+                    .mapToObj(i -> FieldPath.ROOT.field("field" + i))
+                    .toList()));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            FormSelection.project(
+                java.util.Collections.nCopies(513, new FormSelection.Subtree(A)),
+                original,
+                presentation));
+  }
+
+  @Test
   void selectionRefusesUnknownMembersDuplicateAnchorsAndUnknownSections() {
     assertThrows(IllegalArgumentException.class, () -> new FormSelection.Fields(List.of()));
     assertThrows(IllegalArgumentException.class, () -> new FormSelection.Fields(List.of(B, B)));

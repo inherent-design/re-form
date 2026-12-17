@@ -1931,8 +1931,8 @@ public final class PlatformSubjectPreviewChecks implements PlatformFormProbe.Sce
           bytes = Files.readAllBytes(file);
           attributes = Files.readAttributes(file, BasicFileAttributes.class);
         }
-        if (keyboardMode || clipMode || browserJourney || layoutMode && !gridMode && !sectionMode) {
-          viewportJourney = true;
+        if (keyboardMode || clipMode || browserJourney || layoutMode && !gridMode) {
+          viewportJourney = !sectionMode;
           NativeClientProbe.size(client, startingWidth, startingHeight);
           startingScale = client.options.guiScale().get();
           client.options.guiScale().set(keyboardMode || clipMode ? 2 : 1);
@@ -4468,7 +4468,7 @@ public final class PlatformSubjectPreviewChecks implements PlatformFormProbe.Sce
     var referenceWork = heldReference.getAndSet(null);
     if (referenceWork != null) NativeClientProbe.ioPool().execute(referenceWork);
     // Restore a live parent before GLFW can synchronously resize a just-retired workflow.
-    if (viewportJourney) NativeScreens.open(client, parent);
+    if (viewportJourney || sectionMode) NativeScreens.open(client, parent);
     observing = null;
     if (returnObserving == this) returnObserving = null;
     if (idleFeedbackView != null) idleFeedbackView.close();
@@ -4480,7 +4480,7 @@ public final class PlatformSubjectPreviewChecks implements PlatformFormProbe.Sce
     if (workflow != null && workflow.isOpen()) workflow.close();
     if (sourceContext != null) sourceContext.close();
     if (readOnlyOwner != null) readOnlyOwner.close();
-    if (viewportJourney) {
+    if (viewportJourney || sectionMode) {
       client.options.guiScale().set(startingScale);
       NativeClientProbe.resize(client, startingWidth[0], startingHeight[0]);
       NativeClientProbe.reflow(client);

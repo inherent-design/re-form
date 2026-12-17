@@ -40,6 +40,21 @@ abstract class ControlledTextInput extends FormEditBox implements NativeCaptured
     }
   }
 
+  /** Refresh native horizontal scrolling after measurement without submitting an input event. */
+  final void synchronizeViewport() {
+    int caret = getCursorPosition();
+    int anchor = selection();
+    boolean prior = synchronizing;
+    synchronizing = true;
+    try {
+      super.setCursorPosition(0);
+      super.setCursorPosition(caret);
+      super.setHighlightPos(anchor);
+    } finally {
+      synchronizing = prior;
+    }
+  }
+
   final boolean nativeEvent(Supplier<Boolean> action) {
     mutationDepth++;
     try {

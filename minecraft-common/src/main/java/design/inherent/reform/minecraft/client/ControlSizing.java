@@ -103,7 +103,8 @@ final class ControlSizing {
     if (widget.getWidth() == width) return;
     widget.setWidth(width);
     if (widget instanceof NativeMultilineAccess multiline) multiline.reform$resized();
-    if (widget instanceof EditBox input) {
+    if (widget instanceof ControlledTextInput controlled) controlled.synchronizeViewport();
+    else if (widget instanceof EditBox input) {
       int cursor = input.getCursorPosition();
       int selection = input instanceof FormEditBox form ? form.selection() : cursor;
       input.setCursorPosition(0);

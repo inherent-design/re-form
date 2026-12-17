@@ -15,6 +15,48 @@ from tools import native_platform_probe as platform
 from tools.native_platform_probe import retain_captures, retain_native_report, successful_boot
 
 
+class FreshFixtureTests(unittest.TestCase):
+    def test_default_is_unchanged_and_existing_runtime_is_never_reused(self):
+        with tempfile.TemporaryDirectory() as root:
+            example = Path(root)
+            default = platform.select_fixture(example, "neoforge-1_21_1", True)
+            self.assertEqual(default, example / "runs/neoforge-1_21_1-client")
+            default.mkdir(parents=True)
+            saved = default / "retained.txt"
+            saved.write_text("original")
+            with self.assertRaises(FileExistsError):
+                platform.select_fixture(example, "neoforge-1_21_1", True)
+            fresh = platform.select_fixture(example, "neoforge-1_21_1", True, "reform090-dev2-section2")
+            self.assertEqual(fresh.parent, default.parent)
+            self.assertFalse(fresh.exists())
+            self.assertEqual(saved.read_text(), "original")
+
+    def test_names_cannot_escape(self):
+        with tempfile.TemporaryDirectory() as root:
+            example = Path(root) / "example"
+            example.mkdir()
+            for name in ("", "../DEV", "foo/bar", "/tmp/game", ".", "foo.bar", "A", "a" * 81):
+                with self.assertRaises(ValueError, msg=name):
+                    platform.select_fixture(example, "neoforge-1_21_1", True, name)
+            self.assertFalse((example / "runs").exists())
+
+    def test_symlink_routes_refuse(self):
+        with tempfile.TemporaryDirectory() as root:
+            example = Path(root) / "example"
+            example.mkdir()
+            try:
+                (example / "runs").symlink_to(Path(root), target_is_directory=True)
+            except OSError as error:
+                self.skipTest("Host cannot create symbolic links: " + str(error))
+            with self.assertRaises(ValueError):
+                platform.select_fixture(example, "neoforge-1_21_1", True, "fresh")
+            (example / "runs").unlink()
+            (example / "runs").mkdir()
+            (example / "runs/fresh").symlink_to(Path(root) / "missing")
+            with self.assertRaises(FileExistsError):
+                platform.select_fixture(example, "neoforge-1_21_1", True, "fresh")
+
+
 class SubjectProposalEvidenceTests(unittest.TestCase):
     def packet(self):
         values = (0.2, 0.371, 0.2, 0.727, 0.8, 0.9, 0.9)

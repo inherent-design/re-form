@@ -2629,7 +2629,22 @@ def configure_early_window_fixture(fixture, token):
             "earlyWindowControl": False, "scope": "Explicit disposable fixture setting; normal startup remains unqualified"}
 
 
-def run(project, java_home, timeout, version=None, tested_loader=False, client=False, synced_override=False, world_client=False, mod_menu=False, initialization_failure=False, recipe_client=False, authoring_client=False, chooser_client=False, connector=False, command_client=False, workspace_client=False, workflow_client=False, recipe_viewer=None, recipe_links_client=False, native_recipe_client=False, isolated_scene=None, minimum_recipe_viewer=False, report_root=None, early_window_off=False, author_starter=None):
+def select_fixture(example, project, client, name=None):
+    """Choose a fresh owned sibling; never repurpose a retained runtime or follow its symlink."""
+    import re
+    selected = name if name is not None else project + ("-client" if client else "")
+    if not isinstance(selected, str) or re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", selected) is None:
+        raise ValueError("Use a fixture name of 1..80 lowercase letters, digits, hyphens, or underscores, starting with a letter or digit")
+    parent = example / "runs"
+    if parent.is_symlink():
+        raise ValueError("Platform fixture parent must not be a symlink")
+    fixture = parent / selected
+    if fixture.exists() or fixture.is_symlink():
+        raise FileExistsError(f"Platform fixture exists: {fixture}; select another --fixture-name")
+    return fixture
+
+
+def run(project, java_home, timeout, version=None, tested_loader=False, client=False, synced_override=False, world_client=False, mod_menu=False, initialization_failure=False, recipe_client=False, authoring_client=False, chooser_client=False, connector=False, command_client=False, workspace_client=False, workflow_client=False, recipe_viewer=None, recipe_links_client=False, native_recipe_client=False, isolated_scene=None, minimum_recipe_viewer=False, report_root=None, early_window_off=False, author_starter=None, fixture_name=None):
     target = next((t for t in load_targets(ROOT) if t["project"] == project), None)
     if target is None:
         raise ValueError("Select an admitted native target")
@@ -2712,9 +2727,7 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
                     else viewer_inputs[0] if viewer_inputs else None)
     library = select_library(ROOT, project, version)
     example = ROOT / "examples/platform"
-    fixture = example / "runs" / (project + ("-client" if client else ""))
-    if fixture.exists() or fixture.is_symlink():
-        raise FileExistsError("Platform fixture exists; inspect it before creating another")
+    fixture = select_fixture(example, project, client, fixture_name)
     token = str(uuid.uuid4())
     role = "tested" if tested_loader else "minimum"
     loader_version = target["testedLoaderVersion" if tested_loader else "loaderVersion"]
@@ -2754,7 +2767,7 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
     command = [str(ROOT / "gradlew"), "--no-daemon"]
     if java_home:
         command.append("-Dorg.gradle.java.home=" + str(java_home))
-    command.extend(["-Ptarget=" + project, "-PreformVersion=" + library.version,
+    command.extend(["-Ptarget=" + project, "-PfixtureName=" + fixture.name, "-PreformVersion=" + library.version,
                     "-PreformSha256=" + library.sha256, "-PtestedLoader=" + str(tested_loader).lower(),
                     "-PwithModMenu=" + str(mod_menu).lower(),
                     "-PwithConnector=" + str(connector).lower(),
@@ -2772,7 +2785,7 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
     if viewer_companion:
         command.append("-PviewerCompanionSha256=" + viewer_companion["sha256"])
     report = {"authorStarterInput": author_starter_input, "earlyLoadingWindowFixture": early_window, "isolatedScene": isolated_scene, "nativeRecipeClient": native_recipe_client, "recipeLinksClient": recipe_links_client, "recipeViewer": viewer_input, "recipeViewerCompanion": viewer_companion, "minimumRecipeViewer": minimum_recipe_viewer, "status": "FAIL", "target": target, "version": library.version, "sha256": library.sha256,
-              "launch": "Independent addon source container; verified Maven library; no library source roots",
+              "launch": "Independent addon source container; verified Maven library; no library source roots", "fixture": str(fixture),
               "loaderRole": role, "loaderVersion": loader_version, "mode": "client" if client else "dedicated", "syncedWorldOverride": synced_override, "worldClient": world_client, "recipeClient": recipe_client, "authoringClient": authoring_client, "chooserClient": chooser_client, "commandClient": command_client, "workspaceClient": workspace_client, "workflowClient": workflow_client, "modMenu": mod_menu, "connector": connector, "initializationFailure": initialization_failure, "boots": [],
               "sources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in sorted(example.rglob("*")) if p.is_file()
@@ -3192,6 +3205,7 @@ if __name__ == "__main__":
     parser.add_argument("--timeout", type=int, default=240, help="Each bounded build/server boot, 1..600 seconds")
     parser.add_argument("--author-starter", type=Path, help="Exact independent starter JAR for the separate author-starter client scene")
     parser.add_argument("--report-root", type=Path, help="Fresh report tree; refuses an existing target/role/mode to preserve prior evidence")
+    parser.add_argument("--fixture-name", help="Fresh lowercase basename beneath examples/platform/runs; existing runtimes refuse")
     parser.add_argument("--library-version", help="Frozen staged version; otherwise use the built POM")
     parser.add_argument("--tested-loader", action="store_true", help="Use the matrix's additional qualified-input pin")
     parser.add_argument("--client", action="store_true", help="Native GUI checks; requires current coordinated desktop access")
@@ -3210,4 +3224,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not 1 <= args.timeout <= 600:
         parser.error("Expected a bounded 1..600 second timeout")
-    raise SystemExit(run(args.target, args.java_home, args.timeout, args.library_version, args.tested_loader, args.client, args.synced_world_override, args.world_client, args.mod_menu, args.init_failure, args.recipe_client, args.authoring_client, args.chooser_client, args.connector, args.commands_client, args.workspace_client, args.workflow_client, args.recipe_viewer, args.recipe_links_client, args.native_recipe_client, args.isolated_scene, args.minimum_recipe_viewer, args.report_root, args.early_window_off, args.author_starter))
+    raise SystemExit(run(args.target, args.java_home, args.timeout, args.library_version, args.tested_loader, args.client, args.synced_world_override, args.world_client, args.mod_menu, args.init_failure, args.recipe_client, args.authoring_client, args.chooser_client, args.connector, args.commands_client, args.workspace_client, args.workflow_client, args.recipe_viewer, args.recipe_links_client, args.native_recipe_client, args.isolated_scene, args.minimum_recipe_viewer, args.report_root, args.early_window_off, args.author_starter, args.fixture_name))

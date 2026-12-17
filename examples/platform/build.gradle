@@ -68,7 +68,11 @@ if (bareLibrary) {
     sourceSets.main.java.setSrcDirs([])
     sourceSets.main.resources.setSrcDirs([])
 }
-def fixtureDirectory = "runs/${targetId}${bareLibrary ? '-bare' : ''}${providers.gradleProperty('clientMode').getOrElse('false').toBoolean() ? '-client' : ''}"
+def fixtureName = providers.gradleProperty('fixtureName').getOrElse(
+        "${targetId}${bareLibrary ? '-bare' : ''}${providers.gradleProperty('clientMode').getOrElse('false').toBoolean() ? '-client' : ''}")
+if (!(fixtureName ==~ /[a-z0-9][a-z0-9_-]{0,79}/)) throw new GradleException('Use a fixture name of 1..80 lowercase letters, digits, hyphens, or underscores, starting with a letter or digit')
+if (java.nio.file.Files.isSymbolicLink(file('runs').toPath())) throw new GradleException('Fixture parent must not be a symlink')
+def fixtureDirectory = "runs/${fixtureName}"
 
 if (target.loader == 'neoforge') {
     apply plugin: 'net.neoforged.moddev'

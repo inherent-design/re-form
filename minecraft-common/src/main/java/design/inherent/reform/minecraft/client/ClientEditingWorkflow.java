@@ -474,6 +474,29 @@ public final class ClientEditingWorkflow implements AutoCloseable {
         "navigation.target_missing", "That destination is absent from this workflow or draft.");
   }
 
+  static WorkspaceNavigation.Key destinationKey(
+      ClientWorkflowLayout.Placement placement, Optional<FormTarget> focus) {
+    var destination =
+        new WorkspaceNavigation.Key(
+            WorkspaceNavigation.Kind.DESTINATION, placement.id(), Optional.empty());
+    if (focus.isEmpty()
+        || placement.selection().focus().equals(focus)
+        || placement.selection() instanceof FormSelection.All
+            && focus.orElseThrow() instanceof FormTarget.Field field
+            && field.path().equals(FieldPath.ROOT)) return destination;
+    return WorkspaceNavigation.Key.form(placement.id(), focus.orElseThrow());
+  }
+
+  static WorkspaceNavigation.Key destinationKey(
+      ClientWorkflowLayout layout,
+      ClientWorkflowLayout.Placement placement,
+      Optional<FormTarget> focus) {
+    var key = destinationKey(placement, focus);
+    return layout != null && key.kind() == WorkspaceNavigation.Kind.DESTINATION
+        ? layout.placementKey(placement)
+        : key;
+  }
+
   private List<FormSelection> placementContentBox(ClientWorkflowLayout.Placement placement) {
     if (layout == null) return List.of(placement.selection());
     return layout.groups().stream()
@@ -599,10 +622,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
           path = group.path();
           break;
         }
-    var key =
-        focus.isPresent()
-            ? WorkspaceNavigation.Key.form(placement.id(), focus.orElseThrow())
-            : overview.destination(placement.id());
+    var key = destinationKey(layout, placement, focus);
     return new NavigationSelection(key, path, Optional.of(route), focus);
   }
 
@@ -2961,7 +2981,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
                     }
                     for (var placement : group.placements())
                       if (placement.id().equals(id.value())) {
-                        selectedKey = destination(placement.id());
+                        selectedKey = layout.placementKey(placement);
                         selectedRoute = placement.route();
                         categoryPath = group.path();
                       }
@@ -3786,12 +3806,13 @@ public final class ClientEditingWorkflow implements AutoCloseable {
     }
 
     private List<ClientWorkflowLayout.Group> selectedGroups() {
-      return layout.groups().stream()
-          .filter(
-              group ->
-                  group.path().size() >= categoryPath.size()
-                      && group.path().subList(0, categoryPath.size()).equals(categoryPath))
-          .toList();
+      return layout.selectedGroups(selectedKey, categoryPath);
+    }
+
+    private boolean temporarilyReveals(ClientWorkflowLayout.Placement placement) {
+      return temporaryReveal != null
+          && (temporaryReveal.placement().equals(placement.id())
+              || layout != null && layout.placementKey(placement).equals(temporaryReveal));
     }
 
     private ClientReferenceTask<?, ?> declaredTask() {
@@ -3821,10 +3842,7 @@ public final class ClientEditingWorkflow implements AutoCloseable {
       return (layout == null
               ? allPlacements().stream().filter(item -> item.route().equals(selectedRoute))
               : selectedGroups().stream().flatMap(group -> group.placements().stream()))
-          .filter(
-              item ->
-                  accepts(item, states.get(item.route()))
-                      || temporaryReveal != null && temporaryReveal.placement().equals(item.id()))
+          .filter(item -> accepts(item, states.get(item.route())) || temporarilyReveals(item))
           .toList();
     }
 
@@ -3849,6 +3867,12 @@ public final class ClientEditingWorkflow implements AutoCloseable {
       if (layout != null)
         for (int index = 0; index < layout.groups().size(); index++) {
           var group = layout.groups().get(index);
+          var search =
+              group.title().getString()
+                  + " "
+                  + group.placements().stream()
+                      .map(item -> item.title().getString() + " " + item.help().getString())
+                      .collect(java.util.stream.Collectors.joining(" "));
           if (group.path().isEmpty()) {
             var key = groupKey(index);
             result.putIfAbsent(
@@ -3858,7 +3882,9 @@ public final class ClientEditingWorkflow implements AutoCloseable {
                     Optional.empty(),
                     group.title(),
                     Component.empty(),
-                    () -> selectPage(key)));
+                    () -> selectPage(key),
+                    false,
+                    search));
           } else
             for (int depth = 0; depth < group.path().size(); depth++) {
               var prefix = List.copyOf(group.path().subList(0, depth + 1));
@@ -3868,10 +3894,20 @@ public final class ClientEditingWorkflow implements AutoCloseable {
                   depth == 0
                       ? Optional.<WorkspaceNavigation.Key>empty()
                       : Optional.of(category(prefix.get(depth - 1).id()));
-              result.putIfAbsent(
-                  key,
-                  new WorkspaceNavigation.Entry(
-                      key, parent, item.title(), item.help(), () -> selectPage(key)));
+              var node =
+                  group.navigation() == ClientWorkflowLayout.GroupNavigation.PAGE
+                          && depth == group.path().size() - 1
+                      ? new WorkspaceNavigation.Entry(
+                          key,
+                          parent,
+                          item.title(),
+                          item.help(),
+                          () -> selectPage(key),
+                          false,
+                          search)
+                      : new WorkspaceNavigation.Entry(
+                          key, parent, item.title(), item.help(), () -> selectPage(key));
+              result.putIfAbsent(key, node);
             }
         }
       var states = new LinkedHashMap<DocumentId, DocumentState>();
@@ -3879,9 +3915,9 @@ public final class ClientEditingWorkflow implements AutoCloseable {
       for (var placement : allPlacements()) {
         if (!includeFiltered
             && !accepts(placement, states.get(placement.route()))
-            && (temporaryReveal == null || !temporaryReveal.placement().equals(placement.id())))
-          continue;
-        var key = destination(placement.id());
+            && !temporarilyReveals(placement)) continue;
+        var declaredKey = destination(placement.id());
+        var key = layout == null ? declaredKey : layout.placementKey(placement);
         Optional<WorkspaceNavigation.Key> parent = Optional.empty();
         if (layout != null)
           for (int i = 0; i < layout.groups().size(); i++) {
@@ -3893,20 +3929,21 @@ public final class ClientEditingWorkflow implements AutoCloseable {
               break;
             }
           }
-        result.put(
-            key,
-            new WorkspaceNavigation.Entry(
-                key,
-                parent,
-                placement.title(),
-                placement.help(),
-                () -> selectPlacement(placement),
-                false,
-                placement.title().getString()
-                    + " "
-                    + placement.help().getString()
-                    + " "
-                    + entry(placement.route()).form.title().getString()));
+        if (key.equals(declaredKey))
+          result.put(
+              key,
+              new WorkspaceNavigation.Entry(
+                  key,
+                  parent,
+                  placement.title(),
+                  placement.help(),
+                  () -> selectPlacement(placement),
+                  false,
+                  placement.title().getString()
+                      + " "
+                      + placement.help().getString()
+                      + " "
+                      + entry(placement.route()).form.title().getString()));
         var bound = entry(placement.route());
         if (bound.editor == null || !bound.editor.isOpen()) continue;
         var targets = bound.editor.presentation().navigationTargets();
