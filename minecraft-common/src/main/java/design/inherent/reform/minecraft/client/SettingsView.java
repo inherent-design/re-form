@@ -476,12 +476,8 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
       }
       for (var child : node.children()) pending.push(child);
     }
-    var shape = field == null || field.type().isEmpty() ? null : field.type().orElseThrow().shape();
-    var inputShape =
-        shape instanceof ValueShape.Reference<?> reference ? reference.element().shape() : shape;
     if (field == null
-        || !(field.input() instanceof DraftNode.Scalar)
-        || !(inputShape instanceof ValueShape.Scalar)
+        || !nativeBorrowSupported(field)
         || fieldEditors.at(path, field.type().orElseThrow()).isPresent())
       throw new PolicyRefusal(
           "field.native_borrow_unsupported",
@@ -499,6 +495,31 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     formGeneration = snapshot.generation();
     formLayout = model(snapshot.draft()).layout();
     return scalarControl(field, inputLabel(path), true);
+  }
+
+  static boolean nativeBorrowSupported(FormModel.Node field) {
+    var shape = field.type().map(design.inherent.reform.value.ValueType::shape).orElse(null);
+    var inputShape =
+        shape instanceof ValueShape.Reference<?> reference ? reference.element().shape() : shape;
+    return field.input() instanceof DraftNode.Scalar && inputShape instanceof ValueShape.Scalar
+        || defaultedBooleanChoice(shape, field.input()).isPresent();
+  }
+
+  static Optional<String> defaultedBooleanChoice(ValueShape shape, DraftNode node) {
+    if (!(shape instanceof ValueShape.Defaulted<?> defaults)
+        || !(defaults.element().shape() instanceof ValueShape.Scalar scalar)
+        || scalar.kind() != ValueShape.ScalarKind.BOOLEAN
+        || !(defaults.fallback() instanceof Boolean)
+        || !(node instanceof DraftNode.Defaulted value)) return Optional.empty();
+    if (!value.overridden()) return Optional.of("default");
+    return value.value() instanceof DraftNode.Scalar raw
+            && List.of("true", "false").contains(raw.raw())
+        ? Optional.of(raw.raw())
+        : Optional.empty();
+  }
+
+  private static String controlRaw(ValueShape shape, DraftNode node) {
+    return defaultedBooleanChoice(shape, node).orElseGet(() -> raw(node));
   }
 
   private List<AbstractWidget> scalarWidgets(Control control) {
@@ -3102,7 +3123,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     }
     if (shape instanceof ValueShape.Defaulted<?> defaults
         && node instanceof DraftNode.Defaulted value) {
-      boolean direct = defaultedBoolean(path, label, defaults, value);
+      boolean direct = defaultedBoolean(field, label);
       prepareMetadata(path, key(path) + ":default");
       if (!direct)
         panel.row(
@@ -3218,9 +3239,10 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     var node = field.input();
     var shape = field.type().orElseThrow().shape();
     var control = controls.get(path);
-    var raw = raw(node);
+    var raw = controlRaw(shape, node);
     boolean cycle =
-        field.cycling()
+        defaultedBooleanChoice(shape, node).isPresent()
+            || field.cycling()
             || (fieldViews.containsKey(path)
                 && fieldViews.get(path).kind()
                     == design.inherent.reform.minecraft.client.ui.FieldView.Kind.CHOICE);
@@ -3563,16 +3585,27 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
     return purpose;
   }
 
-  private boolean defaultedBoolean(
-      FieldPath path, Component label, ValueShape.Defaulted<?> shape, DraftNode.Defaulted value) {
-    if (!(shape.element().shape() instanceof ValueShape.Scalar scalar)
-        || scalar.kind() != ValueShape.ScalarKind.BOOLEAN
-        || !(shape.fallback() instanceof Boolean fallback)
-        || value.overridden()
-            && (!(value.value() instanceof DraftNode.Scalar raw)
-                || !List.of("true", "false").contains(raw.raw()))) return false;
-    var selected = value.overridden() ? ((DraftNode.Scalar) value.value()).raw() : "default";
-    var generation = widgetGeneration;
+  private boolean defaultedBoolean(FormModel.Node field, Component label) {
+    if (defaultedBooleanChoice(field.type().orElseThrow().shape(), field.input()).isEmpty())
+      return false;
+    var path = field.path();
+    var control = scalarControl(field, label, false);
+    structureButtons.put(control.widget(), true);
+    structurePaths.put(control.widget(), path);
+    defaultControls.put(path, control.widget());
+    visibleFields.add(path);
+    fieldRow(path, label, control.widget());
+    return true;
+  }
+
+  private Control defaultedBooleanControl(
+      ValueShape.Defaulted<?> shape,
+      FieldPath path,
+      String selected,
+      Component label,
+      DraftTarget target,
+      Object token) {
+    boolean fallback = (Boolean) shape.fallback();
     java.util.function.Function<String, Component> caption =
         choice ->
             switch (choice) {
@@ -3613,18 +3646,14 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
                 20,
                 label,
                 (widget, choice) -> {
-                  if (widgetGeneration == generation)
+                  var current = controls.get(path);
+                  if (current != null && current.token() == token && fieldInputCurrent(path, token))
                     structural(
                         path,
                         new DraftEdit.SelectDefaultedScalar(
                             choice.equals("default") ? Optional.empty() : Optional.of(choice)));
                 });
-    structureButtons.put(button, true);
-    structurePaths.put(button, path);
-    defaultControls.put(path, button);
-    visibleFields.add(path);
-    fieldRow(path, label, button);
-    return true;
+    return new Control(button, button::setValue, true, shape, true, target, token, null);
   }
 
   private InformationButton informationButton(FieldPath path, Component label) {
@@ -4402,13 +4431,19 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
       Component label,
       boolean cycle,
       Control retained) {
-    String raw = retained == null ? raw(node) : local.getOrDefault(path, raw(node));
+    String raw =
+        retained == null
+            ? controlRaw(declared, node)
+            : local.getOrDefault(path, controlRaw(declared, node));
     var target = actions.view().snapshot().orElseThrow().target(path).typing();
     var token = new Object();
     ValueShape shape =
         declared instanceof ValueShape.Reference<?> reference
             ? reference.element().shape()
             : declared;
+    if (shape instanceof ValueShape.Defaulted<?> defaults
+        && defaultedBooleanChoice(shape, node).isPresent())
+      return defaultedBooleanControl(defaults, path, raw, label, target, token);
     if (shape instanceof ValueShape.Scalar scalar) {
       var selected = fieldViews.get(path);
       var authoredChoices =
@@ -4929,7 +4964,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
 
   private boolean matches(FieldPath path, Control control, DraftTree draft) {
     return control.quantity() == null
-        ? Objects.equals(local.get(path), raw(at(draft, path)))
+        ? Objects.equals(local.get(path), controlRaw(control.shape(), at(draft, path)))
         : control.quantity().input.text().equals(local.get(path))
             && control.quantity().input.matches(at(draft, path));
   }
@@ -5102,7 +5137,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
           (path, control) -> {
             if (control.editable() && Objects.equals(before.get(path), versions.get(path))) {
               var node = at(snapshot.orElseThrow().draft(), path);
-              var raw = raw(node);
+              var raw = controlRaw(control.shape(), node);
               if (control.quantity() != null && node instanceof DraftNode.Scalar scalar) {
                 var quantity = control.quantity();
                 quantity.input = quantity.input.synchronize(scalar);
@@ -5229,7 +5264,9 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
             control.widget().active =
                 availableHere
                     && !loading
-                    && current.availability() == EditorActor.Availability.READY;
+                    && current.availability() == EditorActor.Availability.READY
+                    && (!(control.shape() instanceof ValueShape.Defaulted<?>)
+                        || !saving && pendingEdits == 0 && !unaccepted);
           if (control.cycle()
               && control.shape() instanceof ValueShape.Scalar scalar
               && scalar.choiceDisplay().isPresent()) {
