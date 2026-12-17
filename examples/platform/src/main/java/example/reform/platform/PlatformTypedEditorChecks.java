@@ -563,6 +563,7 @@ final class PlatformTypedEditorChecks implements PlatformFormProbe.Scene {
       }
       case 190 -> {
         if (!detailsNavigation.isDone() || !settled()) return false;
+        recordNavigation("coldDocumentNavigation", detailsNavigation.join());
         check(
             "document component opens before the generated form is ever mounted",
             detailsNavigation.join().outcome() == NavigationAttempt.Outcome.REVEALED);
@@ -695,6 +696,28 @@ final class PlatformTypedEditorChecks implements PlatformFormProbe.Scene {
       default -> throw new AssertionError("Unknown typed editor stage " + stage);
     }
     return false;
+  }
+
+  private void recordNavigation(String key, NavigationAttempt.Result result) {
+    var observed = new JsonObject();
+    observed.addProperty("outcome", result.outcome().name());
+    var issues = new JsonArray();
+    for (var issue : result.report().issues()) {
+      var entry = new JsonObject();
+      entry.addProperty("code", issue.code());
+      entry.addProperty("message", issue.fallback());
+      issues.add(entry);
+    }
+    observed.add("issues", issues);
+    result
+        .cause()
+        .ifPresent(
+            cause -> {
+              var writer = new java.io.StringWriter();
+              cause.printStackTrace(new java.io.PrintWriter(writer));
+              observed.addProperty("cause", writer.toString());
+            });
+    inspectionFacts.add(key, observed);
   }
 
   private void beginDocumentEdit(String suffix) {

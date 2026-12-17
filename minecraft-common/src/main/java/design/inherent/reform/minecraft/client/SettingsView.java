@@ -5313,7 +5313,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
             if (input instanceof NativeTextInput themed) {
               // A surface retains the original buffer while its native slot is hidden. Its
               // actual parent supplies the theme on reveal; do not invent a visual attachment.
-              if (nativeInputVisible(path))
+              if (nativeInputVisible(path) && ((NativeControlStyle) themed).reform$theme() != null)
                 themed.valueRole(
                     issue.isEmpty() ? ClientTheme.TextRole.VALUE : ClientTheme.TextRole.ERROR);
             } else
