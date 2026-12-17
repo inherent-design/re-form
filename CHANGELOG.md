@@ -2,6 +2,32 @@
 
 <!-- git-cliff: end of header -->
 
+## 0.8.2
+
+### Fixes
+
+- **ui:** Mount canonical fields in document components
+- **ui:** Retain fields and stabilize navigation feedback
+- **ui:** Defer text styling until native attachment
+- **ui:** Retain actively borrowed native adapters
+- **ui:** Share the original defaulted boolean control
+
+### Documentation
+
+- Record public 0.8.1 qualification
+- Clarify initialization and resource application
+- Record original defaulted-field qualification
+
+### Build and CI
+
+- Adopt public workflows and refresh tooling
+- Adopt portable shared workflow bootstrap
+
+### Tests
+
+- **ui:** Retain isolated dependency results and candidate limits
+- **ci:** Exercise the scheduled security event
+
 ## 0.8.1
 
 ### Fixes
