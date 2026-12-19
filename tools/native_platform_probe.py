@@ -2680,6 +2680,8 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
         raise ValueError("Client commands require a separate native client scenario")
     if tested_loader and "testedLoaderVersion" not in target:
         raise ValueError("This target has no additional loader pin")
+    if tested_loader and target.get("testedFabricApiVersion"):
+        target = {**target, "fabricApiVersion": target["testedFabricApiVersion"]}
     if synced_override and (client or project != "neoforge-26_3"):
         raise ValueError("The native SYNCED world-override fixture requires the NeoForge 26.3 dedicated target")
     if world_client and not client:

@@ -18,9 +18,12 @@ def target = input.targets.find { it.project == targetId }
 if (target == null) throw new GradleException('Select a checked native target')
 def pin = { key -> versionCatalogs.named('libs').findVersion(key).orElseThrow().requiredVersion }
 def game = pin(target.minecraftVersionRef)
-def loader = providers.gradleProperty('testedLoader').getOrElse('false').toBoolean() ?
+def testedInputs = providers.gradleProperty('testedLoader').getOrElse('false').toBoolean()
+def loader = testedInputs ?
     pin(target.testedLoaderVersionRef ?: { throw new GradleException('No additional loader pin') }()) :
     pin(target.loaderVersionRef)
+def fabricApi = target.fabricApiVersionRef ? pin(testedInputs ?
+    target.testedFabricApiVersionRef ?: target.fabricApiVersionRef : target.fabricApiVersionRef) : null
 def libraryVersion = providers.gradleProperty('reformVersion').get()
 def bareLibrary = providers.gradleProperty('bareLibrary').getOrElse('false').toBoolean()
 def withRecipeViewer = providers.gradleProperty('withRecipeViewer').getOrElse('')
@@ -123,14 +126,14 @@ if (target.loader == 'neoforge') {
         if (target.remapMinecraft) {
             mappings loom.officialMojangMappings()
             modImplementation "net.fabricmc:fabric-loader:${loader}"
-            modImplementation "net.fabricmc.fabric-api:fabric-api:${pin(target.fabricApiVersionRef)}"
+            modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
             modImplementation "design.inherent:${libraryModule}:${libraryVersion}"
             modCompileOnly "maven.modrinth:modmenu:${pin(target.modMenuVersionRef)}"
             if (providers.gradleProperty('withModMenu').getOrElse('false').toBoolean())
                 modRuntimeOnly "maven.modrinth:modmenu:${pin(target.modMenuVersionRef)}"
         } else {
             implementation "net.fabricmc:fabric-loader:${loader}"
-            implementation "net.fabricmc.fabric-api:fabric-api:${pin(target.fabricApiVersionRef)}"
+            implementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
             implementation "design.inherent:${libraryModule}:${libraryVersion}"
             compileOnly "maven.modrinth:modmenu:${pin(target.modMenuVersionRef)}"
             if (providers.gradleProperty('withModMenu').getOrElse('false').toBoolean())

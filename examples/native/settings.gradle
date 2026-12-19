@@ -6,3 +6,9 @@ pluginManagement {
 }
 
 rootProject.name = 'reform-native-consumer'
+
+dependencyResolutionManagement {
+    versionCatalogs {
+        libs { from(files('../../gradle/libs.versions.toml')) }
+    }
+}

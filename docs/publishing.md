@@ -34,12 +34,20 @@ repositories {
         filter { includeModule 'design.inherent', 'reform-neoforge-1.21.1' }
     }
 }
+configurations {
+    reformArtifact {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
 dependencies {
-    implementation("design.inherent:reform-neoforge-1.21.1:${reformVersion}") { transitive = false }
+    reformArtifact("design.inherent:reform-neoforge-1.21.1:${reformVersion}")
+    implementation(files(configurations.reformArtifact))
 }
 ```
 
-For another target, change the module and game/loader filename together. Fabric 1.21.1's remapping build uses `modImplementation`; unobfuscated Fabric 26.3 uses its ordinary `implementation` dependency. These build choices are separate from the installed mod identity. [Verification](development/verification.md#current-published-coverage) records public availability and checked resolution.
+For another target, change the module and game/loader filename together. Fabric 1.21.1's remapping build uses `modImplementation(files(configurations.reformArtifact))`; unobfuscated Fabric 26.3 uses `implementation`. The coordinate resolves in the dedicated configuration, and the native build consumes its original archive as a file collection. This also avoids Loom requesting project-source mod metadata from an artifact-only repository; `@jar` alone does not provide that metadata. These build choices are separate from the installed mod identity. [Verification](development/verification.md#current-published-coverage) records public availability and checked resolution.
 
 Compare the resolved JAR against the release checksum. Declare `reform` as required in loader metadata on the sides using its APIs. Native mods can use a nontransitive dependency because Minecraft supplies DFU and Gson. The artifact-only repository does not read the supplied POM. Headless consumers must also declare the selected game's exact DFU and Gson inputs from the [target pins](development/platform-targets.md), admitting `com.mojang` from `https://libraries.minecraft.net/` and other dependencies from Maven Central. `verifyPublicConsumer` exercises every target through both its staged Maven metadata and its release-shaped artifact-only repository. The latter has no staged-Maven fallback and declares those serialization dependencies explicitly. These local checks do not establish public upload availability.
 

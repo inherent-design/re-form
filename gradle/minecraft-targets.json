@@ -44,7 +44,9 @@
       "jeiConfigVersionRef": "mezz-config-1_21_1",
       "emiVersionRef": "emi-1_21_1",
       "emiMinimumVersionRef": "emi-1_21_1-api-floor",
-      "emiUpperBound": "2"
+      "emiUpperBound": "2",
+      "testedLoaderVersionRef": "fabric-loader",
+      "testedFabricApiVersionRef": "fabric-api-1_21_1-tested"
     },
     {
       "project": "neoforge-26_3",
@@ -59,7 +61,9 @@
       "fmlVersionRange": "[12,13)",
       "remapMinecraft": false,
       "jeiVersionRef": "jei-26_3",
-      "jeiConfigVersionRef": "mezz-config-26_3"
+      "jeiConfigVersionRef": "mezz-config-26_3",
+      "testedLoaderVersionRef": "neoforge-26_3-tested",
+      "jeiMinimumVersionRef": "jei-26_3-api-floor"
     },
     {
       "project": "fabric-26_3",
@@ -76,7 +80,10 @@
       "developmentNamespace": "official",
       "productionNamespace": "official",
       "jeiVersionRef": "jei-26_3",
-      "jeiConfigVersionRef": "mezz-config-26_3"
+      "jeiConfigVersionRef": "mezz-config-26_3",
+      "testedLoaderVersionRef": "fabric-loader",
+      "testedFabricApiVersionRef": "fabric-api-26_3-tested",
+      "jeiMinimumVersionRef": "jei-26_3-api-floor"
     }
   ]
 }
