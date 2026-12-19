@@ -93,6 +93,7 @@ class GitCliffIntegration(unittest.TestCase):
         notes = self.cliff("--unreleased", "--strip", "all").stdout
         self.assertIn("[breaking]", notes)
         self.assertIn("Replace an incompatible contract", notes)
+        self.assertEqual(notes.lower().count("replace an incompatible contract"), 1)
 
     def test_release_maintenance_breaking_footer_is_preserved(self):
         self.commit("chore(release): change artifact layout\n\n"
