@@ -4,6 +4,25 @@ Start with the published release below to identify available artifacts and their
 
 ## Current published coverage
 
+### Release 0.9.0
+
+[Release 0.9.0](https://github.com/inherent-design/reform/releases/tag/v0.9.0), source `91970339e98bd084adda4cb380100fbfd2baacf9`, is public on GitHub. It adds typed workflow content selection and direct task pages while preserving the original document, complete draft, controls, and actions. This is a source and binary API break; follow the [placement migration](client-workflows.md#migrate-a-field-only-placement). Saved settings do not require migration.
+
+Local required checks and [hosted checks](https://github.com/inherent-design/reform/actions/runs/50461068728) pass on Linux, Windows, and Intel macOS. Each runner retains 4,315 XML entries with zero failures or errors. Linux and macOS have thirty existing skips; Windows additionally skips four POSIX-permission execution entries. All thirty-six hosted distributions match the first stable local files. The stable runtimes retain every class byte from qualified `0.9.0-dev.6` and `dev.5`. Shared automation remains at public mc-mod-workflows 0.2.3; configured security and the [fresh release review](https://github.com/inherent-design/reform/actions/runs/50462492674) report zero blocking findings, thirty retained host advisories, and zero secrets.
+
+All sixteen public assets download anonymously with exact SHA-256/SHA-512 checksums, and all archive CRCs pass. The source ZIP matches the tagged Git archive with UTC timestamps. Four independent headless consumers refresh dependencies from the public artifact-only URLs, verify their runtime hashes, and execute without a staged-Maven fallback. Global dependency caches may remain warm. Native section, interaction, and updated-host results retain their actual candidate versions below; they do not establish every optional rig, physical-input, or spoken-output combination.
+
+[Provider delivery](https://github.com/inherent-design/reform/actions/runs/50462691198) retains four verified Modrinth versions and four accepted CurseForge file IDs. Upload acceptance, authenticated verification, and public availability remain separate observations. The [verification-only follow-up](https://github.com/inherent-design/reform/actions/runs/50463008259) retains all eight identities and returns a pending result: all four CurseForge files remain at provider status `1`, with public downloads unconfirmed.
+
+| Target          | Modrinth version ID | CurseForge file ID | CurseForge observation                  |
+| --------------- | ------------------- | ------------------ | --------------------------------------- |
+| NeoForge 1.21.1 | `C75gvubI`          | `10432033`         | Processing; public download unconfirmed |
+| Fabric 1.21.1   | `NGZ7uu8y`          | `10432045`         | Processing; public download unconfirmed |
+| NeoForge 26.3   | `lPEdtxSb`          | `10432049`         | Processing; public download unconfirmed |
+| Fabric 26.3     | `a7gcGNlq`          | `10432053`         | Processing; public download unconfirmed |
+
+Modrinth's authenticated metadata and files verify, but anonymous project/version visibility remains unavailable. Preserve these identities and inspect the existing files before any retry; a missing public listing does not authorize another upload.
+
 ### Release 0.8.2
 
 [Release 0.8.2](https://github.com/inherent-design/reform/releases/tag/v0.8.2), source `0af928bd4bd8d9eee2b94d3f53aea76d2eaaeda1`, is public on GitHub. It repairs canonical field mounting in document components, including cold configured controls and original Default/On/Off controls for defaulted booleans. It also stabilizes availability feedback geometry, removes empty navigation disclosures, and marks explicit destinations with an inset yellow left border. No public API or stored-data migration is required.
