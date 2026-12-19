@@ -2,6 +2,32 @@
 
 <!-- git-cliff: end of header -->
 
+## 0.9.0
+
+### Features
+
+- [breaking] Select workflow content from one form. Placement now takes FormSelection instead of Optional<FieldPath>; use selection() instead of field(). Stored settings do not change.
+- [breaking] Expose task pages and retain input through reflow
+
+### Fixes
+
+- Refuse colliding workflow navigation identities
+- Retire empty completion without hidden input reads
+- **docs:** Avoid repeating breaking change summaries
+
+### Documentation
+
+- Record public 0.8.2 qualification
+- Record qualified workflow content selection
+- Align audience and interface writing guidance
+- Keep contributor guidance in readable paragraphs
+
+### Build and CI
+
+- Refresh toolchain and qualified runtime inputs
+- Track tested inputs and retain admission negatives
+- Route tested input updates to their Maven registries
+
 ## 0.8.2
 
 ### Fixes
