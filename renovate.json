@@ -25,7 +25,8 @@
       ],
       "datasourceTemplate": "maven",
       "depNameTemplate": "net.neoforged:neoforge",
-      "versioningTemplate": "regex:^(?<major>21)\\.(?<minor>1)\\.(?<patch>\\d+)$"
+      "versioningTemplate": "regex:^(?<major>21)\\.(?<minor>1)\\.(?<patch>\\d+)$",
+      "registryUrlTemplate": "https://maven.neoforged.net/releases"
     },
     {
       "customType": "regex",
@@ -37,7 +38,8 @@
       ],
       "datasourceTemplate": "maven",
       "depNameTemplate": "net.neoforged:neoforge",
-      "versioningTemplate": "regex:^(?<major>26)\\.(?<minor>3)\\.0\\.(?<patch>\\d+)$"
+      "versioningTemplate": "regex:^(?<major>26)\\.(?<minor>3)\\.0\\.(?<patch>\\d+)$",
+      "registryUrlTemplate": "https://maven.neoforged.net/releases"
     },
     {
       "customType": "regex",
@@ -49,7 +51,8 @@
       ],
       "datasourceTemplate": "maven",
       "depNameTemplate": "net.fabricmc.fabric-api:fabric-api",
-      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+1\\.21\\.1$"
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+1\\.21\\.1$",
+      "registryUrlTemplate": "https://maven.fabricmc.net/"
     },
     {
       "customType": "regex",
@@ -61,7 +64,8 @@
       ],
       "datasourceTemplate": "maven",
       "depNameTemplate": "net.fabricmc.fabric-api:fabric-api",
-      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+26\\.3$"
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+26\\.3$",
+      "registryUrlTemplate": "https://maven.fabricmc.net/"
     }
   ],
   "packageRules": [
