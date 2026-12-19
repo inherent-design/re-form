@@ -1469,7 +1469,14 @@ class OptionalAdmissionTests(unittest.TestCase):
                 ("neoforge-1_21_1", {}),
                 ("neoforge-1_21_1", {"client": True, "native_recipe_client": True, "recipe_viewer": "emi"}),
                 ("fabric-26_3", {"client": True, "recipe_links_client": True, "recipe_viewer": "jei"})]:
-            with self.subTest(target=target, options=options), patch.object(platform, "select_library") as resolve:
+            targets = [dict(item) for item in platform.load_targets(platform.ROOT)]
+            if target == "fabric-26_3":
+                missing = next(item for item in targets if item["project"] == target)
+                missing.pop("jeiMinimumVersion", None)
+                missing.pop("jeiMinimumVersionRef", None)
+            with self.subTest(target=target, options=options), \
+                    patch.object(platform, "load_targets", return_value=targets), \
+                    patch.object(platform, "select_library") as resolve:
                 with self.assertRaises(ValueError):
                     platform.run(target, None, 1, minimum_recipe_viewer=True, **options)
                 resolve.assert_not_called()

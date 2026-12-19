@@ -14,6 +14,54 @@
       ],
       "datasourceTemplate": "maven",
       "depNameTemplate": "com.google.googlejavaformat:google-java-format"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gradle/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "neoforge-1_21_1-tested\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "maven",
+      "depNameTemplate": "net.neoforged:neoforge",
+      "versioningTemplate": "regex:^(?<major>21)\\.(?<minor>1)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gradle/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "neoforge-26_3-tested\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "maven",
+      "depNameTemplate": "net.neoforged:neoforge",
+      "versioningTemplate": "regex:^(?<major>26)\\.(?<minor>3)\\.0\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gradle/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "fabric-api-1_21_1-tested\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "maven",
+      "depNameTemplate": "net.fabricmc.fabric-api:fabric-api",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+1\\.21\\.1$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gradle/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "fabric-api-26_3-tested\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "maven",
+      "depNameTemplate": "net.fabricmc.fabric-api:fabric-api",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+26\\.3$"
     }
   ],
   "packageRules": [
@@ -33,6 +81,16 @@
         "com.google.googlejavaformat:google-java-format"
       ],
       "groupName": "Java formatting"
+    },
+    {
+      "description": "Keep Fabric API minima deliberate; update the separate tested inputs",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "net.fabricmc.fabric-api:fabric-api"
+      ],
+      "enabled": false
     }
   ]
 }
