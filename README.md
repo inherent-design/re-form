@@ -23,13 +23,15 @@ If another mod requires re:form, download `reform-<version>-mc<game>-<loader>.ja
 | 1.21.1    | NeoForge, Fabric | 21           |
 | 26.3      | NeoForge, Fabric | 25           |
 
+Fabric installations also need matching Fabric API.
+
 The mod ID is `reform`. For development, Maven modules are `design.inherent:reform-<loader>-<game>`; the [artifact recipe](docs/publishing.md#consumer-resolution) gives their repository and dependency configuration. Minecraft supplies DFU and Gson.
 
 Pin the artifact used to build and test your integration. Its installed compatibility window is a separate contract: [runtime admission](docs/development/runtime-admission.md) covers supported update attempts, mandatory dependencies, optional adapters, and recovery. An admitted version is not automatically a tested version.
 
 ## Extend an integration
 
-Add related settings, shortcuts, and review views through the original editor and commands. Declare layout relationships and let measured space determine wrapping, stacking, and scrolling. Use [interface writing](docs/development/interface-writing.md) for labels, help, and feedback.
+Add related settings, shortcuts, and review views through the original editor and commands. [Select fields or complete sections for task pages](docs/development/client-workflows.md#select-content-from-one-document) while keeping one complete draft and save path. Declare layout relationships and let measured space determine wrapping, stacking, and scrolling. Use [interface writing](docs/development/interface-writing.md) for labels, help, and feedback.
 
 - Choose controls, selectors, dialogs, popovers, and previews in the [component catalog](docs/development/component-catalog.md).
 - Use [versioned configuration](docs/development/versioned-configuration.md) for explicit schema migration and file recovery.

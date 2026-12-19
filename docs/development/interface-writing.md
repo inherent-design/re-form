@@ -1,8 +1,24 @@
 # Interface writing
 
-Write for the person using the authored interface. Lead with the action, its scope, and the observed result. Use familiar words and sentence case. Explain the implementation when it helps someone choose a safe next action; API terminology belongs in developer reference or explicit diagnostics.
+Write for the person using the control, command, or guide. Lead with the useful action, behavior, or observed result. Introduce technical terms when they help that person decide what to do next.
 
 This applies the [inherent.design writing reference](https://github.com/inherent-design/inherent.design/blob/main/packages/docs/knowledge/process-notes/prose-and-communication-reference.md) to re:form. The existing [owner](owners.md), [operation](operations.md), and [creation-recipe](world-recipes.md) contracts determine what a message can truthfully claim.
+
+## Audience and organization
+
+Keep players in the task they came to complete. Separate installation and ordinary use from creator tools, developer APIs, and operator diagnosis with a clear transition. A library authoring guide can use precise API terms; player-facing help should explain the visible effect before its mechanism.
+
+Follow one complete ordinary task before introducing specialized helpers or recovery. Link to the maintained explanation instead of repeating it in every guide or control. API contracts, design decisions, verification, and task checkpoints have different purposes; shared subject matter does not make their provenance redundant.
+
+Use current behavior for maintained instructions. Keep versions for actual requirements, pins, migration boundaries, and historical evidence. Assess documentation against the source and the reader's available information; knowing the implementation does not establish that a newcomer can discover it.
+
+## Prose and format
+
+Use short, connected paragraphs, usually about two sentences and generally one to four. Introduce context, explain a relationship, or finish one point before changing context. Aim for five or six words in a routine feedback sentence when natural; preserve a necessary condition or recovery rather than forcing a word count.
+
+Use lists for parallel choices or steps, with natural, consistent phrasing. Use tables for meaningful requirements or comparisons, not to turn every navigation link into a purpose table. A Setup cell names an additional action or condition; it should not repeat the feature's purpose.
+
+Use complete, direct explanations, concise labels, sentence-case headings, and Oxford commas in English. Prefer ordinary punctuation. Remove hype, filler, dramatic fragments, repeated conclusions, and obvious no-effect disclaimers. Keep Markdown prose unwrapped and follow the pinned formatter; translated text follows its own grammar.
 
 ## Actions and scope
 
@@ -59,12 +75,12 @@ Use native Components and narration paths. Retain errors and recovery informatio
 
 Keep interpolation arguments, plural forms, units, and sentinel meanings intact. Group labels, controls, help, and status in the same measured entry. Check long translations and narrow/high-scale layouts when copy changes geometry; do not reduce the font to conceal an overflow.
 
-Use short paragraphs, usually one or two sentences, and finish one point before introducing the next. Put an ordinary task before specialized recovery or implementation detail.
-
-Use complete, direct sentences for explanations and concise phrases for labels. Apply Oxford commas to English lists. Prefer ordinary punctuation to dramatic asides, marketing claims, and repeated caveats. Follow each locale's grammar rather than copying English word order.
-
 ## Review
 
 Review one operation from its actual source facts through labels, tooltips, command output, and narration. Distinguish what was requested, captured, saved, applied, and verified; a populated display fixture does not prove that the real producer supplies those observations.
 
+Follow the affected entry point through an ordinary action, its result, and the next available step. Include a plausible misunderstanding and return after interruption where they expose a distinct risk; do not manufacture a failure or multiply an unrelated matrix.
+
 Check related labels, tooltips, command output, and narration together. Verify that text matches permissions, source observations, effect timing, and recovery behavior. Run formatting and link checks for documentation; use affected compilation/tests when changing executable strings or tooling. Native layout, input-method, and spoken-output claims require their own observations; a copy edit does not establish them.
+
+For command-line interfaces, keep requested JSON or report output separate from logs and progress. Preserve structured fields and exit semantics, including partial results. Offer only current commands and available recovery actions, with correct platform and shell quoting.

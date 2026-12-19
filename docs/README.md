@@ -15,7 +15,7 @@ The [walkthroughs](development/walkthroughs.md) extend those examples through la
 
 Choose ordinary controls in the [component catalog](development/component-catalog.md), then use [subject controls](development/subject-controls.md) or [form composition](development/composition.md) to arrange them. Local subjects and document fields share controls; adding a view does not require another settings owner.
 
-For multiple documents and task views, use [client workflows](development/client-workflows.md). For settings formats that change, use [versioned configuration](development/versioned-configuration.md); a library update alone does not migrate stored data. [Pages, dialogs, and popovers](development/popup-hosts.md) covers compact interfaces over the same bindings.
+For multiple documents or task pages selecting content from one document, use [client workflows](development/client-workflows.md). For settings formats that change, use [versioned configuration](development/versioned-configuration.md); a library update alone does not migrate stored data. [Pages, dialogs, and popovers](development/popup-hosts.md) covers compact interfaces over the same bindings.
 
 Selectors, resource preparation, and comparisons have their own references: [references](development/references.md), [previews](development/previews.md), and [changing previews](development/changing-previews.md). The [author guide and API index](development/README.md) connects the remaining contracts, including files, native settings, commands, numeric presentation, and time controls.
 

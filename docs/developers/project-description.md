@@ -31,7 +31,7 @@ You can also [build a standalone screen](https://github.com/inherent-design/refo
 
 ## Extend an integration
 
-Add related settings, shortcuts, and review views through the original editor and commands. Declare layout relationships and let measured space determine wrapping, stacking, and scrolling. Use [interface writing](https://github.com/inherent-design/reform/blob/main/docs/development/interface-writing.md) for labels, help, and feedback.
+Add related settings, shortcuts, and review views through the original editor and commands. [Select fields or complete sections for task pages](https://github.com/inherent-design/reform/blob/main/docs/development/client-workflows.md#select-content-from-one-document) while keeping one complete draft and save path. Declare layout relationships and let measured space determine wrapping, stacking, and scrolling. Use [interface writing](https://github.com/inherent-design/reform/blob/main/docs/development/interface-writing.md) for labels, help, and feedback.
 
 - Choose controls, selectors, dialogs, popovers, and previews in the [component catalog](https://github.com/inherent-design/reform/blob/main/docs/development/component-catalog.md).
 - Use [versioned configuration](https://github.com/inherent-design/reform/blob/main/docs/development/versioned-configuration.md) for explicit schema migration and file recovery.
