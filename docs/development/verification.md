@@ -4,6 +4,23 @@ Start with the published release below to identify available artifacts and their
 
 ## Current published coverage
 
+### Release 0.9.1
+
+[Release 0.9.1](https://github.com/inherent-design/reform/releases/tag/v0.9.1), source `470bc06985552142d0215cc54f41c851fbf735f9`, is public on GitHub. Numeric input, steppers, unit choice, and sliders fit toward readable minima before wrapping, using the existing semantic size roles. Wide layouts retain preferred sizes; insufficient space retains ordinary flow. No public API or stored-data migration is required.
+
+Local required checks and [three-OS hosted checks](https://github.com/inherent-design/reform/actions/runs/50584453616) pass with 4,339 XML entries and zero failures or errors. Linux and macOS retain thirty existing skips; Windows retains thirty-four, including four POSIX-permission entries. All thirty-six hosted distributions match the twelve frozen local files, and all four shipping runtimes retain every class byte from qualified `0.9.1-dev.1`. Local security and the [fresh release review](https://github.com/inherent-design/reform/actions/runs/50585267544) report zero blocking findings, thirty reviewed host advisories, and zero secrets.
+
+All sixteen assets download anonymously with exact SHA-256/SHA-512 checksums and passing archive CRCs. The source ZIP matches the tagged Git archive with UTC timestamps. Four independent consumers refresh dependencies from public artifact-only URLs, verify the exact runtime hashes, and execute without a staged-Maven fallback; global caches may remain warm. Cooking's original NeoForge 1.21.1 native row/input/Save/reopen evidence remains attributed to the [private candidate](#numeric-control-sizing-candidate), with its physical-input and unrun-target limits preserved.
+
+[Provider delivery](https://github.com/inherent-design/reform/actions/runs/50585502345) retains four authenticated, file-verified Modrinth versions and four accepted CurseForge file IDs. Modrinth anonymous visibility remains unavailable; CurseForge public downloads remain unconfirmed at the observed statuses below. Preserve these identities when checking later availability.
+
+| Target          | Modrinth version ID | CurseForge file ID | CurseForge observation                     |
+| --------------- | ------------------- | ------------------ | ------------------------------------------ |
+| NeoForge 1.21.1 | `fZhx8Tmh`          | `10461119`         | Pending, status `20`; download unconfirmed |
+| Fabric 1.21.1   | `aRrwOtGU`          | `10461122`         | Pending, status `1`; download unconfirmed  |
+| NeoForge 26.3   | `AGiAHNHH`          | `10461128`         | Pending, status `1`; download unconfirmed  |
+| Fabric 26.3     | `5qX8ojpg`          | `10461129`         | Pending, status `1`; download unconfirmed  |
+
 ### Release 0.9.0
 
 [Release 0.9.0](https://github.com/inherent-design/reform/releases/tag/v0.9.0), source `91970339e98bd084adda4cb380100fbfd2baacf9`, is public on GitHub. It adds typed workflow content selection and direct task pages while preserving the original document, complete draft, controls, and actions. This is a source and binary API break; follow the [placement migration](client-workflows.md#migrate-a-field-only-placement). Saved settings do not require migration.
