@@ -526,10 +526,50 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
   private List<AbstractWidget> scalarWidgets(Control control) {
     if (control.quantity() == null) return List.of(control.widget());
     var quantity = control.quantity();
-    ControlSizing.offer(quantity.units, unitWidth(quantity.input), 20);
+    sizeQuantity(control);
     return quantity.slider == null
         ? List.of(control.widget(), quantity.less, quantity.more, quantity.units)
         : List.of(control.widget(), quantity.less, quantity.more, quantity.units, quantity.slider);
+  }
+
+  private void sizeQuantity(Control control) {
+    var quantity = control.quantity();
+    if (quantity == null) return;
+    var values = theme().values();
+    int height = values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_HEIGHT);
+    int minimum =
+        values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_MINIMUM_WIDTH);
+    int padding =
+        values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_CAPTION_PADDING);
+    ControlSizing.flexible(
+        control.widget(),
+        values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_NUMERIC_INPUT),
+        height,
+        minimum,
+        -1);
+    for (var button : List.of(quantity.less, quantity.more))
+      ControlSizing.flexible(
+          button,
+          values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_STEPPER),
+          height,
+          design.inherent.reform.presentation.FormTokens.Control.HEIGHT,
+          values.value(design.inherent.reform.presentation.ThemeValues.Role.SPACE_INLINE) * 2);
+    ControlSizing.flexible(
+        quantity.units,
+        unitWidth(quantity.input),
+        height,
+        values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_UNIT_MINIMUM),
+        padding
+            + values.value(
+                design.inherent.reform.presentation.ThemeValues.Role.CONTROL_CHOICE_INDICATOR));
+    if (quantity.slider != null)
+      ControlSizing.flexible(
+          quantity.slider,
+          values.value(
+              design.inherent.reform.presentation.ThemeValues.Role.CONTROL_SLIDER_PREFERRED),
+          height,
+          minimum,
+          padding);
   }
 
   private final Map<FieldPath, ComposedField> composedFields = new LinkedHashMap<>();
@@ -3341,6 +3381,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
       controls.put(path, control);
     }
     ControlSizing.own(control.widget(), control.token());
+    sizeQuantity(control);
     return control;
   }
 
@@ -3371,7 +3412,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
       fieldRow(path, label, List.of(control.widget(), browse), List.of(control.widget()));
     } else if (control.quantity() != null) {
       var quantity = control.quantity();
-      ControlSizing.offer(quantity.units, unitWidth(quantity.input), 20);
+      sizeQuantity(control);
       if (quantity.slider == null)
         fieldRow(path, label, control.widget(), quantity.less, quantity.more, quantity.units);
       else
@@ -4675,6 +4716,16 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
   }
 
   private int unitWidth(NumericInput input) {
+    var values = theme().values();
+    int minimum =
+        values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_UNIT_MINIMUM);
+    int maximum =
+        values.value(
+            design.inherent.reform.presentation.ThemeValues.Role.CONTROL_UNIT_PREFERRED_LIMIT);
+    int padding =
+        values.value(design.inherent.reform.presentation.ThemeValues.Role.CONTROL_CAPTION_PADDING)
+            + values.value(
+                design.inherent.reform.presentation.ThemeValues.Role.CONTROL_CHOICE_INDICATOR);
     int width =
         input.display().units().stream()
             .mapToInt(
@@ -4682,7 +4733,7 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
                     font.width(
                             Component.translatableWithFallback(
                                 unit.translationKey(), unit.fallback()))
-                        + 24)
+                        + padding)
             .max()
             .orElse(
                 theme()
@@ -4697,8 +4748,8 @@ final class SettingsView<T> extends FormView implements SettingsForm<T> {
                       text("unit_unavailable", "Unavailable unit")
                           .copy()
                           .append(": " + input.unit()))
-                  + 24);
-    return Math.max(48, Math.min(240, width));
+                  + padding);
+    return Math.max(minimum, Math.min(maximum, width));
   }
 
   private Quantity quantity(

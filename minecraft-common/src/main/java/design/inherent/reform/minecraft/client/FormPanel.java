@@ -10,6 +10,7 @@ import design.inherent.reform.presentation.UiLayout;
 import design.inherent.reform.presentation.ui.UiDisclosure;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -2069,6 +2070,37 @@ final class FormPanel extends ScrollFrame {
     return natural;
   }
 
+  private java.util.Optional<List<FormGeometry.Size>> fittedControls(
+      Row row, List<FormGeometry.Size> preferred, int width) {
+    if (width < 1 || row.controls.stream().noneMatch(ControlSizing::flexible))
+      return java.util.Optional.empty();
+    return ControlSizing.fit(
+        preferred,
+        row.controls.stream().map(widget -> ControlSizing.minimum(widget, client.font)).toList(),
+        width,
+        row.theme.values().value(ThemeValues.Role.SPACE_INLINE));
+  }
+
+  private FormGeometry.FieldTracks fieldTracks(
+      Row row, int width, int textMinimum, List<FormGeometry.Size> preferred, Set<Integer> joined) {
+    int gap = row.theme.values().value(ThemeValues.Role.SPACE_CONTENT);
+    int inline = row.theme.values().value(ThemeValues.Role.SPACE_INLINE);
+    int adjacentWidth =
+        (int) Math.max(0L, (long) width - textMinimum - (textMinimum > 0 ? gap : 0L));
+    var adjacent = fittedControls(row, preferred, adjacentWidth);
+    if (adjacent.isPresent())
+      return FormGeometry.fieldTracks(
+          width, textMinimum, adjacent.orElseThrow(), gap, joined, inline);
+    var full = fittedControls(row, preferred, width);
+    return FormGeometry.fieldTracks(
+        width,
+        full.isPresent() && textMinimum > 0 ? width : textMinimum,
+        full.orElse(preferred),
+        gap,
+        joined,
+        inline);
+  }
+
   private int measureRowContent(Row row, int left, int y, int wrap) {
     var artwork = entryArtwork.get(row.key);
     if (artwork == null) return measureContentRow(row, left, y, wrap);
@@ -2132,6 +2164,13 @@ final class FormPanel extends ScrollFrame {
                     row.theme.values().value(ThemeValues.Role.MEASURE_TEXT_PREFERRED_LIMIT),
                     Math.max(client.font.width(row.label), client.font.width(row.summary))));
     var preferred = row.preferred;
+    if (row.controls.stream().anyMatch(ControlSizing::flexible))
+      preferred =
+          ControlSizing.readable(
+              preferred,
+              row.controls.stream()
+                  .map(widget -> ControlSizing.minimum(widget, client.font))
+                  .toList());
     if (viewportHeights.containsKey(row))
       preferred =
           List.of(
@@ -2145,23 +2184,21 @@ final class FormPanel extends ScrollFrame {
         blocks.containsKey(row)
             ? FormGeometry.blockTracks(
                 wrap,
-                preferred,
+                fittedControls(row, preferred, wrap).orElse(preferred),
                 row.theme.values().value(ThemeValues.Role.SPACE_INLINE),
                 joined,
                 blocks.get(row))
-            : FormGeometry.fieldTracks(
-                wrap,
-                preferredText,
-                preferred,
-                row.theme.values().value(ThemeValues.Role.SPACE_CONTENT),
-                joined,
-                row.theme.values().value(ThemeValues.Role.SPACE_INLINE));
+            : fieldTracks(row, wrap, preferredText, preferred, joined);
     var text = textMeasure(row, Math.max(1, tracks.textWidth()));
     if (row.field && !tracks.stacked() && !row.controls.isEmpty()) {
       var alternative = textMeasure(row, wrap);
+      var fullWidthControls = fittedControls(row, preferred, wrap).orElse(preferred);
       int controlsHeight =
           FormGeometry.controls(
-                  preferred, wrap, row.theme.values().value(ThemeValues.Role.SPACE_INLINE), joined)
+                  fullWidthControls,
+                  wrap,
+                  row.theme.values().value(ThemeValues.Role.SPACE_INLINE),
+                  joined)
               .height();
       int stackedHeight =
           alternative.height()
@@ -2174,7 +2211,7 @@ final class FormPanel extends ScrollFrame {
             FormGeometry.fieldTracks(
                 wrap,
                 wrap,
-                preferred,
+                fullWidthControls,
                 row.theme.values().value(ThemeValues.Role.SPACE_CONTENT),
                 joined,
                 row.theme.values().value(ThemeValues.Role.SPACE_INLINE));

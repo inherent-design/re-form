@@ -12,6 +12,7 @@ import design.inherent.reform.minecraft.client.ui.ViewSpec;
 import design.inherent.reform.minecraft.client.ui.Views;
 import design.inherent.reform.owner.PolicyRefusal;
 import design.inherent.reform.presentation.FormTokens;
+import design.inherent.reform.presentation.ThemeValues;
 import design.inherent.reform.presentation.ViewStateKey;
 import design.inherent.reform.presentation.ui.UiActionResult;
 import design.inherent.reform.presentation.ui.UiAsyncState;
@@ -3437,8 +3438,12 @@ final class MountedUiTree implements AutoCloseable {
                     });
                 ClientControls.theme(widget, scopedTheme);
                 widget.active = !blocksIndependentControls() && row.availability().available();
-                ControlSizing.offer(
-                    widget, FormTokens.Control.SLIDER_PREFERRED, FormTokens.Control.HEIGHT);
+                ControlSizing.flexible(
+                    widget,
+                    scopedTheme.values().value(ThemeValues.Role.CONTROL_SLIDER_PREFERRED),
+                    scopedTheme.values().value(ThemeValues.Role.CONTROL_HEIGHT),
+                    scopedTheme.values().value(ThemeValues.Role.CONTROL_MINIMUM_WIDTH),
+                    scopedTheme.values().value(ThemeValues.Role.CONTROL_CAPTION_PADDING));
                 var help = row.body().copy();
                 if (!row.availability().available())
                   join(help, report(row.availability().report()));
