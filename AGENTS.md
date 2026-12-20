@@ -32,6 +32,8 @@ Keep expensive preparation, compilation, export, and analysis explicit and cance
 
 ## Work and documentation
 
+At a checkpoint, [trace the library change](CONTRIBUTING.md#review-a-library-change) through an affected caller and its user. Check the author-facing example, the player's experience, and any operator recovery instructions that depend on the same result.
+
 Work in the main agent by default and preserve unrelated changes. New linked worktrees belong beside `main/` under `~/production/mc/reform/<worktree-name>`. Preserve active and evidence-bearing worktrees when pruning; use `git worktree` to manage them.
 
 Use the host task store for personal intents and one current checkpoint. Keep private store IDs, absolute host paths, transient review narration, and competing task plans out of tracked documentation. Maintained contracts and executable specifications belong in the repository; accepted rationale, research, verification, and checkpoints retain their distinct purposes.

@@ -46,6 +46,14 @@ Use an exact packaged artifact and a disposable, task-owned fixture. Preserve pe
 
 The [native](examples/native/README.md) and [platform](examples/platform/README.md) examples explain their prerequisites, commands, and effects. [Verification](docs/development/verification.md) distinguishes compiled examples, callbacks, actual native processes, physical input, and rendered observations. Report only what the selected check exercised.
 
+## Review a library change
+
+Start with the smallest caller that depends on the changed contract. For a setting, follow the [draft](docs/development/editing.md) through [storage](docs/development/storage.md) to the [effective revision](docs/development/publication.md). Check which result the caller receives, what the player sees, and what an operator can safely do if the outcome is uncertain.
+
+Give each reader the part they can act on. A library author needs the result contract and a usable example. A player needs to know whether the change took effect. An operator investigating a failed write needs a way to check the saved state before retrying.
+
+For a release, compare the public example against the candidate API. Follow compatibility changes through the migration advice and generated notes. Keep distinct migration steps while removing repeated summaries of the same breaking change.
+
 ## Submit a change
 
 Explain the concrete problem, resulting behavior, checks, and remaining limits. Update the guide that describes the affected contract. For a visual change, include useful screenshots with the target, GUI scale, and layout context. Keep generated runs, reports, dependency binaries, copied sources, credentials, and private data out of Git; the verified wrapper JAR is intentionally tracked.
