@@ -2,6 +2,17 @@
 
 <!-- git-cliff: end of header -->
 
+## 0.9.1
+
+### Fixes
+
+- **ui:** Fit numeric controls before wrapping
+
+### Documentation
+
+- Record public 0.9.0 qualification and provider state
+- Record numeric sizing qualification
+
 ## 0.9.0
 
 ### Features
