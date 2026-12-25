@@ -46,7 +46,7 @@ Preview preparation captures read-only inputs, performs explicit bounded work, a
 
 ## Native and application boundaries
 
-Client/native classes stay behind physical-side and platform admission. Dedicated servers must load the library without resolving widgets or missing optional integrations. Portable APIs live under `design.inherent.reform.minecraft`; loader-specific facilities retain their actual native types and capabilities.
+Client/native classes stay behind physical-side and platform admission. Dedicated servers must load the library without resolving widgets or missing optional integrations. Portable APIs live under `design.inherent.re_form.minecraft`; loader-specific facilities retain their actual native types and capabilities.
 
 Applications retain domain compilation, networking, game effects, source formats, defaults, and runtime generation rules. Runtime code reads immutable validated inputs rather than traversing drafts or widget metadata. Saving, export, publication, and world admission keep separate outcomes.
 

@@ -34,7 +34,7 @@ Construct the controller within the actual mount's kernel and borrow a ready exi
 
 For a mounted native field, the overload taking `parts.binding()` and the exact `Schema` borrows that same owner after checking definition identity. `parts.frontend()` supplies its lifetime-fenced actual input/ack and edit restrictions. A task can borrow equivalent restrictions from `ClientFieldBindings.field(...).frontend()` for each actual native field. An empty frontend map is only for use without those buffers.
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformPickerChecks.java) for construction, imports, and the actual host/service bindings.
+See the [complete maintained example](../../examples/platform/src/main/java/example/re_form/platform/PlatformPickerChecks.java) for construction, imports, and the actual host/service bindings.
 
 The example supplies both workflow and standalone field surfaces, including an original-input disclosure and native completion. Inspect the particular factory used by your entry rather than combining their declarations. The controller belongs to the original field scope; expansion mounts its retained picker content. The managed assembly owns its visible driver, not the borrowed source or document. Field aliasing, additional editors, fake enum shapes, or another native input are unnecessary.
 

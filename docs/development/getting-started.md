@@ -8,22 +8,22 @@ Follow [installation](install.md), generate the appropriate [author starter](../
 
 ## Declare values and defaults
 
-The complete neutral source is [ExampleSchema.java](../../examples/starter/src/main/java/example/reform/ExampleSchema.java):
+The complete neutral source is [ExampleSchema.java](../../examples/starter/src/main/java/example/re_form/ExampleSchema.java):
 
-<!-- snippet: examples/starter/src/main/java/example/reform/ExampleSchema.java -->
+<!-- snippet: examples/starter/src/main/java/example/re_form/ExampleSchema.java -->
 
 ```java
-package example.reform;
+package example.re_form;
 
-import design.inherent.reform.definition.Schema;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.definition.Schema;
+import design.inherent.re_form.value.ValueTypes;
 
 /** Neutral data and validation; this class imports no Minecraft or loader types. */
 public final class ExampleSchema {
   public record Preferences(boolean enabled, int distance, String label) {}
 
   public static final Schema<Preferences> PREFERENCES =
-      Schema.record("reform_example:preferences", Preferences.class)
+      Schema.record("re_form_example:preferences", Preferences.class)
           .schemaVersion(1)
           .defaults(new Preferences(true, 64, "Example"))
           .field("distance", ValueTypes.integer(1, 512))
@@ -38,11 +38,11 @@ public final class ExampleSchema {
 
 ## Register one owner and its form
 
-[SettingsExample.java](../../examples/starter/src/main/java/example/reform/SettingsExample.java) calls `ClientReform.using(registration).preferences(schema)` once, builds a `FormSpec` over that schema's Boolean, integer, and text fields, and registers that same form as the menu. It also registers the `exampleprefs` typed CLI; that command describes/edits values rather than opening a GUI. The starter separately registers `/examplesettings` as a guarded next-tick GUI entry. The complete imports and labels live beside the source, rather than in a second handwritten tutorial implementation.
+[SettingsExample.java](../../examples/starter/src/main/java/example/re_form/SettingsExample.java) calls `ClientReForm.using(registration).preferences(schema)` once, builds a `FormSpec` over that schema's Boolean, integer, and text fields, and registers that same form as the menu. It also registers the `exampleprefs` typed CLI; that command describes/edits values rather than opening a GUI. The starter separately registers `/examplesettings` as a guarded next-tick GUI entry. The complete imports and labels live beside the source, rather than in a second handwritten tutorial implementation.
 
 A schema defines accepted data; the immutable form defines captions, help, sections, and control presentation. Building the form performs no source read or edit. `registerMenu(form)` retains the complete options packet, including canonical controls. It does not create another document or editor.
 
-On client setup, a genuinely missing new JSON source initializes through its owner. Its path is `config/reform_example/preferences.json`, with `schemaVersion` and `values` members. Opening the menu is not permission to replace an existing invalid file. Existing formats need an [explicit source adapter](client-files.md#existing-and-custom-owned-formats).
+On client setup, a genuinely missing new JSON source initializes through its owner. Its path is `config/re_form_example/preferences.json`, with `schemaVersion` and `values` members. Opening the menu is not permission to replace an existing invalid file. Existing formats need an [explicit source adapter](client-files.md#existing-and-custom-owned-formats).
 
 ## Edit, save, and reopen
 

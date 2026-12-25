@@ -18,19 +18,19 @@ class StartersTest(unittest.TestCase):
             self.assertEqual([p.name for p in outputs], [row['project'] for row in matrix])
             for target, path in zip(matrix, outputs):
                 build = (path / 'build.gradle').read_text()
-                self.assertIn('reform-' + target['loader'], build)
+                self.assertIn('re-form-' + target['loader'], build)
                 self.assertIn("options.release = " + str(target['java']), build)
                 self.assertIn('releases/download', build)
                 self.assertNotIn('../../', build)
                 self.assertTrue((path / 'gradle/wrapper/gradle-wrapper.jar').is_file())
                 self.assertIn('distributionSha256Sum=', (path / 'gradle/wrapper/gradle-wrapper.properties').read_text())
-                self.assertTrue((path / 'src/main/java/example/reform/ScreenExample.java').is_file())
-                self.assertIn('examplescreen', (path / 'src/main/java/example/reform/ScreenClient.java').read_text())
+                self.assertTrue((path / 'src/main/java/example/re_form/ScreenExample.java').is_file())
+                self.assertIn('examplescreen', (path / 'src/main/java/example/re_form/ScreenClient.java').read_text())
                 for command in ['examplesettings', 'examplechoices', 'exampleprefs', 'examplesubject', 'examplevalue']:
-                    client_sources = '\n'.join(p.read_text() for p in (path / 'src/main/java/example/reform').glob('*.java'))
+                    client_sources = '\n'.join(p.read_text() for p in (path / 'src/main/java/example/re_form').glob('*.java'))
                     self.assertIn('"' + command + '"', client_sources)
-                self.assertEqual((path / 'src/main/java/example/reform/ExampleSchema.java').read_bytes(),
-                                 (module.SOURCE / 'src/main/java/example/reform/ExampleSchema.java').read_bytes())
+                self.assertEqual((path / 'src/main/java/example/re_form/ExampleSchema.java').read_bytes(),
+                                 (module.SOURCE / 'src/main/java/example/re_form/ExampleSchema.java').read_bytes())
             edited = outputs[0] / 'README.md'
             edited.write_text('user edit')
             with self.assertRaises(ValueError):
@@ -40,12 +40,12 @@ class StartersTest(unittest.TestCase):
     def test_screen_generation_contains_no_settings_schema_or_entry(self):
         with tempfile.TemporaryDirectory() as temporary:
             for path in module.generate(Path(temporary) / 'screen', '0.7.0-dev.22', 'screen'):
-                sources = path / 'src/main/java/example/reform'
+                sources = path / 'src/main/java/example/re_form'
                 self.assertFalse((sources / 'ExampleSchema.java').exists())
                 self.assertFalse((sources / 'SettingsClient.java').exists())
                 self.assertFalse((sources / 'ExampleClient.java').exists())
                 self.assertIn('ScreenClient.register(registration)', (sources / 'ExampleEntry.java').read_text())
-                self.assertEqual(json.loads((path / 'src/main/resources/reform-example-path.json').read_text()), {'path': 'screen'})
+                self.assertEqual(json.loads((path / 'src/main/resources/re-form-example-path.json').read_text()), {'path': 'screen'})
 
     def test_bad_coordinate_refuses_before_output_creation(self):
         with tempfile.TemporaryDirectory() as temporary:

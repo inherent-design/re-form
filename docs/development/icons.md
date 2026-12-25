@@ -2,7 +2,7 @@
 
 re:form's monochrome pixel icons supplement visible labels, focus, help, and narration. A glyph never establishes a saved value, runtime effect, permission, or successful operation. Keep essential restrictions and quantities in text.
 
-The [bitmap catalog](../../minecraft-common/src/main/resources/assets/reform/icons/catalog.json) owns the exact pixels. Setting-fact symbols are 8×8; action and source symbols are 12×12. Each `rows` string runs left to right, from the top row down: `1` is a filled pixel and `0` is transparent. Preserve that native size and use integer scaling with nearest-neighbor sampling.
+The [bitmap catalog](../../minecraft-common/src/main/resources/assets/re_form/icons/catalog.json) owns the exact pixels. Setting-fact symbols are 8×8; action and source symbols are 12×12. Each `rows` string runs left to right, from the top row down: `1` is a filled pixel and `0` is transparent. Preserve that native size and use integer scaling with nearest-neighbor sampling.
 
 ## Setting facts
 
@@ -12,7 +12,7 @@ Reload and Restart have separate designs. Reopen and Next join also have separat
 
 ## Reusing action and source artwork
 
-Tintable white-on-transparent PNGs are packaged at `assets/reform/textures/gui/icons/<id>.png`. Their resource locations use the `reform` namespace and the path `textures/gui/icons/<id>.png`. Read the catalog for each texture's actual dimensions; do not stretch a 12×12 symbol into the 8×8 fact gutter. Use the native host's texture drawing and tint facilities, or render the same binary rows through its rectangle primitive.
+Tintable white-on-transparent PNGs are packaged at `assets/re_form/textures/gui/icons/<id>.png`. Their resource locations use the `re_form` namespace and the path `textures/gui/icons/<id>.png`. Read the catalog for each texture's actual dimensions; do not stretch a 12×12 symbol into the 8×8 fact gutter. Use the native host's texture drawing and tint facilities, or render the same binary rows through its rectangle primitive.
 
 The action/source set contains `filters`, `favorites`, `favorite-off`, `favorite-on`, `return-all-to-inventory`, `recipe-details`, `read-recipe`, `settings`, `tray`, and `inventory`. These are assets, not registrations or commands. Applications supply their actual actions, labels, availability, selected/disabled states, keyboard focus, and narrator text.
 

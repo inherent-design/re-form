@@ -2,7 +2,7 @@
 
 Recipe links are explicit, view-only client navigation. They do not transfer ingredients, craft, give items, unlock recipes, or run commands. A recipe viewer remains optional; installing re:form creates no preference file.
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformRecipeLinkChecks.java) for construction, imports, and the actual host/service bindings.
+See the [complete maintained example](../../examples/platform/src/main/java/example/re_form/platform/PlatformRecipeLinkChecks.java) for construction, imports, and the actual host/service bindings.
 
 `inspect` reads cached adapter readiness and capabilities. It does not load a document, enumerate recipes, or open a screen. `open` performs the explicit lookup. `HANDED_OFF` means one viewer opened with the actual workflow as its verified native parent. It is not an editing, saving, or application receipt. A missing match reports `recipe.no_match`; it never runs another action as a fallback.
 

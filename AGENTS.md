@@ -1,6 +1,6 @@
 # re:form
 
-Build re:form as an independently usable Minecraft configuration and interaction library. The display name is **re:form**, the repository and mod ID are `reform`, and Java packages use `design.inherent.reform`. Preserve Apache-2.0 and the attribution in NOTICE; immutable 0.1.0 artifacts retain their original MIT license.
+Build re:form as an independently usable Minecraft configuration and interaction library. The display name is **re:form**, the repository and artifact prefix are `re-form`, the mod ID is `re_form`, and Java packages use `design.inherent.re_form`. Prefer `re:form` for display, `re-form` for slugs and filenames, and `re_form` for shared loader and package identifiers. Use `ReForm` in Java type names. Keep historical identifiers in release evidence and migration instructions. Preserve Apache-2.0 and the attribution in NOTICE; immutable 0.1.0 artifacts retain their original MIT license.
 
 ## Boundaries and source ownership
 
@@ -34,7 +34,7 @@ Keep expensive preparation, compilation, export, and analysis explicit and cance
 
 At a checkpoint, [trace the library change](CONTRIBUTING.md#review-a-library-change) through an affected caller and its user. Check the author-facing example, the player's experience, and any operator recovery instructions that depend on the same result.
 
-Work in the main agent by default and preserve unrelated changes. New linked worktrees belong beside `main/` under `~/production/mc/reform/<worktree-name>`. Preserve active and evidence-bearing worktrees when pruning; use `git worktree` to manage them.
+Work in the main agent by default and preserve unrelated changes. New linked worktrees belong beside `main/` under `~/production/mc/re-form/<worktree-name>`. Preserve active and evidence-bearing worktrees when pruning; use `git worktree` to manage them.
 
 Use the host task store for personal intents and one current checkpoint. Keep private store IDs, absolute host paths, transient review narration, and competing task plans out of tracked documentation. Maintained contracts and executable specifications belong in the repository; accepted rationale, research, verification, and checkpoints retain their distinct purposes.
 

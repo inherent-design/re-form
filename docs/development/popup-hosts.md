@@ -4,7 +4,7 @@ Use a managed page for a complete task, a compact dialog for a focused decision 
 
 ## Open a layer
 
-[PopupExample](../../examples/platform/src/main/java/example/reform/platform/PopupExample.java) is a complete document-free example compiled in all four target classpaths. It creates one managed page and one accepted name, then presents that same subject in either a dialog or popover. Return its managed `screen()` from a native menu factory, or call `open()` from a guarded client entry. Do not do both.
+[PopupExample](../../examples/platform/src/main/java/example/re_form/platform/PopupExample.java) is a complete document-free example compiled in all four target classpaths. It creates one managed page and one accepted name, then presents that same subject in either a dialog or popover. Return its managed `screen()` from a native menu factory, or call `open()` from a guarded client entry. Do not do both.
 
 After native initialization, `managed.popups()` supplies the page's controller. `show(title, body, options)` authors a `PopupBody` once, in its new child scope. The body receives `PopupContext.scope()` and `closeCommand()`. Reflow changes placement without recreating the body, subject, or history. A pending handle becomes ACTIVE on the next host update, after the opening event finishes. Another request while construction or activation is pending refuses before entering its body.
 
@@ -22,7 +22,7 @@ Placement uses viewport margins, theme spacing, minimum chrome, and actual text 
 
 ## Borrow a settings field
 
-Keep one retained `ClientEditor`. Enter the auxiliary page through `editor.openAuxiliary(page.screen())`, then use `PopupBody.field(editor, fieldRef)` or `fields(editor, orderedFieldRefs)`. [The packaged settings journey](../../examples/platform/src/main/java/example/reform/platform/PlatformPopupChecks.java) demonstrates the complete preferences/workflow/auxiliary path, invalid raw input, guarded original Save, and return to the same edited draft without a file write.
+Keep one retained `ClientEditor`. Enter the auxiliary page through `editor.openAuxiliary(page.screen())`, then use `PopupBody.field(editor, fieldRef)` or `fields(editor, orderedFieldRefs)`. [The packaged settings journey](../../examples/platform/src/main/java/example/re_form/platform/PlatformPopupChecks.java) demonstrates the complete preferences/workflow/auxiliary path, invalid raw input, guarded original Save, and return to the same edited draft without a file write.
 
 These helpers borrow existing scalar native inputs. Structural and adapted editors keep their original full-page navigation; borrowing them refuses before mounting. Full-page Information/availability child buttons are omitted from the compact scalar surface, which retains inline description and feedback. The helper creates no editor, source, writer, or alternate Save button.
 
@@ -40,7 +40,7 @@ A declared native child suspends the original managed flow. Its admitted return 
 
 ## Use a caller-owned screen
 
-[PlatformPopupBorrowedScreen](../../examples/platform/src/main/java/example/reform/platform/PlatformPopupBorrowedScreen.java) contains complete cooperating wiring for both game APIs. It binds `mount.popups(actualScreen)`, registers the stable child, updates once outside painting, forwards input before background dispatch, and renders the overlay last. It also preserves typed native events, reflows measured bounds, hides on temporary removal, and finally closes at the actual end.
+[PlatformPopupBorrowedScreen](../../examples/platform/src/main/java/example/re_form/platform/PlatformPopupBorrowedScreen.java) contains complete cooperating wiring for both game APIs. It binds `mount.popups(actualScreen)`, registers the stable child, updates once outside painting, forwards input before background dispatch, and renders the overlay last. It also preserves typed native events, reflows measured bounds, hides on temporary removal, and finally closes at the actual end.
 
 Adding an ordinary child alone cannot impose modality on arbitrary foreign controls. The caller retains its own currentness checks and must suppress direct background callbacks while `hasModalLayer()` is true. Closing the mount does not close the borrowed owner or editor. Neither host path calls a removed foreign screen's renderer or double-ticks a parent.
 

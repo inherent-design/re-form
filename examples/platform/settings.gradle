@@ -10,4 +10,4 @@ dependencyResolutionManagement {
     versionCatalogs { libs { from(files('../../gradle/libs.versions.toml')) } }
 }
 
-rootProject.name = 'reform-native-platform-consumer'
+rootProject.name = 're-form-native-platform-consumer'

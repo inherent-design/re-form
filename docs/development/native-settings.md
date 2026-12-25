@@ -66,7 +66,7 @@ Public scalar metadata and real native validators must agree. Unsupported or amb
 
 For a shortcut or other explicit client action, call `openActions()` on the current registered client owner. The caller owns that short-lived editor and closes it on the client executor after its asynchronous sequence settles. Its observation, typed edit and save enter the same native owner and revision checks as a visible editor. It leaves any existing form drafts in place. An unavailable or replaced native binding refuses the request.
 
-The ordinary [registered example](../../examples/native/src/main/java/example/reform/RegisteredExample.java) retains the actual return value of public `ConfigTracker.INSTANCE.registerConfig`. This is the native path used by `ModContainer.registerConfig` for a nonempty spec; it preserves the native type, spec, container and filename. The library factory itself registers no spec, scans no foreign configs and initializes no file. Existing integrations can retain their actual native registration through their own lifecycle adapter instead.
+The ordinary [registered example](../../examples/native/src/main/java/example/re_form/RegisteredExample.java) retains the actual return value of public `ConfigTracker.INSTANCE.registerConfig`. This is the native path used by `ModContainer.registerConfig` for a nonempty spec; it preserves the native type, spec, container and filename. The library factory itself registers no spec, scans no foreign configs and initializes no file. Existing integrations can retain their actual native registration through their own lifecycle adapter instead.
 
 Registration reserves the document, actual spec identity and declared file location without reading saved data, creating workers or constructing a replacement definition. Conservative path/case collision admission is shared with owned client files. Native filenames retain their native spelling and admission rules, including names that are unsuitable for newly authored portable files. Setup binds the actual loaded path and refuses a competing client writer. The registered backend retains regular-file, source and native validation independently.
 
@@ -86,7 +86,7 @@ Native unload or a changed/unavailable backing path retires the context and its 
 
 ## Reproduce the contract controls
 
-The optional [native probe](../../neoforge-1_21_1/src/nativeProbe/java/example/reform/NativeConfigProbe.java) is a separate source set excluded from both product and source JARs. Ordinary runs do not register it. `check` compiles it so public native API drift is visible; actual game execution remains explicit.
+The optional [native probe](../../neoforge-1_21_1/src/nativeProbe/java/example/re_form/NativeConfigProbe.java) is a separate source set excluded from both product and source JARs. Ordinary runs do not register it. `check` compiles it so public native API drift is visible; actual game execution remains explicit.
 
 Run `python3 tools/native_config_probe.py --java-home /path/to/jdk21` on a POSIX host. The runner builds/checks, creates a marked disposable flat fixture bound to loopback on an ephemeral port, accepts the EULA only there, and performs two sequential 2 GiB native boots. Its default deadline is 150 seconds per build/boot, with a log stop threshold. It refuses an existing fixture, requires its exact token for cleanup, retains a concise report under `build/reports/`, then removes its own world and raw logs. The test mode file is a fixture input, not a user-setting override source.
 

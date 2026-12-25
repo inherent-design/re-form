@@ -4,7 +4,7 @@ Use explicit parameter domains and immutable time data over application-owned va
 
 ## Shared typed parameters
 
-`Parameter<T>` in `design.inherent.reform.authoring` declares one logical parameter independently of a settings document or serialized field. Supply its exact owner-declared ID, original `ValueType<T>`, default value, and admitted `TimeCurve.Interpolation` modes. IDs retain case and accept at most 255 ASCII letters, digits, or `_.:/-`, beginning with a letter or digit. Native parameter keys and versioned serialized keyframe IDs retain their distinct meanings; do not normalize one into the other.
+`Parameter<T>` in `design.inherent.re_form.authoring` declares one logical parameter independently of a settings document or serialized field. Supply its exact owner-declared ID, original `ValueType<T>`, default value, and admitted `TimeCurve.Interpolation` modes. IDs retain case and accept at most 255 ASCII letters, digits, or `_.:/-`, beginning with a letter or digit. Native parameter keys and versioned serialized keyframe IDs retain their distinct meanings; do not normalize one into the other.
 
 Construction freezes the default and requires a complete encode/decode roundtrip through the original type, including its overridden decoding and semantic equality. Partial or lossy defaults refuse. `defaultValue()` returns an owned snapshot each time. The same type retains the original domain, codec, units, display mapping, precision, and complete validation; interval metadata cannot replace a discrete type's holes or integral-only rule. Construct declarations outside painting, and keep complete owner validation at command entry.
 
@@ -14,7 +14,7 @@ Share the declaration object across the inspector, control, lane, and observatio
 
 ## Immutable time curves
 
-The API provides `TimeCurve` in `design.inherent.reform.authoring`. Compile finite ordered `Key(time, value, interpolation)` data with an explicit `Domain` and set of admitted interpolation modes. Do this outside painting, after the original parameter's complete validation. Compilation copies at most 4,096 immutable keys; it refuses unordered or duplicate times, unsupported modes, nonfinite data, and nonpositive Log endpoints. It does not change authored data or supply a parameter, document, history, or persistence owner.
+The API provides `TimeCurve` in `design.inherent.re_form.authoring`. Compile finite ordered `Key(time, value, interpolation)` data with an explicit `Domain` and set of admitted interpolation modes. Do this outside painting, after the original parameter's complete validation. Compilation copies at most 4,096 immutable keys; it refuses unordered or duplicate times, unsupported modes, nonfinite data, and nonpositive Log endpoints. It does not change authored data or supply a parameter, document, history, or persistence owner.
 
 `sample(new TimeCurve.Sample(domain, time))` returns an optional numeric result in that declared time domain. An empty curve or a sample before the first key is unavailable. Exact keys retain exact values; the last value holds afterward. Step uses the preceding key, Smooth is cubic ease `t * t * (3 - 2 * t)`, and explicitly admitted Log interpolates positive values in logarithmic space. Constant segments retain their original value exactly. Angles remain unwrapped numeric values; no modulo or shortest-path policy is inferred.
 

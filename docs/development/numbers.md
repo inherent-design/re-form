@@ -60,7 +60,7 @@ Native numeric summaries, slider readouts, field information, review values, and
 
 The form renders the pair in measured columns when both controls fit and stacks them otherwise. Unit choices and input/history stay independent. Presentation adds no range value, field rename or implicit validator: the owner's complete validator still enforces its actual invariant and should route an issue to one path with the other in `related`. Both fields remain repairable; editing or stepping one never swaps or clamps the other. Initialization retry preserves the caller's exact presentation and borrowed source bindings.
 
-The independent [headless numeric example](../../examples/headless/src/main/java/example/NumericDomains.java) exercises typed-record and object-map domains, exact sub-step edits, and captions through the packaged API. [The shared native example](../../examples/platform/src/main/java/example/reform/platform/PlatformNumericExample.java) supplies open bounds, units, related fields, and owner-declared zero meanings without another editor or storage implementation. [Verification](verification.md) owns tested artifacts and material limits.
+The independent [headless numeric example](../../examples/headless/src/main/java/example/NumericDomains.java) exercises typed-record and object-map domains, exact sub-step edits, and captions through the packaged API. [The shared native example](../../examples/platform/src/main/java/example/re_form/platform/PlatformNumericExample.java) supplies open bounds, units, related fields, and owner-declared zero meanings without another editor or storage implementation. [Verification](verification.md) owns tested artifacts and material limits.
 
 ## Dependency updates
 

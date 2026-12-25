@@ -1,12 +1,12 @@
 # Mounted native components
 
-re:form supplies a shared component tree for framework bodies and caller-owned native screens. `design.inherent.reform.minecraft.client.ui` contains immutable declarations, measured layout, canonical field parts, choices, controlled text, loading, failure boundaries, inspection, previews, and lane/transport controls. [Scoped state](scoped-state.md) supplies the neutral data/lifetime layer. Use the original field bindings and commands; a custom layout creates no additional draft or writer.
+re:form supplies a shared component tree for framework bodies and caller-owned native screens. `design.inherent.re_form.minecraft.client.ui` contains immutable declarations, measured layout, canonical field parts, choices, controlled text, loading, failure boundaries, inspection, previews, and lane/transport controls. [Scoped state](scoped-state.md) supplies the neutral data/lifetime layer. Use the original field bindings and commands; a custom layout creates no additional draft or writer.
 
 Start with the host lifecycle below. Then choose [layout](component-layout.md), [generated field composition](field-components.md), [a source-backed picker](component-pickers.md), or [preview controls](component-previews.md). The [catalog](component-catalog.md) maps the available primitives to these tasks. The linked complete examples supply imports and actual service bindings; do not substitute placeholder owners.
 
 ## Managed screens
 
-Use `ClientReform.screens()` when re:form should own the screen's lifecycle. `create` accepts a body or typed component/props, parent, title, and optional immutable `ManagedScreenOptions`. It performs no opening or authoring; first native initialization authors the root once. Create/open on the admitted client thread after startup. The [standalone tutorial](first-screen.md) supplies a real entry, child, and Back action.
+Use `ClientReForm.screens()` when re:form should own the screen's lifecycle. `create` accepts a body or typed component/props, parent, title, and optional immutable `ManagedScreenOptions`. It performs no opening or authoring; first native initialization authors the root once. Create/open on the admitted client thread after startup. The [standalone tutorial](first-screen.md) supplies a real entry, child, and Back action.
 
 `ManagedScreen.screen()` is the native screen for a menu factory. `open()` opens explicitly; never do both in the same factory. `openChild` declares one handoff: the parent suspends, then retains its original state on an admitted return. An unexpected foreign destination finally closes it. A child factory failure before entry leaves the current parent usable; after possible native entry the controller inspects the actual current screen without overwriting a newer transition.
 
@@ -20,7 +20,7 @@ Use the original managed page controller or an explicitly cooperating borrowed m
 
 `UiComponent<P>.build(scope, props)` runs once per admitted component identity. It returns an immutable `ViewSpec`, assembled with `Views`. Plain props are initialization constants or explicitly borrowed bindings; supply immutable values and preserve capability identity. There is no implicit tracking of arbitrary Java record fields or factory rerun on every frame. Changing data belongs in `UiRead`, `UiLocal`, or actual service-backed bindings. `UiText.from(read, projection)` declares the cached input for dynamic text, while `UiText.of(component)` defensively captures fixed native text.
 
-See the [complete maintained example](../../examples/starter/src/main/java/example/reform/ScreenExample.java) for construction, imports, and the actual host/service bindings.
+See the [complete maintained example](../../examples/starter/src/main/java/example/re_form/ScreenExample.java) for construction, imports, and the actual host/service bindings.
 
 Descriptions carry stable sibling keys, not widgets or another document draft. Duplicate sibling keys refuse. Each mounted node owns an independent child scope; native reflow retains that logical identity while replacing attachments. Conditional factories are lazy. Switching a condition admits the new branch before retiring the old branch and its local state. Ancestor state remains retained.
 

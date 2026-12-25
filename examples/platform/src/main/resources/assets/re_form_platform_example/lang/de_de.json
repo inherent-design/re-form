@@ -1,0 +1,16 @@
+{
+  "example.catalog.profiles": "Profile, Rollen und ihre unverändert gespeicherten Einstellungen",
+  "example.catalog.profiles.help": "Dieser längere Hinweis gehört zum ausgewählten Profil und bleibt auch bei verschachtelten Rollen sichtbar. Die Vorschau speichert keine Änderungen.",
+  "example.catalog.global": "Gemeinsame Unter- und Obergrenzen für sämtliche Profile",
+  "example.catalog.extra": "Zusätzliche, derzeit inaktive optionale Grenzen",
+  "re_form.settings.catalog_search": "Profile und verschachtelte Rollen im vollständigen Katalog suchen",
+  "fixture.disclosure.model": "Modellprofil",
+  "fixture.disclosure.model.help": "Wählen Sie ein Modellprofil aus, oder bearbeiten Sie dessen ursprüngliche Kennung. Das folgende Grafikprofil behält seinen eigenen Wert, während dieses Eingabefeld ausgeblendet ist. Diese Erläuterung bleibt beim selben Feld, wenn Fenster und Sprache wechseln.",
+  "fixture.disclosure.art": "Grafikprofil",
+  "fixture.disclosure.art.help": "Dieses nachfolgende Feld behält seinen eigenen Wert.",
+  "fixture.disclosure.id": "Kennung des Modellprofils",
+  "re_form.ui.disclosure_show": "%s anzeigen",
+  "re_form.ui.disclosure_hide": "%s ausblenden",
+  "re_form.ui.expanded": "Ausgeklappt",
+  "re_form.ui.collapsed": "Eingeklappt"
+}

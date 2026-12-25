@@ -26,7 +26,7 @@ class FreshFixtureTests(unittest.TestCase):
             saved.write_text("original")
             with self.assertRaises(FileExistsError):
                 platform.select_fixture(example, "neoforge-1_21_1", True)
-            fresh = platform.select_fixture(example, "neoforge-1_21_1", True, "reform090-dev2-section2")
+            fresh = platform.select_fixture(example, "neoforge-1_21_1", True, "re_form090-dev2-section2")
             self.assertEqual(fresh.parent, default.parent)
             self.assertFalse(fresh.exists())
             self.assertEqual(saved.read_text(), "original")
@@ -293,9 +293,9 @@ class StructuredSourceRetentionTests(unittest.TestCase):
         fixture, reports = Path(directory) / "fixture", Path(directory) / "reports"
         fixture.mkdir()
         reports.mkdir()
-        (fixture / ".reform-form-fixture.json").write_text(json.dumps(
+        (fixture / ".re-form-form-fixture.json").write_text(json.dumps(
             dict(token="original", purpose="independent-native-form")))
-        source = fixture / "config/reform_platform_example/structured.json"
+        source = fixture / "config/re_form_platform_example/structured.json"
         source.parent.mkdir(parents=True)
         return fixture, reports, source
 
@@ -1199,7 +1199,7 @@ class ReviewVisibilityTests(unittest.TestCase):
                              glyphLines=[dict(line=0, text="Invalid ID.", frame=102,
                                               bounds=dict(x=10, y=20, width=60, height=9), clip=clip)]))
             frames[name] = dict(requestedAfterFrame=102, capturedAfterFrame=106,
-                                screen="design.inherent.reform.minecraft.client.ReviewScreen")
+                                screen="design.inherent.re_form.minecraft.client.ReviewScreen")
         return dict(status="PASS", reviewGeometryVersion=1, observations=dict(error="Invalid ID."),
                     reviewGeometry=rows, captureFrames=frames,
                     captures=[dict(file="first-" + n, sha256="a" * 64) for n in names])
@@ -1250,10 +1250,10 @@ class ReviewNavigationTests(unittest.TestCase):
         value.update(reviewNavigationVersion=1, reviewNavigationTarget="block", reviewNavigation=[])
         for i in range(4):
             name = f"platform-field-disclosure-navigation-{i}.png"
-            before = [dict(**{"class": "design.inherent.reform.minecraft.client.ReviewScreen"}, identity=1),
+            before = [dict(**{"class": "design.inherent.re_form.minecraft.client.ReviewScreen"}, identity=1),
                       dict(**{"class": "net.minecraft.client.gui.components.Button"}, identity=2,
                            caption="Go to field")]
-            after = [dict(**{"class": "design.inherent.reform.minecraft.client.SettingsScreen"}, identity=3),
+            after = [dict(**{"class": "design.inherent.re_form.minecraft.client.SettingsScreen"}, identity=3),
                      dict(**{"class": "net.minecraft.client.gui.components.Button"}, identity=4,
                           caption="Show Model profile ID")]
             value["reviewNavigation"].append(dict(
@@ -1270,7 +1270,7 @@ class ReviewNavigationTests(unittest.TestCase):
                 capture=name, afterCaptureFrame=108))
             value["captureFrames"][name] = dict(
                 requestedAfterFrame=104, capturedAfterFrame=108,
-                screen="design.inherent.reform.minecraft.client.SettingsScreen")
+                screen="design.inherent.re_form.minecraft.client.SettingsScreen")
             value["captures"].append(dict(file="first-" + name, sha256="b" * 64))
         return value
 
@@ -1293,7 +1293,7 @@ class ReviewNavigationTests(unittest.TestCase):
     def test_rejects_wrong_or_stale_return_capture(self):
         import copy
         value = self.packet()
-        for key, wrong in (("screen", "design.inherent.reform.minecraft.client.ReviewScreen"),
+        for key, wrong in (("screen", "design.inherent.re_form.minecraft.client.ReviewScreen"),
                            ("capturedAfterFrame", 105), ("requestedAfterFrame", 103)):
             bad = copy.deepcopy(value)
             bad["captureFrames"]["platform-field-disclosure-navigation-0.png"][key] = wrong
@@ -1800,7 +1800,7 @@ class RuntimeArtifactRetentionTests(unittest.TestCase):
         source = root / "actual.jar"
         source.write_bytes(b"measured-runtime-archive")
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
-        return source, {"runtimeArtifacts": {"reform": {
+        return source, {"runtimeArtifacts": {"re_form": {
             "path": str(source), "bytes": source.stat().st_size, "sha256": digest}}}
 
     def test_actual_archive_is_copied_once_and_rehashed(self):
@@ -1808,7 +1808,7 @@ class RuntimeArtifactRetentionTests(unittest.TestCase):
             root = Path(temporary)
             source, native = self.fixture(root)
             first = platform.retain_runtime_artifacts(native, root / "store")
-            copy = Path(first["reform"]["path"])
+            copy = Path(first["re_form"]["path"])
             self.assertEqual(copy.read_bytes(), source.read_bytes())
             before = copy.stat().st_mtime_ns
             self.assertEqual(first, platform.retain_runtime_artifacts(native, root / "store"))
@@ -1827,7 +1827,7 @@ class RuntimeArtifactRetentionTests(unittest.TestCase):
             root = Path(temporary)
             source, native = self.fixture(root)
             first = platform.retain_runtime_artifacts(native, root / "store")
-            copy = Path(first["reform"]["path"])
+            copy = Path(first["re_form"]["path"])
             copy.write_bytes(b"corrupt")
             with self.assertRaisesRegex(ValueError, "Retained runtime archive differs"):
                 platform.retain_runtime_artifacts(native, root / "store")
@@ -1839,7 +1839,7 @@ class RuntimeArtifactRetentionTests(unittest.TestCase):
             source, native = self.fixture(root)
             alias = root / "alias.jar"
             alias.symlink_to(source)
-            native["runtimeArtifacts"]["reform"]["path"] = str(alias)
+            native["runtimeArtifacts"]["re_form"]["path"] = str(alias)
             with self.assertRaisesRegex(ValueError, "differs from its native observation"):
                 platform.retain_runtime_artifacts(native, root / "store")
 
@@ -1861,9 +1861,9 @@ class PlatformOutcomeTests(unittest.TestCase):
         self.native = {"status": "PASS", "shutdownClosed": True, "librarySha256": "a" * 64,
                        "java": "25.0.4+101", "loadedLibrary": archive.as_uri(),
                        "minecraft": "26.3", "loader": "0.20.1"}
-        self.native["runtimeArtifacts"] = {"reform": {
+        self.native["runtimeArtifacts"] = {"re_form": {
             "path": str(archive), "bytes": 100, "sha256": "a" * 64,
-            "witness": "design/inherent/reform/minecraft/configuration/ServerSettings.class",
+            "witness": "design/inherent/re_form/minecraft/configuration/ServerSettings.class",
             "witnessSha256": "b" * 64, "resource": "jar:" + archive.as_uri() + "!/witness.class",
             "resourceMatchesArchive": True}}
         self.library = SimpleNamespace(sha256="a" * 64)
@@ -1878,10 +1878,10 @@ class PlatformOutcomeTests(unittest.TestCase):
     def test_windows_runtime_archive_requires_a_drive_or_unc_root(self):
         with patch.object(platform, "Path", PureWindowsPath):
             for value in [r"C:\actual\library.jar", r"\\host\share\library.jar"]:
-                self.native["runtimeArtifacts"]["reform"]["path"] = value
+                self.native["runtimeArtifacts"]["re_form"]["path"] = value
                 self.assertTrue(self.accepted(), value)
             for value in ["/actual/library.jar", r"\actual\library.jar", r"C:library.jar", "relative.jar"]:
-                self.native["runtimeArtifacts"]["reform"]["path"] = value
+                self.native["runtimeArtifacts"]["re_form"]["path"] = value
                 self.assertFalse(self.accepted(), value)
 
     def test_native_recipe_exit_requires_queued_origin_and_completed_disconnect(self):
@@ -1907,16 +1907,16 @@ class PlatformOutcomeTests(unittest.TestCase):
         self.assertFalse(self.accepted())
 
     def test_unremapped_runtime_archive_must_match_original(self):
-        self.native["runtimeArtifacts"]["reform"]["sha256"] = "c" * 64
+        self.native["runtimeArtifacts"]["re_form"]["sha256"] = "c" * 64
         self.assertFalse(self.accepted())
 
     def test_remapped_runtime_records_its_distinct_actual_hash(self):
         self.target["remapMinecraft"] = True
-        self.native["runtimeArtifacts"]["reform"]["sha256"] = "c" * 64
+        self.native["runtimeArtifacts"]["re_form"]["sha256"] = "c" * 64
         self.assertTrue(self.accepted())
 
     def test_runtime_archive_requires_matching_class_resource(self):
-        self.native["runtimeArtifacts"]["reform"]["resourceMatchesArchive"] = False
+        self.native["runtimeArtifacts"]["re_form"]["resourceMatchesArchive"] = False
         self.assertFalse(self.accepted())
 
     def test_installed_viewer_cannot_omit_runtime_archive(self):
@@ -1925,7 +1925,7 @@ class PlatformOutcomeTests(unittest.TestCase):
 
     def test_unremapped_viewer_archive_must_match_selected_original(self):
         self.native["recipeViewers"] = {"emi": "1.1.24"}
-        fact = dict(self.native["runtimeArtifacts"]["reform"])
+        fact = dict(self.native["runtimeArtifacts"]["re_form"])
         fact.update(path=str(Path("actual/emi.jar").resolve()), witness="dev/emi/emi/api/EmiApi.class", sha256="c" * 64)
         self.native["runtimeArtifacts"]["emi"] = fact
         original = {"provider": "emi", "version": "1.1.24", "sha256": "d" * 64}
@@ -1937,7 +1937,7 @@ class PlatformOutcomeTests(unittest.TestCase):
         originals = []
         for provider, witness, digest in [("jei", "mezz/jei/api/IModPlugin.class", "c" * 64),
                                            ("emi", "dev/emi/emi/api/EmiApi.class", "d" * 64)]:
-            fact = dict(self.native["runtimeArtifacts"]["reform"])
+            fact = dict(self.native["runtimeArtifacts"]["re_form"])
             fact.update(path=str((Path("actual") / (provider + ".jar")).resolve()), witness=witness, sha256=digest)
             self.native["runtimeArtifacts"][provider] = fact
             originals.append({"provider": provider, "version": "19" if provider == "jei" else "1", "sha256": digest})
@@ -1954,7 +1954,7 @@ class PlatformOutcomeTests(unittest.TestCase):
     def test_remapped_viewer_still_requires_exact_loaded_version(self):
         self.target["remapMinecraft"] = True
         self.native["recipeViewers"] = {"jei": "19.71.0.470"}
-        fact = dict(self.native["runtimeArtifacts"]["reform"])
+        fact = dict(self.native["runtimeArtifacts"]["re_form"])
         fact.update(path=str(Path("actual/jei-remapped.jar").resolve()), witness="mezz/jei/api/IModPlugin.class", sha256="c" * 64)
         self.native["runtimeArtifacts"]["jei"] = fact
         original = {"provider": "jei", "version": "19.71.0.470", "sha256": "d" * 64}
@@ -1969,7 +1969,7 @@ class PlatformOutcomeTests(unittest.TestCase):
 
     def test_loader_mod_version_may_differ_from_maven_but_must_match_exactly(self):
         self.native["recipeViewers"] = {"emi": "1.1.24+1.21.1+neoforge"}
-        fact = dict(self.native["runtimeArtifacts"]["reform"])
+        fact = dict(self.native["runtimeArtifacts"]["re_form"])
         fact.update(path=str(Path("actual/emi.jar").resolve()), witness="dev/emi/emi/api/EmiApi.class", sha256="c" * 64)
         self.native["runtimeArtifacts"]["emi"] = fact
         original = {"provider": "emi", "version": "1.1.24+1.21.1", "sha256": "c" * 64,
@@ -1983,7 +1983,7 @@ class PlatformOutcomeTests(unittest.TestCase):
                 self.native["recipeViewers"]["emi"] = "1.1.24+1.21.1+neoforge"
 
     def test_runtime_archive_rejects_invalid_or_unbounded_facts(self):
-        fact = self.native["runtimeArtifacts"]["reform"]
+        fact = self.native["runtimeArtifacts"]["re_form"]
         for key, value in [("path", "relative.jar"), ("bytes", 0),
                            ("bytes", 64 * 1024 * 1024 + 1), ("bytes", True),
                            ("sha256", "not-a-hash"), ("witnessSha256", ""),

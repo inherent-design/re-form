@@ -6,7 +6,7 @@ neoForge {
         server { server(); gameDirectory = file('runs/server'); programArgument '--nogui' }
     }
     mods {
-        reform {
+        re_form {
             sourceSet sourceSets.main
             sourceSet project(':core').sourceSets.main
         }
@@ -14,6 +14,6 @@ neoForge {
     // Official ModDev JUnit integration supplies the actual game classpath for client model tests.
     unitTest {
         enable()
-        testedMod = mods.reform
+        testedMod = mods.re_form
     }
 }

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class GitCliffIntegration(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="reform-cliff-test-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="re-form-cliff-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.git("init", "-q")

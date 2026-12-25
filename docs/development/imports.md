@@ -14,7 +14,7 @@
 
 `JsonImportFormat` requires explicit `VALUE_JSON` or `SCHEMA_ENVELOPE` selection. Value JSON is unversioned; the service does not invent a source version from the target schema. A versioned document contains exactly `schemaVersion` and `values`, with the positive target version. The shared `JsonEnvelope` selector preserves original numeric spelling and explicit nulls. Wrong versions, unknown envelope fields, duplicate keys, malformed UTF-8, trailing documents and JSON/draft budget failures refuse without altering the editor. Existing `JsonStore` file diagnostics retain their original `storage.envelope` and `storage.schema` codes.
 
-`JsonImportFormat.documentFormats(definition, jsonLimits, draftLimits, invalidPolicy)` supplies those two explicit choices as `reform:import/value_json` and `reform:import/schema_json`. Generated forms and the client command convenience factory use this shared declaration; custom owners can register their own bounded formats instead.
+`JsonImportFormat.documentFormats(definition, jsonLimits, draftLimits, invalidPolicy)` supplies those two explicit choices as `re_form:import/value_json` and `re_form:import/schema_json`. Generated forms and the client command convenience factory use this shared declaration; custom owners can register their own bounded formats instead.
 
 ## Preview and stage
 

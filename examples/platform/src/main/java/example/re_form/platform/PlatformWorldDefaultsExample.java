@@ -1,0 +1,65 @@
+package example.re_form.platform;
+
+import design.inherent.re_form.definition.DocumentId;
+import design.inherent.re_form.definition.Schema;
+import design.inherent.re_form.edit.DraftLimits;
+import design.inherent.re_form.minecraft.client.ClientFileSettings;
+import design.inherent.re_form.minecraft.client.ClientRegistration;
+import design.inherent.re_form.owner.FileOwner;
+import design.inherent.re_form.serialization.JsonLimits;
+import design.inherent.re_form.storage.JsonStore;
+import design.inherent.re_form.storage.OwnedFile;
+import design.inherent.re_form.storage.StorageBinding;
+
+/** Ordinary optional and eager defaults; a separate malformed source exercises explicit repair. */
+final class PlatformWorldDefaultsExample {
+  private static ClientFileSettings<PlatformCreationExample.Recipe> optional, invalid, eager;
+
+  static void register(ClientRegistration registration) {
+    optional = optional(registration, "future_defaults");
+    invalid = optional(registration, "future_invalid");
+    eager =
+        ClientFileSettings.newWorldDefaultsJson(registration, definition("initial_defaults", 4));
+    optional.registerCommands("re_formdefaults");
+  }
+
+  private static Schema<PlatformCreationExample.Recipe> definition(String name, int depth) {
+    return Schema.of(
+        DocumentId.parse(PlatformServer.ID + ":" + name),
+        1,
+        PlatformCreationExample.DEFINITION.type(),
+        () -> new PlatformCreationExample.Recipe(depth));
+  }
+
+  private static ClientFileSettings<PlatformCreationExample.Recipe> optional(
+      ClientRegistration registration, String name) {
+    return ClientFileSettings.newWorldDefaultsFile(
+        registration,
+        new JsonStore<>(
+            definition(name, 5),
+            new OwnedFile(
+                StorageBinding.relative(
+                    registration.configurationDirectory().toAbsolutePath(),
+                    registration.modId(),
+                    name + ".json"),
+                262144),
+            JsonStore.Format.EXISTING_BARE,
+            new JsonLimits(262144, 64, 16384, 32768, 128, 4096),
+            DraftLimits.CONFIGURATION),
+        FileOwner.Initialization.DEFER_MISSING);
+  }
+
+  static ClientFileSettings<PlatformCreationExample.Recipe> optional() {
+    return optional;
+  }
+
+  static ClientFileSettings<PlatformCreationExample.Recipe> invalid() {
+    return invalid;
+  }
+
+  static ClientFileSettings<PlatformCreationExample.Recipe> eager() {
+    return eager;
+  }
+
+  private PlatformWorldDefaultsExample() {}
+}

@@ -40,7 +40,7 @@ def resolve_targets(matrix, pins):
         projects.add(lane["project"])
         directories.add(lane["directory"])
         pairs.add(pair)
-        lane["artifactId"] = f"reform-{lane['loader']}-{lane['minecraftVersion']}"
+        lane["artifactId"] = f"re-form-{lane['loader']}-{lane['minecraftVersion']}"
         result.append(lane)
     expected = {(game, loader) for game in ("1.21.1", "26.3") for loader in ("neoforge", "fabric")}
     if pairs != expected:
@@ -49,7 +49,7 @@ def resolve_targets(matrix, pins):
 
 
 def artifact_names(target, version):
-    stem = f"reform-{version}-mc{target['minecraftVersion']}-{target['loader']}"
+    stem = f"re-form-{version}-mc{target['minecraftVersion']}-{target['loader']}"
     return {"binary": stem + ".jar", "sources": stem + "-sources.jar", "pom": stem + ".pom"}
 
 

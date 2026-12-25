@@ -13,10 +13,15 @@ class SharedWorkflows(unittest.TestCase):
     def test_project_targets_and_roles_derive_from_original_owners(self):
         project=shared_module('project')
         config=project.load(ROOT)
+        self.assertEqual(config['project'], {
+            'repository': 'inherent-design/re-form', 'displayName': 're:form',
+            'modId': 're_form', 'artifactPrefix': 're-form'})
         selected=project.targets(ROOT,config)
         self.assertEqual({t['key'] for t in selected},{'fabric-1_21_1','neoforge-1_21_1','fabric-26_3','neoforge-26_3'})
         artifacts=project.artifact_selection(config,selected,project.version(ROOT,config))
         self.assertEqual(len(artifacts),12)
+        from tools.targets import release_assets
+        self.assertEqual({a['filename'] for a in artifacts}, release_assets(ROOT, project.version(ROOT,config)))
         self.assertEqual({a['role'] for a in artifacts},{'binary','sources','pom'})
         self.assertTrue(all(a['input']=='build/distributions/'+a['filename'] for a in artifacts))
 

@@ -2,11 +2,11 @@
 
 `ClientFileSettings.clientJson(registration, definition)` is the physical-client convenience factory for a genuinely new JSON document. Pass the actual owning [native client registration](native-bindings.md), before native client setup. The namespace must match that actual mod container, and the declared loader configuration root plus document path must pass the existing portable binding rules. Registration validates metadata and uniqueness without filesystem IO or runtime defaults.
 
-The [independent native addon](../../examples/native/src/main/java/example/reform/ClientExample.java) declares the definition and makes this factory call. It supplies no executor, writer, path resolver or editing session. Its definition uses [record derivation](api.md); constraints and defaults remain explicit.
+The [independent native addon](../../examples/native/src/main/java/example/re_form/ClientExample.java) declares the definition and makes this factory call. It supplies no executor, writer, path resolver or editing session. Its definition uses [record derivation](api.md); constraints and defaults remain explicit.
 
 ## Choose a settings role
 
-Use `ClientReform.using(actualRegistration)` for the ordinary client entry. The facade borrows the original registration, serialized owner lanes, and shared workers; acquiring it performs no source IO. Choose the handle that matches the actual policy:
+Use `ClientReForm.using(actualRegistration)` for the ordinary client entry. The facade borrows the original registration, serialized owner lanes, and shared workers; acquiring it performs no source IO. Choose the handle that matches the actual policy:
 
 | Handle                 | Creation                                              | Read meaning                                                                            |
 | ---------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -107,7 +107,7 @@ A [world recipe](world-recipes.md) can explicitly declare this source through it
 
 `screen(parent, title, sources)` accepts borrowed source bindings keyed by their actual logical IDs. Its native Browse picker uses the same lookup services and stages through the existing editor. Missing bindings preserve manual input with an unavailable state. Closing a picker keeps the parent editor and source open; unexpected navigation closes that editor. No menu or automatic source discovery is installed by these overloads.
 
-The independent [reference example](../../examples/native/src/main/java/example/reform/ReferenceExample.java) uses `bindCaptured` to capture the actual block/tag registry and explicitly enumerate client language-resource names, compile their indexes on the owned worker lane, and publish only a fresh complete snapshot. It invokes no optional supplier for its deliberately absent donor. Source refresh is explicit in this example; real consumers must bind their actual registry/resource reload and world-context lifetime. A client global block registry is not a substitute for a new world's frozen dynamic registry context.
+The independent [reference example](../../examples/native/src/main/java/example/re_form/ReferenceExample.java) uses `bindCaptured` to capture the actual block/tag registry and explicitly enumerate client language-resource names, compile their indexes on the owned worker lane, and publish only a fresh complete snapshot. It invokes no optional supplier for its deliberately absent donor. Source refresh is explicit in this example; real consumers must bind their actual registry/resource reload and world-context lifetime. A client global block registry is not a substitute for a new world's frozen dynamic registry context.
 
 ## Explicit commands
 

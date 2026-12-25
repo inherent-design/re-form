@@ -14,7 +14,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-MARKER = ".reform-native-fixture.json"
+MARKER = ".re-form-native-fixture.json"
 CHOOSER_EXECUTABLES = frozenset({"osascript"})
 
 
@@ -191,7 +191,7 @@ def run(root, java_home, timeout):
     report = {"launchMode": "ModDev source containers, not packaged-product loading",
               "scope": "native FML/NeoForge callback contract only", "status": "FAIL", "runs": []}
     inputs = ["neoforge-1_21_1/build.gradle", "tools/native_config_probe.py",
-              "neoforge-1_21_1/src/nativeProbe/java/example/reform/NativeConfigProbe.java",
+              "neoforge-1_21_1/src/nativeProbe/java/example/re_form/NativeConfigProbe.java",
               "neoforge-1_21_1/src/nativeProbe/resources/META-INF/neoforge.mods.toml"]
     report["sourceDigests"] = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in inputs}
     report["gitHead"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()

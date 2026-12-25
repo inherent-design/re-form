@@ -2,22 +2,22 @@
 
 Use explicit Minecraft versions for target-specific names. A target's identity remains the same when another game version is added. Relative names such as modern, legacy or current cannot identify a dependency, project, source family, configuration or task.
 
-The library identity remains re:form, with mod ID `reform` and package root `design.inherent.reform`. Game and loader identities select its native products; they do not enter persisted document IDs, user settings keys or translated field identities.
+The library identity remains re:form, with mod ID `re_form` and package root `design.inherent.re_form`. Game and loader identities select its native products; they do not enter persisted document IDs, user settings keys or translated field identities.
 
 ## Names and ownership
 
-| Concern                       | Convention                                       | Example                              |
-| ----------------------------- | ------------------------------------------------ | ------------------------------------ |
-| Product project and directory | `<loader>-<minecraft with underscores>`          | `neoforge-1_21_1`                    |
-| Game API source directory     | `minecraft-<minecraft with underscores>`         | `minecraft-26_3`                     |
-| Loader source directory       | `platform/<loader>`                              | `platform/fabric`                    |
-| Loader and game API seam      | `platform/<loader>/minecraft-<version>`          | `platform/fabric/minecraft-26_3`     |
-| Version-catalog pin           | `<dependency>-<minecraft with underscores>`      | `dfu-26_3`                           |
-| Additional qualification pin  | Explicit version plus its role                   | `neoforge-1_21_1-tested`             |
-| Codec runtime configuration   | Explicit game version                            | `minecraft26_3Runtime`               |
-| Codec check                   | Explicit game version and scope                  | `testMinecraft26_3Codecs`            |
-| Maven artifact ID             | `reform-<loader>-<minecraft>`                    | `reform-fabric-1.21.1`               |
-| Installable filename          | `reform-<library version>-mc<game>-<loader>.jar` | `reform-<version>-mc26.3-fabric.jar` |
+| Concern                       | Convention                                        | Example                               |
+| ----------------------------- | ------------------------------------------------- | ------------------------------------- |
+| Product project and directory | `<loader>-<minecraft with underscores>`           | `neoforge-1_21_1`                     |
+| Game API source directory     | `minecraft-<minecraft with underscores>`          | `minecraft-26_3`                      |
+| Loader source directory       | `platform/<loader>`                               | `platform/fabric`                     |
+| Loader and game API seam      | `platform/<loader>/minecraft-<version>`           | `platform/fabric/minecraft-26_3`      |
+| Version-catalog pin           | `<dependency>-<minecraft with underscores>`       | `dfu-26_3`                            |
+| Additional qualification pin  | Explicit version plus its role                    | `neoforge-1_21_1-tested`              |
+| Codec runtime configuration   | Explicit game version                             | `minecraft26_3Runtime`                |
+| Codec check                   | Explicit game version and scope                   | `testMinecraft26_3Codecs`             |
+| Maven artifact ID             | `re-form-<loader>-<minecraft>`                    | `re-form-fabric-1.21.1`               |
+| Installable filename          | `re-form-<library version>-mc<game>-<loader>.jar` | `re-form-<version>-mc26.3-fabric.jar` |
 
 The target matrix in `gradle/minecraft-targets.json` owns target selection, project/output directories, native task selection, remapping and mapping namespaces. `gradle/libs.versions.toml` owns the referenced pins. Shared tool or loader pins can remain shared when that exact version supports every referring target. Give them version-specific pins when their supported inputs diverge.
 
@@ -31,9 +31,9 @@ Remapping is an explicit target capability. The build does not infer it from Jav
 
 ## Mod-menu artwork
 
-Editable artwork and exported PNGs live in `assets/`. Every native product packages `assets/logo.png` as `assets/reform/logo.png`. Fabric declares it through `icon`; NeoForge 1.21.1 uses `logoFile` for the selected mod's information panel, while NeoForge 26.3 uses `iconFile` for the square list-entry icon.
+Editable artwork and exported PNGs live in `assets/`. Every native product packages `assets/logo.png` as `assets/re_form/logo.png`. Fabric declares it through `icon`; NeoForge 1.21.1 uses `logoFile` for the selected mod's information panel, while NeoForge 26.3 uses `iconFile` for the square list-entry icon.
 
-NeoForge 26.3 also packages `assets/header-default.png` as `assets/reform/header-default.png` and declares it through `bannerFile` for the selected mod's information panel. The header retains its aspect ratio within the panel width and a maximum height of 50 GUI pixels. Fabric and NeoForge 1.21.1 continue to use the square logo without a separate banner declaration.
+NeoForge 26.3 also packages `assets/header-default.png` as `assets/re_form/header-default.png` and declares it through `bannerFile` for the selected mod's information panel. The header retains its aspect ratio within the panel width and a maximum height of 50 GUI pixels. Fabric and NeoForge 1.21.1 continue to use the square logo without a separate banner declaration.
 
 ## Build pins and installed versions
 

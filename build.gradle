@@ -51,7 +51,7 @@ subprojects {
                 // javac copies anonymous-constructor debug names differently when its superclass
                 // comes from a binary instead of this source compilation. Keep producer bytes stable.
                 options.incremental = false
-                inputs.property('reformCompilerMode', 'full-source')
+                inputs.property('reFormCompilerMode', 'full-source')
             }
         }
         tasks.withType(Test).configureEach {
@@ -104,9 +104,9 @@ tasks.register('checkIcons', Exec) {
     description = 'Verify reviewed icon bitmaps, PNGs and native setting strokes agree.'
     commandLine 'python3', 'tools/icons.py', '--check'
     inputs.file 'tools/icons.py'
-    inputs.dir 'minecraft-common/src/main/resources/assets/reform/icons'
-    inputs.dir 'minecraft-common/src/main/resources/assets/reform/textures/gui/icons'
-    inputs.file 'minecraft-common/src/main/java/design/inherent/reform/minecraft/client/EntryFactIcons.java'
+    inputs.dir 'minecraft-common/src/main/resources/assets/re_form/icons'
+    inputs.dir 'minecraft-common/src/main/resources/assets/re_form/textures/gui/icons'
+    inputs.file 'minecraft-common/src/main/java/design/inherent/re_form/minecraft/client/EntryFactIcons.java'
 }
 
 tasks.register('verifyDistribution', Exec) {
@@ -130,7 +130,7 @@ tasks.register('stageDistribution', Sync) {
         from project(":${lane.project}").tasks.named(lane.installableTask ?: 'jar')
         from project(":${lane.project}").tasks.named(lane.sourcesTask ?: 'sourcesJar')
         from(project(":${lane.project}").layout.buildDirectory.file('publications/mavenJava/pom-default.xml')) {
-            rename { "reform-${project.version}-mc${lane.minecraftVersion}-${lane.loader}.pom" }
+            rename { "re-form-${project.version}-mc${lane.minecraftVersion}-${lane.loader}.pom" }
         }
     }
 }
@@ -166,14 +166,14 @@ rootProject.nativeTargets.each { lane ->
             doFirst {
                 def digest = java.security.MessageDigest.getInstance('SHA-256')
                     .digest(artifact.get().asFile.bytes).encodeHex().toString()
-                startParameter.projectProperties = [reformVersion: releaseVersion, reformSha256: digest,
-                    reformArtifact: "reform-${lane.loader}-${lane.minecraftVersion}".toString(), reformJavaVersion: lane.java.toString()]
+                startParameter.projectProperties = [reFormVersion: releaseVersion, reFormSha256: digest,
+                    reFormArtifact: "re-form-${lane.loader}-${lane.minecraftVersion}".toString(), reFormJavaVersion: lane.java.toString()]
                 if (releaseAssets) {
                     startParameter.projectProperties += [
-                        reformAssetsRoot: layout.buildDirectory.dir('consumer-release-assets').get().asFile.absolutePath,
-                        reformAssetPattern: "v[revision]/reform-[revision]-mc${lane.minecraftVersion}-${lane.loader}.[ext]".toString(),
-                        reformDfuVersion: lane.dfuVersion,
-                        reformGsonVersion: lane.gsonVersion]
+                        reFormAssetsRoot: layout.buildDirectory.dir('consumer-release-assets').get().asFile.absolutePath,
+                        reFormAssetPattern: "v[revision]/re-form-[revision]-mc${lane.minecraftVersion}-${lane.loader}.[ext]".toString(),
+                        reFormDfuVersion: lane.dfuVersion,
+                        reFormGsonVersion: lane.gsonVersion]
                 }
             }
         }
@@ -192,8 +192,8 @@ tasks.register('verifyNativeConsumer', GradleBuild) {
     doFirst {
         def digest = java.security.MessageDigest.getInstance('SHA-256')
             .digest(artifact.get().asFile.bytes).encodeHex().toString()
-        startParameter.projectProperties = [reformVersion: releaseVersion, reformSha256: digest,
-            reformArtifact: 'reform-neoforge-1.21.1']
+        startParameter.projectProperties = [reFormVersion: releaseVersion, reFormSha256: digest,
+            reFormArtifact: 're-form-neoforge-1.21.1']
     }
 }
 
@@ -218,7 +218,7 @@ rootProject.nativeTargets.each { lane ->
             def digest = java.security.MessageDigest.getInstance('SHA-256')
                 .digest(artifact.get().asFile.bytes).encodeHex().toString()
             startParameter.projectProperties = [target: lane.project.toString(),
-                reformVersion: releaseVersion, reformSha256: digest]
+                reFormVersion: releaseVersion, reFormSha256: digest]
             if (lane.remapMinecraft && releaseVersion.endsWith('-SNAPSHOT')) {
                 // Loom's remapped dependency cache keys do not include mutable input bytes.
                 startParameter.projectCacheDir = file("examples/platform/.gradle/native-snapshots/${lane.project}/${digest}")

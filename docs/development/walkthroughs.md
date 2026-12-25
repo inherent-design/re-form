@@ -8,7 +8,7 @@ Run the starter and enter `/examplescreen` in a disposable world. Toggle **Enabl
 
 ## Config
 
-Open `/examplesettings`, edit the three fields, and Save. Reopen in the same process and then a fresh process. Inspect `config/reform_example/preferences.json`: a successful save changes that source, while the owner's receipt separately reports application. A malformed existing file remains unchanged. [First menu](getting-started.md) explains schema, canonical fields, registration, and source ownership.
+Open `/examplesettings`, edit the three fields, and Save. Reopen in the same process and then a fresh process. Inspect `config/re_form_example/preferences.json`: a successful save changes that source, while the owner's receipt separately reports application. A malformed existing file remains unchanged. [First menu](getting-started.md) explains schema, canonical fields, registration, and source ownership.
 
 ## Layout
 

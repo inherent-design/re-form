@@ -17,7 +17,7 @@ SPEC.loader.exec_module(VERIFY)
 
 class DistributionRefusals(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="reform-artifact-test-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="re-form-artifact-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         # verifyDistribution already checks this POM against the selected Gradle version.
@@ -29,7 +29,7 @@ class DistributionRefusals(unittest.TestCase):
         self.targets = VERIFY.load_targets(ROOT)
         # The verifier admits one exact built cohort. Copying every historical build/libs
         # artifact makes each negative control allocate gigabytes unrelated to that case.
-        paths = [f"core/build/libs/reform-core-{self.version}.jar"]
+        paths = [f"core/build/libs/re-form-core-{self.version}.jar"]
         for target in self.targets:
             names = VERIFY.artifact_names(target, self.version)
             paths.extend(f"{target['directory']}/build/libs/{names[role]}"
@@ -43,7 +43,7 @@ class DistributionRefusals(unittest.TestCase):
         (self.root / "assets").mkdir()
         shutil.copy2(ROOT / "assets/logo.png", self.root / "assets/logo.png")
         shutil.copy2(ROOT / "assets/header-default.png", self.root / "assets/header-default.png")
-        self.binary = self.root / f"neoforge-1_21_1/build/libs/reform-{self.version}-mc1.21.1-neoforge.jar"
+        self.binary = self.root / f"neoforge-1_21_1/build/libs/re-form-{self.version}-mc1.21.1-neoforge.jar"
 
     def test_missing_managed_transition_hook_refuses(self):
         import json
@@ -51,7 +51,7 @@ class DistributionRefusals(unittest.TestCase):
             entries = [(entry, archive.read(entry)) for entry in archive.infolist()]
         with zipfile.ZipFile(self.binary, "w") as archive:
             for entry, data in entries:
-                if entry.filename == "reform.client.mixins.json":
+                if entry.filename == "re-form.client.mixins.json":
                     value = json.loads(data)
                     value["client"].remove("ManagedScreenTransitionMixin")
                     data = json.dumps(value).encode()
@@ -69,7 +69,7 @@ class DistributionRefusals(unittest.TestCase):
                 entries = [(entry, archive.read(entry)) for entry in archive.infolist()]
             with zipfile.ZipFile(path, "w") as archive:
                 for entry, data in entries:
-                    archive.writestr(entry, b"not the reviewed PNG" if entry.filename == "assets/reform/logo.png" else data)
+                    archive.writestr(entry, b"not the reviewed PNG" if entry.filename == "assets/re_form/logo.png" else data)
             with self.assertRaisesRegex(ValueError, "menu logo differs"):
                 VERIFY.verify(self.root, self.version)
             with zipfile.ZipFile(path, "w") as archive:
@@ -88,8 +88,8 @@ class DistributionRefusals(unittest.TestCase):
                     with zipfile.ZipFile(path, "w") as archive:
                         for entry, data in entries:
                             if failure == "declaration" and entry.filename == "META-INF/neoforge.mods.toml":
-                                data = data.replace(b'bannerFile="assets/reform/header-default.png"', b'bannerFile="missing.png"')
-                            if entry.filename == "assets/reform/header-default.png":
+                                data = data.replace(b'bannerFile="assets/re_form/header-default.png"', b'bannerFile="missing.png"')
+                            if entry.filename == "assets/re_form/header-default.png":
                                 if failure == "missing":
                                     continue
                                 if failure == "artwork":
@@ -153,7 +153,7 @@ class DistributionRefusals(unittest.TestCase):
     def test_missing_portable_native_view_refused(self):
         with zipfile.ZipFile(self.binary) as archive:
             entries = [(entry, archive.read(entry)) for entry in archive.infolist()
-                       if entry.filename != "design/inherent/reform/minecraft/client/SettingsScreen.class"]
+                       if entry.filename != "design/inherent/re_form/minecraft/client/SettingsScreen.class"]
         with zipfile.ZipFile(self.binary, "w") as archive:
             for entry, data in entries:
                 archive.writestr(entry, data)
@@ -163,7 +163,7 @@ class DistributionRefusals(unittest.TestCase):
     def test_missing_owned_control_hook_refused(self):
         with zipfile.ZipFile(self.binary) as archive:
             entries = [(entry, archive.read(entry)) for entry in archive.infolist()
-                       if entry.filename != "design/inherent/reform/minecraft/mixin/ControlStyleMixin.class"]
+                       if entry.filename != "design/inherent/re_form/minecraft/mixin/ControlStyleMixin.class"]
         with zipfile.ZipFile(self.binary, "w") as archive:
             for entry, data in entries:
                 archive.writestr(entry, data)
@@ -176,7 +176,7 @@ class DistributionRefusals(unittest.TestCase):
             entries = [(entry, archive.read(entry)) for entry in archive.infolist()]
         with zipfile.ZipFile(self.binary, "w") as archive:
             for entry, data in entries:
-                if entry.filename == "reform.client.mixins.json":
+                if entry.filename == "re-form.client.mixins.json":
                     value = json.loads(data)
                     value["mixins"] = value.pop("client")
                     data = json.dumps(value).encode("utf-8")
@@ -190,7 +190,7 @@ class DistributionRefusals(unittest.TestCase):
             entries = [(entry, archive.read(entry)) for entry in archive.infolist()]
         with zipfile.ZipFile(self.binary, "w") as archive:
             for entry, data in entries:
-                if entry.filename == "reform.client.mixins.json":
+                if entry.filename == "re-form.client.mixins.json":
                     value = json.loads(data)
                     value["client"].remove(hook)
                     value["mixins"] = [hook]
@@ -212,7 +212,7 @@ class DistributionRefusals(unittest.TestCase):
         self.assert_client_hook_cannot_be_common("MultilineWidgetMixin")
 
     def assert_multiline_hook_required(self, hook):
-        path = f"design/inherent/reform/minecraft/mixin/{hook}.class"
+        path = f"design/inherent/re_form/minecraft/mixin/{hook}.class"
         with zipfile.ZipFile(self.binary) as archive:
             entries = [(entry, archive.read(entry)) for entry in archive.infolist()
                        if entry.filename != path]
@@ -237,7 +237,7 @@ class DistributionRefusals(unittest.TestCase):
     def test_missing_portable_server_owner_refused(self):
         with zipfile.ZipFile(self.binary) as archive:
             entries = [(entry, archive.read(entry)) for entry in archive.infolist()
-                       if entry.filename != "design/inherent/reform/minecraft/configuration/ServerSettings.class"]
+                       if entry.filename != "design/inherent/re_form/minecraft/configuration/ServerSettings.class"]
         with zipfile.ZipFile(self.binary, "w") as archive:
             for entry, data in entries:
                 archive.writestr(entry, data)
@@ -268,7 +268,7 @@ class DistributionRefusals(unittest.TestCase):
         dependencies = tree.getroot().find(namespace + "dependencies")
         dependency = ET.SubElement(dependencies, namespace + "dependency")
         ET.SubElement(dependency, namespace + "groupId").text = "design.inherent"
-        ET.SubElement(dependency, namespace + "artifactId").text = "reform-core"
+        ET.SubElement(dependency, namespace + "artifactId").text = "re-form-core"
         tree.write(path)
         with self.assertRaisesRegex(ValueError, "Owned-core"):
             VERIFY.verify(self.root, self.version)

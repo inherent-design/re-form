@@ -6,7 +6,7 @@ Setting facts explain where a setting applies, when a saved choice takes effect,
 
 Use `ClientEntryFacts` for a bounded immutable observation. Each `Fact` has a `ClientEntryMetadata.Kind`, an optional decorative `Icon`, visible text, and help. `applicability(...)` and `application(...)` supply translated standard labels; owners can supply translated `Component` values for precise explanations and context. A fact list admits at most 16 facts and 16,384 characters including its optional status. Exact duplicate facts retain their first authored position.
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformSettingFactsChecks.java) for construction, imports, and the actual host/service bindings.
+See the [complete maintained example](../../examples/platform/src/main/java/example/re_form/platform/PlatformSettingFactsChecks.java) for construction, imports, and the actual host/service bindings.
 
 `ClientForm.withEntryFacts(map)` and `SettingsScreen.withEntryFacts(map)` attach static declarations before activation. Navigation aliases retain them. Paths must identify actual declared fields; collection and optional fields remain supported. Structured declarations have one owner per field. An explicit structured declaration supersedes that field's older text-only metadata in the native row; it does not mutate the original metadata object.
 
@@ -35,7 +35,7 @@ The [pixel icon catalog](icons.md) keeps setting symbols within an 8×8 box and 
 
 Routine fact tooltips contain only their labeled summary, such as “Applies to: Client” or “Takes effect: After reload,” in either label mode. Narration and Information retain the authored explanation. Status/error tooltips and actionable help retain their separate details. Neither action selects or refreshes an Information subject. Explicit Information keeps its existing sidebar, compact-screen presentation, focus return, and retirement behavior. Routine facts do not create a second expanded inspector beneath the field.
 
-Choose a mode under **Document actions… → Setting fact labels**. This is a physical-client library preference, separate from every application's configuration. Opening settings reads the bounded file on the existing worker pool and does not create it. An explicit selection saves `config/reform-client-presentation.txt` under the actual loader's configuration directory. The file records only its format and the fact-label mode.
+Choose a mode under **Document actions… → Setting fact labels**. This is a physical-client library preference, separate from every application's configuration. Opening settings reads the bounded file on the existing worker pool and does not create it. An explicit selection saves `config/re-form-client-presentation.txt` under the actual loader's configuration directory. The file records only its format and the fact-label mode.
 
 Preference writes use the existing checked local-file primitive. Invalid, oversized, linked, or externally changed files are retained. An unconfirmed save keeps the prior mode and requires checking the file and choosing **Reload presentation preference** before saving again. The mode does not alter any setting value or application timing. Library preference failures remain visible in settings; they do not invalidate application drafts.
 

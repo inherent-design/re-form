@@ -99,7 +99,7 @@ class NativeFormFixtureGuards(unittest.TestCase):
         self.assertTrue(PROBE.successful_report(report, ["registered"], "exact-jar"))
 
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix="reform-form-tool-test-")
+        temporary = tempfile.TemporaryDirectory(prefix="re-form-form-tool-test-")
         self.addCleanup(temporary.cleanup)
         self.fixture = Path(temporary.name) / "runs/client"
 

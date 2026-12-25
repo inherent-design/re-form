@@ -24,7 +24,7 @@ The direct `PreviewPresentation` constructor takes a fourth component, `Set<Sect
 
 The 0.7 API family is source-incompatible with the previous complete-definition and positional-mount APIs. `Schema<T>` replaces `DocumentDefinition<T>` as the actual complete definition; use `Schema.record` or `Schema.of`, and use `schema()` accessors. `FieldRef` binds a path/type to that exact schema. Existing stored IDs, codecs, defaults, paths, envelope versions, and omission/null meanings do not change merely because the Java API changes.
 
-Use `ClientReform` and its role-specific handles for ordinary client registration. `FormSpec` authors canonical fields over the same schema. `ManagedScreens` owns a new standalone screen; `ClientUiMount.builder` borrows an existing host. `SubjectForms` supports the four control families and custom composition over one subject. Do not keep an old and a new owner writing the same source.
+Use `ClientReForm` and its role-specific handles for ordinary client registration. `FormSpec` authors canonical fields over the same schema. `ManagedScreens` owns a new standalone screen; `ClientUiMount.builder` borrows an existing host. `SubjectForms` supports the four control families and custom composition over one subject. Do not keep an old and a new owner writing the same source.
 
 An integration using these APIs needs an API floor in the 0.7 family; public 0.6 artifacts do not supply them. Keep exact development pins and reviewed qualifier exceptions separate from stable runtime admission. The [verification summary](development/verification.md#current-published-coverage) records actual public availability. [Install](development/install.md) and the compiled [starters](../examples/starter/README.md) own current construction.
 

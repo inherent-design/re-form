@@ -50,34 +50,34 @@ def run(java_home, timeout, registered=False, policies=False, library_version=No
     command = [str(ROOT / "gradlew"), "--no-daemon"]
     if java_home:
         command.append("-Dorg.gradle.java.home=" + str(java_home))
-    command.extend([f"-PreformVersion={version}", f"-PreformArtifact={library.module}", f"-PreformSha256={digest}"])
+    command.extend([f"-PreFormVersion={version}", f"-PreFormArtifact={library.module}", f"-PreFormSha256={digest}"])
     command.extend(["-Ptarget=" + target, "runServer"] if platform else ["-PnativeProbe=true", "probeJar", "runServer"])
     token = str(uuid.uuid4())
     create_fixture(fixture, token, client=False)
     if policies:
         sources = fixture / "world/serverconfig"
         sources.mkdir(parents=True)
-        (sources / "reform-server-policy.json").write_text('{"schemaVersion":1,"values":{"level":9}}\n')
-        (sources / "reform-server-native.toml").write_text('# Retained native server source\nlevel = 7\n')
-        (sources / "reform-server-bad.json").write_text('malformed retained\n')
+        (sources / "re-form-server-policy.json").write_text('{"schemaVersion":1,"values":{"level":9}}\n')
+        (sources / "re-form-server-native.toml").write_text('# Retained native server source\nlevel = 7\n')
+        (sources / "re-form-server-bad.json").write_text('malformed retained\n')
     report = {"status": "FAIL", "librarySha256": digest, "libraryVersion": version, "target": library.project,
               "gitHead": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "launch": "ModDev source-container addon/probe; exact packaged Maven library", "inputs": {}}
     for source in [Path(__file__).resolve(), ROOT / "tools/native_form_probe.py", ROOT / "tools/native_config_probe.py",
-                   example / "build.gradle", native / "src/probe/java/example/reformprobe/NativeAddonServerProbe.java",
-                   native / "src/probe/java/example/reformprobe/RegisteredOwnerProbe.java",
-                   native / "src/probe/java/example/reformprobe/NativeServerPolicyProbe.java",
-                   native / "src/probe/java/example/reformprobe/NativeServerCommandControls.java",
-                   native / "src/probe/java/example/reformprobe/NativeConsoleCapture.java",
-                   native / "src/probe/java/example/reformprobe/NativeServerSearchControls.java",
-                   native / "src/main/java/example/reform/ServerPolicyExample.java",
-                   native / "src/main/java/example/reform/NativeExample.java",
-                   native / "src/probe/java/example/reformprobe/NativeReferenceChecks.java",
-                   native / "src/probe/java/example/reformprobe/NativeDraftChecks.java"]:
+                   example / "build.gradle", native / "src/probe/java/example/re_formprobe/NativeAddonServerProbe.java",
+                   native / "src/probe/java/example/re_formprobe/RegisteredOwnerProbe.java",
+                   native / "src/probe/java/example/re_formprobe/NativeServerPolicyProbe.java",
+                   native / "src/probe/java/example/re_formprobe/NativeServerCommandControls.java",
+                   native / "src/probe/java/example/re_formprobe/NativeConsoleCapture.java",
+                   native / "src/probe/java/example/re_formprobe/NativeServerSearchControls.java",
+                   native / "src/main/java/example/re_form/ServerPolicyExample.java",
+                   native / "src/main/java/example/re_form/NativeExample.java",
+                   native / "src/probe/java/example/re_formprobe/NativeReferenceChecks.java",
+                   native / "src/probe/java/example/re_formprobe/NativeDraftChecks.java"]:
         report["inputs"][str(source.relative_to(ROOT))] = hashlib.sha256(source.read_bytes()).hexdigest()
     if platform:
-        for relative in ["src/neoforge/java/example/reform/platform/NeoForgePlatform.java",
-                         "src/neoforge/minecraft-26_3/java/example/reform/platform/NativeFixtureSide.java"]:
+        for relative in ["src/neoforge/java/example/re_form/platform/NeoForgePlatform.java",
+                         "src/neoforge/minecraft-26_3/java/example/re_form/platform/NativeFixtureSide.java"]:
             source = example / relative
             report["inputs"][str(source.relative_to(ROOT))] = hashlib.sha256(source.read_bytes()).hexdigest()
     log = ROOT / "build/native-addon-server.log"

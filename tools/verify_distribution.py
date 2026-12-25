@@ -18,7 +18,7 @@ else:
     from targets import artifact_names, load_targets
 
 ROOT = Path(__file__).resolve().parents[1]
-OWNED = "design/inherent/reform/"
+OWNED = "design/inherent/re_form/"
 APACHE_LICENSE_SHA256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 
 
@@ -29,7 +29,7 @@ def require(condition, message):
 
 def menu_logo(archive, target, original):
     """Both loaders must point to the exact reviewed, valid square PNG in their own JAR."""
-    path = "assets/reform/logo.png"
+    path = "assets/re_form/logo.png"
     if target["loader"] == "fabric":
         declared = json.loads(archive.read("fabric.mod.json")).get("icon")
     else:
@@ -67,7 +67,7 @@ def menu_banner(archive, target, original):
     if target["loader"] != "neoforge" or target["minecraftVersion"] == "1.21.1":
         return
     mod = tomllib.loads(archive.read("META-INF/neoforge.mods.toml").decode())["mods"][0]
-    path = "assets/reform/header-default.png"
+    path = "assets/re_form/header-default.png"
     require(mod.get("bannerFile") == path, "Loader menu banner declaration differs")
     require(path in archive.namelist(), "Missing packaged menu banner")
     require(archive.read(path) == original, "Packaged menu banner differs from assets/header-default.png")
@@ -99,11 +99,11 @@ def metadata(archive, target, version):
         require("fabric.mod.json" not in archive.namelist(), "Foreign loader metadata")
         value = tomllib.loads(archive.read("META-INF/neoforge.mods.toml").decode("utf-8"))
         mod, = value["mods"]
-        require((mod["modId"], mod["version"], mod["displayName"]) == ("reform", version, "re:form"),
+        require((mod["modId"], mod["version"], mod["displayName"]) == ("re_form", version, "re:form"),
                 "Mod metadata identity/version differs")
         require(value["license"] == "Apache-2.0", "Unexpected mod license")
         require(value["loaderVersion"] == target["fmlVersionRange"], "FML ABI family differs")
-        dependencies = value["dependencies"]["reform"]
+        dependencies = value["dependencies"]["re_form"]
         require({d["modId"] for d in dependencies} == ({"minecraft", "neoforge", "jei"} | ({"emi"} if target.get("emiVersion") else set())),
                 "Unexpected mod dependency")
         require(all(d["type"] == "required" and d["side"] == "BOTH" for d in dependencies if d["modId"] not in {"jei", "emi"}),
@@ -119,12 +119,12 @@ def metadata(archive, target, version):
         require(by_id["minecraft"]["versionRange"] == f"[{target['minecraftVersion']}]", "Minecraft pin differs")
         require(by_id["neoforge"]["versionRange"] ==
                 f"[{target['loaderVersion']},{target['loaderUpperBound']})", "NeoForge baseline differs")
-        require(value["features"]["reform"]["javaVersion"] == f"[{target['java']},)", "Java admission differs")
-        require(value["mixins"] == [{"config": "reform.client.mixins.json"}], "Client invocation mixin admission differs")
-        return OWNED + "neoforge/Reform"
+        require(value["features"]["re_form"]["javaVersion"] == f"[{target['java']},)", "Java admission differs")
+        require(value["mixins"] == [{"config": "re-form.client.mixins.json"}], "Client invocation mixin admission differs")
+        return OWNED + "neoforge/ReForm"
     require("META-INF/neoforge.mods.toml" not in archive.namelist(), "Foreign loader metadata")
     value = json.loads(archive.read("fabric.mod.json"))
-    require((value["id"], value["version"], value["name"]) == ("reform", version, "re:form"),
+    require((value["id"], value["version"], value["name"]) == ("re_form", version, "re:form"),
             "Mod metadata identity/version differs")
     require(value["license"] == "Apache-2.0" and value["environment"] == "*", "Fabric license/side differs")
     require(value["depends"] == {
@@ -132,31 +132,31 @@ def metadata(archive, target, version):
         "fabric-api": ">=" + target["fabricApiVersion"],
         "minecraft": target["minecraftVersion"], "java": f">={target['java']}"
     }, "Fabric dependency admission differs")
-    require(value["entrypoints"]["main"] == ["design.inherent.reform.fabric.ReformFabric"],
+    require(value["entrypoints"]["main"] == ["design.inherent.re_form.fabric.ReFormFabric"],
             "Fabric entry point differs")
-    require(value["entrypoints"]["modmenu"] == ["design.inherent.reform.fabric.client.ReformModMenu"],
+    require(value["entrypoints"]["modmenu"] == ["design.inherent.re_form.fabric.client.ReFormModMenu"],
             "Optional Mod Menu entry point differs")
-    require(value["entrypoints"].get("jei_mod_plugin") == ["design.inherent.reform.minecraft.optional.jei.ReformJeiPlugin"],
+    require(value["entrypoints"].get("jei_mod_plugin") == ["design.inherent.re_form.minecraft.optional.jei.ReFormJeiPlugin"],
             "Optional JEI client plugin differs")
     require(value.get("breaks", {}).get("jei") == ["<" + jei_minimum, ">=" + str(int(target["jeiVersion"].split('.')[0]) + 1)],
             "Optional JEI API admission differs")
     if target.get("emiVersion"):
-        require(value["entrypoints"].get("emi") == ["design.inherent.reform.minecraft.optional.emi.ReformEmiPlugin"]
+        require(value["entrypoints"].get("emi") == ["design.inherent.re_form.minecraft.optional.emi.ReFormEmiPlugin"]
                 and value["breaks"].get("emi") == ["<" + target["emiMinimumVersion"], ">=" + target["emiUpperBound"]],
                 "Optional EMI client admission differs")
     else:
         require("emi" not in value["entrypoints"] and "emi" not in value["breaks"], "Unselected EMI adapter admitted")
-    require(value["mixins"] == ["reform.client.mixins.json"], "Client invocation mixin admission differs")
+    require(value["mixins"] == ["re-form.client.mixins.json"], "Client invocation mixin admission differs")
     declaration = archive.read(value["accessWidener"]).decode("utf-8")
     namespace = target["productionNamespace"]
     require(declaration.splitlines()[0].split() == ["accessWidener", "v2", namespace],
             "Fabric artifact has the wrong native mapping namespace")
-    return OWNED + "fabric/ReformFabric"
+    return OWNED + "fabric/ReFormFabric"
 
 
 def verify(root, version):
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version), "Invalid version")
-    core = root / f"core/build/libs/reform-core-{version}.jar"
+    core = root / f"core/build/libs/re-form-core-{version}.jar"
     _, core_classes = inspect_jar(core)
     for name, data in core_classes.items():
         require(not any(part in name for part in ("/neoforge/", "/minecraft/", "/fabric/", "/client/")),
@@ -186,9 +186,9 @@ def verify(root, version):
             entry = metadata(archive, target, version)
             menu_logo(archive, target, (root / "assets/logo.png").read_bytes())
             menu_banner(archive, target, (root / "assets/header-default.png").read_bytes())
-            mixins = json.loads(archive.read("reform.client.mixins.json"))
+            mixins = json.loads(archive.read("re-form.client.mixins.json"))
         require(mixins == {"required": True, "minVersion": "0.8",
-                           "package": "design.inherent.reform.minecraft.mixin",
+                           "package": "design.inherent.re_form.minecraft.mixin",
                            "compatibilityLevel": f"JAVA_{target['java']}",
                            "client": ["ChatInputMixin", "ManagedScreenTransitionMixin", "ControlStyleMixin", "ScreenMountStateAccessor", "ControlCaptionMixin", "ControlInputFontMixin"] + (["ControlInputColorMixin", "GraphicShaderStateAccessor"] if target["minecraftVersion"] == "1.21.1" else []) + ["GraphicRuntimeMixin", "LoadedGraphicResourcesMixin", "GraphicSpriteContentsAccessor", "GraphicGuiRendererMixin", "GraphicStateMixin"] + (["GraphicCanvasAccessor", "GraphicBlockResolverAccessor", "GraphicEquipmentAssetsAccessor"] if target["minecraftVersion"] == "26.3" else []) + ["RecipeBookButtonSpritesAccessor", "MultilineBufferAccessor", "MultilineWidgetMixin"], "injectors": {"defaultRequire": 1}},
                 "Invocation hook must retain its actual game Java target and client-only admission")
@@ -217,7 +217,7 @@ def verify(root, version):
                     "NeoForge source in Fabric artifact")
             for name, data in classes.items():
                 if b"com/terraformersmc/modmenu/" in data:
-                    require(name == OWNED + "fabric/client/ReformModMenu.class",
+                    require(name == OWNED + "fabric/client/ReFormModMenu.class",
                             "Optional Mod Menu linkage outside its entry point")
         else:
             require(not any(name.startswith(OWNED + "fabric/") for name in classes),

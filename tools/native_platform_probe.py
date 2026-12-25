@@ -185,11 +185,11 @@ def retain_native_report(source, reports, reopen, role="native"):
 
 def retain_structured_source(fixture, reports, reopen, token):
     """Retain this producer's source witness, including a partial failed-run observation."""
-    marker = fixture / ".reform-form-fixture.json"
+    marker = fixture / ".re-form-form-fixture.json"
     expected = {"token": token, "purpose": "independent-native-form"}
     if fixture.is_symlink() or marker.is_symlink() or json.loads(marker.read_text()) != expected:
         raise ValueError("Structured source requires its original owned fixture")
-    source = fixture / "config/reform_platform_example/structured.json"
+    source = fixture / "config/re_form_platform_example/structured.json"
     for parent in (fixture / "config", source.parent):
         if (parent.is_symlink() or parent.exists() and
                 getattr(parent.lstat(), "st_file_attributes", 0)
@@ -291,11 +291,11 @@ def complete_native_item_shutdown(value):
 def runtime_artifacts_match(native, library, target, viewer_input=None):
     artifacts = native.get("runtimeArtifacts")
     viewers = native.get("recipeViewers", {})
-    witnesses = {"reform": "design/inherent/reform/minecraft/configuration/ServerSettings.class",
+    witnesses = {"re_form": "design/inherent/re_form/minecraft/configuration/ServerSettings.class",
                  "jei": "mezz/jei/api/IModPlugin.class", "emi": "dev/emi/emi/api/EmiApi.class"}
     if (not isinstance(artifacts, dict) or not isinstance(viewers, dict)
             or not set(viewers).issubset({"jei", "emi"})
-            or set(artifacts) != {"reform"} | set(viewers)):
+            or set(artifacts) != {"re_form"} | set(viewers)):
         return False
     originals = [] if viewer_input is None else viewer_input.get("inputs", [viewer_input])
     if {original["provider"] for original in originals} != set(viewers):
@@ -320,7 +320,7 @@ def runtime_artifacts_match(native, library, target, viewer_input=None):
                 return False
     if target.get("remapMinecraft") is True:
         return True
-    return (artifacts["reform"]["sha256"] == library.sha256
+    return (artifacts["re_form"]["sha256"] == library.sha256
             and all(artifacts.get(original["provider"], {}).get("sha256") == original["sha256"]
                     for original in originals))
 
@@ -832,7 +832,7 @@ def field_review_geometry_match(value):
                 or any(type(frame.get(k)) is not int for k in ("requestedAfterFrame", "capturedAfterFrame"))
                 or frame["requestedAfterFrame"] < wrap["frame"]
                 or frame["capturedAfterFrame"] < frame["requestedAfterFrame"] + 4
-                or frame.get("screen") != "design.inherent.reform.minecraft.client.ReviewScreen"):
+                or frame.get("screen") != "design.inherent.re_form.minecraft.client.ReviewScreen"):
             return False
     return True
 
@@ -877,7 +877,7 @@ def field_review_navigation_match(value, require_neutral_counter=True):
             if (not isinstance(path, list) or not 2 <= len(path) <= 32
                     or any(not isinstance(p, dict) or not isinstance(p.get("class"), str)
                            or not p["class"] or type(p.get("identity")) is not int for p in path)
-                    or path[0]["class"] != "design.inherent.reform.minecraft.client." + root
+                    or path[0]["class"] != "design.inherent.re_form.minecraft.client." + root
                     or not isinstance(caption, str) or not caption or path[-1].get("caption") != caption
                     or type(row.get(prefix + "TargetIdentity")) is not int
                     or path[-1]["identity"] != row[prefix + "TargetIdentity"]):
@@ -890,7 +890,7 @@ def field_review_navigation_match(value, require_neutral_counter=True):
                 or frame["capturedAfterFrame"] < frame["requestedAfterFrame"] + 4
                 or type(row.get("afterCaptureFrame")) is not int
                 or row["afterCaptureFrame"] < frame["capturedAfterFrame"]
-                or frame.get("screen") != "design.inherent.reform.minecraft.client.SettingsScreen"):
+                or frame.get("screen") != "design.inherent.re_form.minecraft.client.SettingsScreen"):
             return False
     return True
 
@@ -2614,7 +2614,7 @@ def recipe_mod_version(original, provider, loader):
 
 def configure_early_window_fixture(fixture, token):
     """Select the native FML setting only in a fresh, owned disposable fixture."""
-    marker = fixture / ".reform-form-fixture.json"
+    marker = fixture / ".re-form-form-fixture.json"
     if (fixture.is_symlink() or marker.is_symlink() or not marker.is_file()
             or json.loads(marker.read_text()) != {"token": token, "purpose": "independent-native-form"}):
         raise ValueError("Early loading window control requires the owned fixture")
@@ -2657,7 +2657,7 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
             raise ValueError("Select a regular bounded exact author starter JAR")
         import zipfile
         with zipfile.ZipFile(source) as archive:
-            metadata = archive.getinfo("reform-example-path.json")
+            metadata = archive.getinfo("re-form-example-path.json")
             if not 1 <= metadata.file_size <= 128:
                 raise ValueError("Author starter path metadata is outside its bound")
             path_mode = json.loads(archive.read(metadata))["path"]
@@ -2769,8 +2769,8 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
     command = [str(ROOT / "gradlew"), "--no-daemon"]
     if java_home:
         command.append("-Dorg.gradle.java.home=" + str(java_home))
-    command.extend(["-Ptarget=" + project, "-PfixtureName=" + fixture.name, "-PreformVersion=" + library.version,
-                    "-PreformSha256=" + library.sha256, "-PtestedLoader=" + str(tested_loader).lower(),
+    command.extend(["-Ptarget=" + project, "-PfixtureName=" + fixture.name, "-PreFormVersion=" + library.version,
+                    "-PreFormSha256=" + library.sha256, "-PtestedLoader=" + str(tested_loader).lower(),
                     "-PwithModMenu=" + str(mod_menu).lower(),
                     "-PwithConnector=" + str(connector).lower(),
                     "-PclientMode=" + str(client).lower(),
@@ -2799,11 +2799,11 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
             unload_observation = fixture / "platform-native-unload.json"
             unload_observation.unlink(missing_ok=True)
             if authoring_client and not reopen:
-                source = fixture / "config/reform_platform_example/numeric.json"
+                source = fixture / "config/re_form_platform_example/numeric.json"
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text("{invalid numeric fixture")
             if recipe_client:
-                source = fixture / "config/reform_platform_example/future_invalid.json"
+                source = fixture / "config/re_form_platform_example/future_invalid.json"
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text("{invalid future defaults")
             (fixture / "platform-input.json").write_text(json.dumps({"authorStarterInput": author_starter_input, "isolatedScene": isolated_scene, "nativeRecipeClient": native_recipe_client, "recipeLinksClient": recipe_links_client, "recipeViewer": recipe_viewer, "reopen": reopen, "librarySha256": library.sha256, "syncedWorldOverride": synced_override, "worldClient": world_client, "recipeClient": recipe_client, "authoringClient": authoring_client, "chooserClient": chooser_client, "commandClient": command_client, "workspaceClient": workspace_client, "workflowClient": workflow_client, "modMenu": mod_menu, "connector": connector, "initializationFailure": initialization_failure}))
@@ -2828,7 +2828,7 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
             if author_starter_input and author_starter_match(native.get("authorStarter")):
                 actual_starter = native["authorStarter"]["loadedStarter"]
                 report.setdefault("retainedAuthorStarterArtifacts", []).append(
-                    retain_runtime_artifacts({"runtimeArtifacts": {"reform_example": actual_starter}},
+                    retain_runtime_artifacts({"runtimeArtifacts": {"re_form_example": actual_starter}},
                                              ROOT / ".cache/native-runtime-artifacts"))
 
             if isolated_scene == "structured-fields":
@@ -3176,8 +3176,8 @@ def run(project, java_home, timeout, version=None, tested_loader=False, client=F
                         {"platform-form-recipe-preview.png", "platform-form-recipe.png",
                          "platform-form-defaults-source.png", "platform-form-defaults-import.png"}, reopen)
             log_text = log.read_text(errors="replace")
-            original_cause_present = not initialization_failure or "IllegalStateException: reform-native-init-fault" in log_text
-            expected_refusal_not_logged = not initialization_failure or "reform-native-expected-refusal" not in log_text
+            original_cause_present = not initialization_failure or "IllegalStateException: re-form-native-init-fault" in log_text
+            expected_refusal_not_logged = not initialization_failure or "re-form-native-expected-refusal" not in log_text
             report["boots"].append({"run": result, "native": native, "expectedOriginalCausePresent": original_cause_present,
                                     "expectedRefusalNotLogged": expected_refusal_not_logged,
                                     "consoleEvidence": console_evidence(log), "crashReports": crash_evidence(fixture)})

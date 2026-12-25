@@ -1,13 +1,13 @@
 package example;
 
-import design.inherent.reform.definition.*;
-import design.inherent.reform.edit.DraftLimits;
-import design.inherent.reform.migration.*;
-import design.inherent.reform.operation.*;
-import design.inherent.reform.owner.*;
-import design.inherent.reform.serialization.JsonLimits;
-import design.inherent.reform.storage.*;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.definition.*;
+import design.inherent.re_form.edit.DraftLimits;
+import design.inherent.re_form.migration.*;
+import design.inherent.re_form.operation.*;
+import design.inherent.re_form.owner.*;
+import design.inherent.re_form.serialization.JsonLimits;
+import design.inherent.re_form.storage.*;
+import design.inherent.re_form.value.ValueTypes;
 import java.nio.file.*;
 import java.util.Comparator;
 import java.util.concurrent.*;
@@ -101,7 +101,7 @@ public final class VersionedPreferences {
   }
 
   static void verify() throws Exception {
-    Path directory = Files.createTempDirectory("reform-example-migration-");
+    Path directory = Files.createTempDirectory("re-form-example-migration-");
     Path file = directory.resolve("preferences.json");
     try {
       Files.writeString(file, HISTORICAL); // Only the new, task-owned fixture is seeded.

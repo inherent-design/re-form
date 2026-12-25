@@ -6,7 +6,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'reform'
+rootProject.name = 're-form'
 include 'core'
 def matrix = new groovy.json.JsonSlurper().parse(file('gradle/minecraft-targets.json'))
 if (matrix.schemaVersion != 1) throw new GradleException('Unsupported Minecraft target matrix')

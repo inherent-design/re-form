@@ -8,7 +8,7 @@ File, registered-native and keybinding factories expose `form(title)`. File/nati
 
 A workspace may contain zero to 32 documents. A Home page, declared custom view, or contributed action does not require an unused settings owner. The standard presentation supplies Home; a presentation without Home needs an actual declared destination. Missing document links still refuse rather than creating an editor. Placements and reference tasks retain their real owner requirements. Loaded-resource views use the same workflow context, graphics budget, and retirement path without admitting a synthetic draft or writer.
 
-Construct the workflow on the native client thread after registering its actual owners. [WorkflowExample](../../examples/native/src/main/java/example/reform/WorkflowExample.java) supplies four owners, their forms, and the real loader entry without an addon executor, codec, shadow file, or custom transport. A consumer can return this workflow from its registered native configuration factory; re:form does not replace an existing menu implicitly.
+Construct the workflow on the native client thread after registering its actual owners. [WorkflowExample](../../examples/native/src/main/java/example/re_form/WorkflowExample.java) supplies four owners, their forms, and the real loader entry without an addon executor, codec, shadow file, or custom transport. A consumer can return this workflow from its registered native configuration factory; re:form does not replace an existing menu implicitly.
 
 ### Running-world forms
 

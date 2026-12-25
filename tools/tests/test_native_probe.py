@@ -5,14 +5,14 @@ from pathlib import Path
 import tempfile
 import unittest
 
-SPEC = importlib.util.spec_from_file_location("reform_native_probe", Path(__file__).resolve().parents[1] / "native_config_probe.py")
+SPEC = importlib.util.spec_from_file_location("re_form_native_probe", Path(__file__).resolve().parents[1] / "native_config_probe.py")
 PROBE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PROBE)
 
 
 class NativeFixtureGuards(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="reform-native-tool-test-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="re-form-native-tool-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
 

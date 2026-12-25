@@ -1,7 +1,7 @@
 package example;
 
-import design.inherent.reform.authoring.TimeCurve;
-import design.inherent.reform.authoring.TimeLane;
+import design.inherent.re_form.authoring.TimeCurve;
+import design.inherent.re_form.authoring.TimeLane;
 import java.util.List;
 import java.util.Set;
 

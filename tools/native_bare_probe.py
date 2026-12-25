@@ -57,7 +57,7 @@ def probe_ready(parent, log, fixture, target, java_home, observation):
         return None
     if "starting minecraft server version " + target["minecraftVersion"] not in text.lower():
         raise RuntimeError("Native server reported a different game version")
-    if "reform_platform_example" in text:
+    if "re_form_platform_example" in text:
         raise RuntimeError("Bare launch discovered the consumer mod")
     pid = native_jvm(parent, fixture)
     sockets = subprocess.check_output(["lsof", "-a", "-p", str(pid), "-iTCP", "-sTCP:LISTEN", "-nP", "-Fn"],
@@ -67,8 +67,8 @@ def probe_ready(parent, log, fixture, target, java_home, observation):
     if len(listening) != 1 or not listening[0].startswith("127.0.0.1:"):
         raise RuntimeError("Native fixture did not bind exactly its loopback listener")
     tool = str(java_home / "bin/jcmd")
-    entry = ("design.inherent.reform.neoforge.Reform" if target["loader"] == "neoforge"
-             else "design.inherent.reform.fabric.ReformFabric")
+    entry = ("design.inherent.re_form.neoforge.ReForm" if target["loader"] == "neoforge"
+             else "design.inherent.re_form.fabric.ReFormFabric")
     loaded = subprocess.check_output([tool, str(pid), "VM.class_hierarchy", entry],
                                      text=True, timeout=10)
     observation.update(nativePid=pid, expectedEntryPoint=entry, classHierarchy=loaded)
@@ -79,12 +79,12 @@ def probe_ready(parent, log, fixture, target, java_home, observation):
     if "JDK " + str(target["java"]) + "." not in version:
         raise RuntimeError("Native JVM differs from the target runtime")
     dump = subprocess.check_output([tool, str(pid), "Thread.print"], text=True, timeout=10)
-    workers = [line for line in dump.splitlines() if line.startswith('"reform-')]
+    workers = [line for line in dump.splitlines() if line.startswith('"re-form-')]
     if workers:
         raise RuntimeError("Library-only startup created re:form workers")
     return {"status": "PASS", "nativePid": pid, "entryPoint": entry,
             "classHierarchy": loaded, "runtimeVersion": version,
-            "reformWorkerThreads": workers, "listening": listening}
+            "reFormWorkerThreads": workers, "listening": listening}
 
 
 def successful_boot(result, settings):
@@ -109,7 +109,7 @@ def run(project, java_home, timeout, version=None):
     process_exit = fixture / "platform-native-process-exit.json"
     command = ["/usr/bin/env", "JAVA_HOME=" + str(java_home), str(ROOT / "gradlew"),
                "--no-daemon", "-Ptarget=" + project, "-PbareLibrary=true",
-               "-PreformVersion=" + library.version, "-PreformSha256=" + library.sha256,
+               "-PreFormVersion=" + library.version, "-PreFormSha256=" + library.sha256,
                "-PnativeExitReport=" + str(process_exit), "runServer"]
     report = {"status": "FAIL", "target": target, "version": library.version,
               "librarySha256": library.sha256, "scope": "Dedicated library-only native bootstrap; no consumer, GUI or optional Connector qualification",
@@ -136,7 +136,7 @@ def run(project, java_home, timeout, version=None):
                 (report_dir / ("reopen-native-process-exit.json" if reopen else "first-native-process-exit.json")).write_bytes(raw)
                 result["nativeProcessExit"] = json.loads(raw)
             settings = [str(p.relative_to(fixture)) for p in (fixture / "config").rglob("*")
-                        if "reform" in p.name.lower()]
+                        if any(prefix in p.name.lower() for prefix in ("re-form", "re_form", "reform"))]
             report["boots"].append({"reopen": reopen, "run": result, "librarySettingsPaths": settings,
                                     "observation": observation})
             if not successful_boot(result, settings):

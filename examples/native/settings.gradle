@@ -5,7 +5,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'reform-native-consumer'
+rootProject.name = 're-form-native-consumer'
 
 dependencyResolutionManagement {
     versionCatalogs {

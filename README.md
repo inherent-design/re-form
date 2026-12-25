@@ -16,7 +16,10 @@ You can also [build a standalone screen](docs/development/first-screen.md) witho
 
 ## Install a required library
 
-If another mod requires re:form, download `reform-<version>-mc<game>-<loader>.jar` from [the releases](https://github.com/inherent-design/reform/releases) for your game's version and loader. Install it on the sides required by that mod. The combined JAR includes the core; install one matching target variant.
+Check the dependency declared by your mod before choosing a [release](https://github.com/inherent-design/re-form/releases). Match the Minecraft version, loader, and required sides. Install one combined JAR. It includes the core.
+
+- For `reform` through 0.9.1, use the original `reform-<version>-mc<game>-<loader>.jar` and [0.9.1 integration guide](https://github.com/inherent-design/re-form/blob/v0.9.1/docs/publishing.md#consumer-resolution).
+- For `re_form` starting with the 0.10 development line, use `re-form-<version>-mc<game>-<loader>.jar`. Mods must migrate together. Renaming a downloaded file cannot change its mod ID.
 
 | Minecraft | Loaders          | Runtime Java |
 | --------- | ---------------- | ------------ |
@@ -25,7 +28,7 @@ If another mod requires re:form, download `reform-<version>-mc<game>-<loader>.ja
 
 Fabric installations also need matching Fabric API.
 
-The mod ID is `reform`. For development, Maven modules are `design.inherent:reform-<loader>-<game>`; the [artifact recipe](docs/publishing.md#consumer-resolution) gives their repository and dependency configuration. Minecraft supplies DFU and Gson.
+The development branch uses mod ID `re_form` and Maven modules `design.inherent:re-form-<loader>-<game>`; the [artifact recipe](docs/publishing.md#consumer-resolution) gives their repository and dependency configuration. Minecraft supplies DFU and Gson.
 
 Pin the artifact used to build and test your integration. Its installed compatibility window is a separate contract: [runtime admission](docs/development/runtime-admission.md) covers supported update attempts, mandatory dependencies, optional adapters, and recovery. An admitted version is not automatically a tested version.
 

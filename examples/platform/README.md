@@ -1,6 +1,6 @@
 # Native platform examples
 
-Use this independent fixture to compile public API examples and exercise a selected Minecraft/loader target. It resolves one combined `design.inherent:reform-<loader>-<game>` artifact from staged Maven, verifies the original hash, and includes no library source roots. The [target matrix](../../docs/development/platform-targets.md) supplies game, loader, API, and Java inputs.
+Use this independent fixture to compile public API examples and exercise a selected Minecraft/loader target. It resolves one combined `design.inherent:re-form-<loader>-<game>` artifact from staged Maven, verifies the original hash, and includes no library source roots. The [target matrix](../../docs/development/platform-targets.md) supplies game, loader, API, and Java inputs.
 
 For an authoring introduction, start with the [settings-menu quickstart](../../docs/development/getting-started.md) or [component catalog](../../docs/development/component-catalog.md). This page describes verification procedures, not evidence that every scene passed on every target.
 

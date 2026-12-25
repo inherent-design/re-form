@@ -2,9 +2,9 @@ apply from: rootProject.file('gradle/native-common.gradle')
 
 def remapsMinecraft = nativeTarget.remapMinecraft
 loom {
-    accessWidenerPath = file('src/main/resources/reform.accesswidener')
+    accessWidenerPath = file('src/main/resources/re-form.accesswidener')
     mods {
-        reform {
+        re_form {
             sourceSet sourceSets.main
             sourceSet project(':core').sourceSets.main
         }
@@ -39,22 +39,22 @@ repositories {
 
 if (remapsMinecraft) {
     tasks.named('jar') {
-        archiveFileName = "reform-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-dev.jar"
+        archiveFileName = "re-form-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-dev.jar"
     }
     tasks.named('remapJar') {
-        archiveFileName = "reform-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-platform.jar"
+        archiveFileName = "re-form-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-platform.jar"
     }
     tasks.named('sourcesJar') {
-        archiveFileName = "reform-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-dev-sources.jar"
+        archiveFileName = "re-form-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-dev-sources.jar"
     }
     tasks.named('remapSourcesJar') {
-        archiveFileName = "reform-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-sources.jar"
+        archiveFileName = "re-form-${project.version}-mc${nativeTarget.minecraftVersion}-fabric-sources.jar"
     }
     def remappedPlatform = tasks.named('remapJar').flatMap { it.archiveFile }
     def bundled = tasks.register('bundleJar', Jar) {
         description = 'Combine the remapped game adapter with the unchanged neutral core.'
         dependsOn 'remapJar', ':core:classes'
-        archiveFileName = "reform-${project.version}-mc${nativeTarget.minecraftVersion}-fabric.jar"
+        archiveFileName = "re-form-${project.version}-mc${nativeTarget.minecraftVersion}-fabric.jar"
         from({ zipTree(remappedPlatform.get().asFile) }) {
             exclude 'META-INF/MANIFEST.MF', 'LICENSE', 'NOTICE'
         }

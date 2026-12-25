@@ -1,0 +1,62 @@
+package design.inherent.re_form.value;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+import design.inherent.re_form.definition.FieldPath;
+import design.inherent.re_form.presentation.NumericDisplay;
+import design.inherent.re_form.validation.DecodedValue;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Presentation-only declaration over the actual original numeric codec/snapshot policy. */
+final class NumericType<N extends Number> implements ValueType<N> {
+  private final ValueType<N> element;
+  private final ValueShape.Scalar shape;
+
+  NumericType(ValueType<N> element, NumericDisplay display) {
+    this.element = Objects.requireNonNull(element);
+    if (!(element.shape() instanceof ValueShape.Scalar scalar))
+      throw new IllegalArgumentException("Numeric presentation requires its declared scalar type");
+    shape =
+        new ValueShape.Scalar(
+            scalar.kind(),
+            scalar.domain(),
+            scalar.maximumLength(),
+            scalar.choices(),
+            Optional.of(Objects.requireNonNull(display)));
+  }
+
+  ValueType<N> element() {
+    return element;
+  }
+
+  @Override
+  public java.util.Optional<java.lang.reflect.Type> javaType() {
+    return element.javaType();
+  }
+
+  @Override
+  public Codec<N> codec() {
+    return element.codec();
+  }
+
+  @Override
+  public ValueShape.Scalar shape() {
+    return shape;
+  }
+
+  @Override
+  public SnapshotPolicy<N> snapshotPolicy() {
+    return element.snapshotPolicy();
+  }
+
+  @Override
+  public boolean equivalent(N first, N second) {
+    return element.equivalent(first, second);
+  }
+
+  @Override
+  public <O> DecodedValue<N> decode(DynamicOps<O> ops, O input, FieldPath path) {
+    return element.decode(ops, input, path);
+  }
+}

@@ -4,52 +4,67 @@ Resolve a released library from GitHub assets, or qualify and promote a new rele
 
 ## Identity and artifacts
 
-The display name is **re:form**, the repository and mod ID are `reform`, and Java packages use `design.inherent.reform`. Select a game/loader combination from [native targets](development/platform-targets.md); its matrix and pins determine filenames and dependencies. `gradle.properties` supplies the library version.
+The display name is **re:form**, the repository and artifact prefix are `re-form`, the mod ID is `re_form`, and Java packages use `design.inherent.re_form`. Select a game/loader combination from [native targets](development/platform-targets.md); its matrix and pins determine filenames and dependencies. `gradle.properties` supplies the library version.
 
 Source builds check four selected game/loader products and stage twelve files under `build/distributions/`.
 
-- `reform-<version>-mc<game>-<loader>.jar` contains the core and selected adapter once.
-- `reform-<version>-mc<game>-<loader>-sources.jar` contains their matching sources.
-- `reform-<version>-mc<game>-<loader>.pom` declares the target's public dependency metadata.
+- `re-form-<version>-mc<game>-<loader>.jar` contains the core and selected adapter once.
+- `re-form-<version>-mc<game>-<loader>-sources.jar` contains their matching sources.
+- `re-form-<version>-mc<game>-<loader>.pom` declares the target's public dependency metadata.
 
-Maven modules use `design.inherent:reform-<loader>-<game>:<version>`.
+Maven modules use `design.inherent:re-form-<loader>-<game>:<version>`.
 
 The separate development core JAR is for headless development. Minecraft supplies its runtime serialization libraries. The Gradle wrapper is checksum-pinned and retains [Gradle's license](../LICENSE-GRADLE.txt). Archives normalize timestamps and entry order and omit empty directories.
 
+## Migrate from 0.9.1
+
+The 0.10 development line changes loader identity and Java linkage. Upgrade all dependent mods together. Existing releases retain their original bytes, checksums, and filenames under the [renamed repository](https://github.com/inherent-design/re-form/releases). For those builds use the [original recipe](https://github.com/inherent-design/re-form/blob/v0.9.1/docs/publishing.md#consumer-resolution) with the new repository URL.
+
+| Where                                     | Through 0.9.1                            | From 0.10                                 |
+| ----------------------------------------- | ---------------------------------------- | ----------------------------------------- |
+| Loader dependency and library resources   | `reform`                                 | `re_form`                                 |
+| Maven module and download filename prefix | `reform-`                                | `re-form-`                                |
+| Java packages and client entry point      | `design.inherent.reform`, `ClientReform` | `design.inherent.re_form`, `ClientReForm` |
+| Example version property                  | `reform_version`                         | `re_form_version`                         |
+
+Update dependency filters, loader metadata, imports, resource references, and verification hashes. Recompile against an exact matching artifact. Test the installed set together before rollout. Keep your own document IDs, configuration paths, and schema versions stable. Recheck any stored references to library-owned IDs or translation keys.
+
+For an existing installation, finish outstanding recovery with the original version and retain its `.reform-recovery` directory. New recovery records use `.re-form-recovery`. To retain fact labels, copy `config/reform-client-presentation.txt` to `config/re-form-client-presentation.txt` with the client stopped and only if the destination is absent. You can also choose the labels again in [Document actions](development/setting-facts.md). The rename performs no automatic file moves.
+
 ## Consumer resolution
 
-Resolve an exact release from GitHub's artifact-only Ivy repository. The following Gradle fragment selects NeoForge 1.21.1; set `reform_version` to the published version your project has selected. Keep the fixed `reform` filename prefix, since substituting `[artifact]` would request a nonexistent asset.
+Resolve an exact release from GitHub's artifact-only Ivy repository. The following Gradle fragment selects NeoForge 1.21.1; set `re_form_version` to the published version your project has selected. Keep the fixed `re-form` filename prefix, since substituting `[artifact]` would request a nonexistent asset.
 
 ```groovy
-def reformVersion = providers.gradleProperty('reform_version').get()
+def reFormVersion = providers.gradleProperty('re_form_version').get()
 repositories {
     exclusiveContent {
         forRepository {
             ivy {
-                url = uri('https://github.com/inherent-design/reform/releases/download')
-                patternLayout { artifact 'v[revision]/reform-[revision]-mc1.21.1-neoforge.[ext]' }
+                url = uri('https://github.com/inherent-design/re-form/releases/download')
+                patternLayout { artifact 'v[revision]/re-form-[revision]-mc1.21.1-neoforge.[ext]' }
                 metadataSources { artifact() }
             }
         }
-        filter { includeModule 'design.inherent', 'reform-neoforge-1.21.1' }
+        filter { includeModule 'design.inherent', 're-form-neoforge-1.21.1' }
     }
 }
 configurations {
-    reformArtifact {
+    reFormArtifact {
         canBeConsumed = false
         canBeResolved = true
         transitive = false
     }
 }
 dependencies {
-    reformArtifact("design.inherent:reform-neoforge-1.21.1:${reformVersion}")
-    implementation(files(configurations.reformArtifact))
+    reFormArtifact("design.inherent:re-form-neoforge-1.21.1:${reFormVersion}")
+    implementation(files(configurations.reFormArtifact))
 }
 ```
 
-For another target, change the module and game/loader filename together. Fabric 1.21.1's remapping build uses `modImplementation(files(configurations.reformArtifact))`; unobfuscated Fabric 26.3 uses `implementation`. The coordinate resolves in the dedicated configuration, and the native build consumes its original archive as a file collection. This also avoids Loom requesting project-source mod metadata from an artifact-only repository; `@jar` alone does not provide that metadata. These build choices are separate from the installed mod identity. [Verification](development/verification.md#current-published-coverage) records public availability and checked resolution.
+For another target, change the module and game/loader filename together. Fabric 1.21.1's remapping build uses `modImplementation(files(configurations.reFormArtifact))`; unobfuscated Fabric 26.3 uses `implementation`. The coordinate resolves in the dedicated configuration, and the native build consumes its original archive as a file collection. This also avoids Loom requesting project-source mod metadata from an artifact-only repository; `@jar` alone does not provide that metadata. These build choices are separate from the installed mod identity. [Verification](development/verification.md#current-published-coverage) records public availability and checked resolution.
 
-Compare the resolved JAR against the release checksum. Declare `reform` as required in loader metadata on the sides using its APIs. Native mods can use a nontransitive dependency because Minecraft supplies DFU and Gson. The artifact-only repository does not read the supplied POM. Headless consumers must also declare the selected game's exact DFU and Gson inputs from the [target pins](development/platform-targets.md), admitting `com.mojang` from `https://libraries.minecraft.net/` and other dependencies from Maven Central. `verifyPublicConsumer` exercises every target through both its staged Maven metadata and its release-shaped artifact-only repository. The latter has no staged-Maven fallback and declares those serialization dependencies explicitly. These local checks do not establish public upload availability.
+Compare the resolved JAR against the release checksum. Declare `re_form` as required in loader metadata on the sides using its APIs. Native mods can use a nontransitive dependency because Minecraft supplies DFU and Gson. The artifact-only repository does not read the supplied POM. Headless consumers must also declare the selected game's exact DFU and Gson inputs from the [target pins](development/platform-targets.md), admitting `com.mojang` from `https://libraries.minecraft.net/` and other dependencies from Maven Central. `verifyPublicConsumer` exercises every target through both its staged Maven metadata and its release-shaped artifact-only repository. The latter has no staged-Maven fallback and declares those serialization dependencies explicitly. These local checks do not establish public upload availability.
 
 Keep the build pin separate from installed [runtime admission](development/runtime-admission.md). A checked API floor, bounded stable family, qualifier guards, and exclusions can admit an update attempt without changing the engineering pin. Admission alone does not establish that an update was tested.
 

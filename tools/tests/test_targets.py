@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class TargetMatrix(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix="reform-targets-")
+        temporary = tempfile.TemporaryDirectory(prefix="re-form-targets-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         (self.root / "gradle").mkdir()

@@ -1,11 +1,11 @@
 package example;
 
 import com.google.gson.JsonParser;
-import design.inherent.reform.definition.*;
-import design.inherent.reform.edit.*;
-import design.inherent.reform.migration.SourceSchemaState;
-import design.inherent.reform.serialization.*;
-import design.inherent.reform.value.*;
+import design.inherent.re_form.definition.*;
+import design.inherent.re_form.edit.*;
+import design.inherent.re_form.migration.SourceSchemaState;
+import design.inherent.re_form.serialization.*;
+import design.inherent.re_form.value.*;
 import java.math.BigDecimal;
 import java.util.concurrent.atomic.AtomicInteger;
 

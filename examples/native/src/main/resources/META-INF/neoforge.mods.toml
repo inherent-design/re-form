@@ -3,25 +3,25 @@ loaderVersion="[4,)"
 license="Apache-2.0"
 
 [[mods]]
-modId="reform_native_example"
+modId="re_form_native_example"
 version="1.0.0"
 displayName="re:form native example"
 description='''Independent public-API settings example. Not a production village or world-generation mod.'''
 
-[[dependencies.reform_native_example]]
+[[dependencies.re_form_native_example]]
 modId="minecraft"
 type="required"
 versionRange="[1.21.1]"
 side="BOTH"
 
-[[dependencies.reform_native_example]]
+[[dependencies.re_form_native_example]]
 modId="neoforge"
 type="required"
 versionRange="[21.1.265,21.2)"
 side="BOTH"
 
-[[dependencies.reform_native_example]]
-modId="reform"
+[[dependencies.re_form_native_example]]
+modId="re_form"
 type="required"
-versionRange="[${reformVersion}]"
+versionRange="[${reFormVersion}]"
 side="BOTH"

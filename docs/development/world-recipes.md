@@ -32,7 +32,7 @@ Each recipe owner retains up to eight distinct default revisions and reuses an a
 
 `WorldRecipe.importCatalog(sources)` supplies this actual recipe definition's standard bounded value/envelope import formats. `screen(title, catalog)` declares those admitted sources on the same generated form; it checks the exact definition before constructing a view.
 
-[PlatformWorldDefaultsChecks](../../examples/platform/src/main/java/example/reform/platform/PlatformWorldDefaultsChecks.java) supplies the defaults owner, recipe, registered import source, and their actual host/service bindings.
+[PlatformWorldDefaultsChecks](../../examples/platform/src/main/java/example/re_form/platform/PlatformWorldDefaultsChecks.java) supplies the defaults owner, recipe, registered import source, and their actual host/service bindings.
 
 The defaults document and creation recipe may have different logical IDs while their explicitly declared import format admits compatible authored values. No conversion is inferred from matching Java class names or filesystem paths. Target constraints still validate the whole imported candidate.
 

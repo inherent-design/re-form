@@ -24,7 +24,7 @@ def loader = testedInputs ?
     pin(target.loaderVersionRef)
 def fabricApi = target.fabricApiVersionRef ? pin(testedInputs ?
     target.testedFabricApiVersionRef ?: target.fabricApiVersionRef : target.fabricApiVersionRef) : null
-def libraryVersion = providers.gradleProperty('reformVersion').get()
+def libraryVersion = providers.gradleProperty('reFormVersion').get()
 def bareLibrary = providers.gradleProperty('bareLibrary').getOrElse('false').toBoolean()
 def withRecipeViewer = providers.gradleProperty('withRecipeViewer').getOrElse('')
 if (withRecipeViewer && !(withRecipeViewer in ['jei', 'emi', 'both'])) throw new GradleException('Select an admitted recipe viewer')
@@ -35,8 +35,8 @@ if (minimumRecipeViewer && (!(withRecipeViewer in ['jei', 'both']) || !target.je
 def withConnector = providers.gradleProperty('withConnector').getOrElse('false').toBoolean()
 if (withConnector && !target.connectorVersionRef)
     throw new GradleException('No qualified Connector input is declared for this target')
-def libraryModule = "reform-${target.loader}-${game}"
-group = 'example.reform.platform'
+def libraryModule = "re-form-${target.loader}-${game}"
+group = 'example.re_form.platform'
 version = '1.0.0'
 layout.buildDirectory = file("build/${targetId}${bareLibrary ? '-bare' : ''}")
 
@@ -108,14 +108,14 @@ if (target.loader == 'neoforge') {
             }
             client { client(); gameDirectory = file(fixtureDirectory); jvmArgument '-Xmx2G' }
         }
-        if (!bareLibrary) mods { reform_platform_example { sourceSet sourceSets.main } }
+        if (!bareLibrary) mods { re_form_platform_example { sourceSet sourceSets.main } }
     }
 } else {
     apply plugin: target.remapMinecraft ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
     loom {
         if (game == '1.21.1' && !bareLibrary)
             accessWidenerPath = file('src/minecraft-1_21_1/resources/platform-probe.accesswidener')
-        if (!bareLibrary) mods { reform_platform_example { sourceSet sourceSets.main } }
+        if (!bareLibrary) mods { re_form_platform_example { sourceSet sourceSets.main } }
         runs {
             server { server(); runDir fixtureDirectory; vmArg '-Xmx2G'; programArg '--nogui' }
             client { client(); runDir fixtureDirectory; vmArg '-Xmx2G' }
@@ -196,12 +196,12 @@ tasks.register('verifyLibrary') {
         detached.transitive = false
         def artifact = detached.singleFile
         def actual = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
-        if (actual != providers.gradleProperty('reformSha256').get())
+        if (actual != providers.gradleProperty('reFormSha256').get())
             throw new GradleException('Platform consumer resolved a different library JAR')
         // A changed original can leave Loom's same-coordinate remap cached. Refuse reuse.
         def coordinate = "design.inherent:${libraryModule}:${libraryVersion}"
         def identity = java.security.MessageDigest.getInstance('SHA-256').digest(coordinate.getBytes('UTF-8')).encodeHex().toString()
-        def seal = layout.projectDirectory.file(".gradle/reform-library-inputs/${identity}.sha256").asFile.toPath()
+        def seal = layout.projectDirectory.file(".gradle/re-form-library-inputs/${identity}.sha256").asFile.toPath()
         java.nio.file.Files.createDirectories(seal.parent)
         try {
             java.nio.file.Files.writeString(seal, actual + "\n", java.nio.file.StandardOpenOption.CREATE_NEW)
@@ -217,7 +217,7 @@ tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach { depends
 if (bareLibrary) tasks.named('runServer') { standardInput = System.in }
 tasks.named('processResources') {
     inputs.properties([game: game, loader: loader, libraryVersion: libraryVersion, fmlVersionRange: target.fmlVersionRange ?: '', javaVersion: target.java])
-    filesMatching(['META-INF/neoforge.mods.toml', 'fabric.mod.json', 'reform-platform-client.mixins.json']) {
+    filesMatching(['META-INF/neoforge.mods.toml', 'fabric.mod.json', 're-form-platform-client.mixins.json']) {
         expand game: game, loader: loader, libraryVersion: libraryVersion, fmlVersionRange: target.fmlVersionRange ?: '', javaVersion: target.java,
             nativeItemMixins: game == '26.3' ? ', "NativeItemConsumptionMixin", "NativeItemFeatureMixin"' : '',
             nativeUnloadMixins: game == '1.21.1' ? ', "NativeChunkUnloadMixin"' : '',

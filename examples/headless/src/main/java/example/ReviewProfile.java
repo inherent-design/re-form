@@ -1,32 +1,32 @@
 package example;
 
-import design.inherent.reform.definition.DocumentId;
-import design.inherent.reform.definition.FieldKey;
-import design.inherent.reform.definition.FieldPath;
-import design.inherent.reform.definition.RecordType;
-import design.inherent.reform.definition.Schema;
-import design.inherent.reform.edit.ConflictReview;
-import design.inherent.reform.edit.DraftLimits;
-import design.inherent.reform.edit.DraftTree;
-import design.inherent.reform.edit.EditSession;
-import design.inherent.reform.importing.FileImportSource;
-import design.inherent.reform.importing.ImportFormat;
-import design.inherent.reform.importing.ImportInput;
-import design.inherent.reform.importing.JsonImportFormat;
-import design.inherent.reform.operation.DocumentActions;
-import design.inherent.reform.operation.OperationDescriptor.EntryPoint;
-import design.inherent.reform.owner.CommitReceipt;
-import design.inherent.reform.owner.EditorActor;
-import design.inherent.reform.owner.FileOwner;
-import design.inherent.reform.owner.OwnerContext;
-import design.inherent.reform.serialization.JsonInput;
-import design.inherent.reform.serialization.JsonLimits;
-import design.inherent.reform.storage.JsonStore;
-import design.inherent.reform.storage.OwnedFile;
-import design.inherent.reform.storage.StorageBinding;
-import design.inherent.reform.validation.Issue;
-import design.inherent.reform.validation.ValidationReport;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.definition.DocumentId;
+import design.inherent.re_form.definition.FieldKey;
+import design.inherent.re_form.definition.FieldPath;
+import design.inherent.re_form.definition.RecordType;
+import design.inherent.re_form.definition.Schema;
+import design.inherent.re_form.edit.ConflictReview;
+import design.inherent.re_form.edit.DraftLimits;
+import design.inherent.re_form.edit.DraftTree;
+import design.inherent.re_form.edit.EditSession;
+import design.inherent.re_form.importing.FileImportSource;
+import design.inherent.re_form.importing.ImportFormat;
+import design.inherent.re_form.importing.ImportInput;
+import design.inherent.re_form.importing.JsonImportFormat;
+import design.inherent.re_form.operation.DocumentActions;
+import design.inherent.re_form.operation.OperationDescriptor.EntryPoint;
+import design.inherent.re_form.owner.CommitReceipt;
+import design.inherent.re_form.owner.EditorActor;
+import design.inherent.re_form.owner.FileOwner;
+import design.inherent.re_form.owner.OwnerContext;
+import design.inherent.re_form.serialization.JsonInput;
+import design.inherent.re_form.serialization.JsonLimits;
+import design.inherent.re_form.storage.JsonStore;
+import design.inherent.re_form.storage.OwnedFile;
+import design.inherent.re_form.storage.StorageBinding;
+import design.inherent.re_form.validation.Issue;
+import design.inherent.re_form.validation.ValidationReport;
+import design.inherent.re_form.value.ValueTypes;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -185,7 +185,7 @@ public final class ReviewProfile {
 
   private static void verifyStorage(Schema<Profile> definition, JsonLimits limits)
       throws Exception {
-    Path fixture = Files.createTempDirectory("reform-public-");
+    Path fixture = Files.createTempDirectory("re-form-public-");
     try (var ownerExecutor = Executors.newSingleThreadExecutor();
         var worker = Executors.newSingleThreadExecutor()) {
       var binding = StorageBinding.newJson(fixture, definition.id());
@@ -299,7 +299,7 @@ public final class ReviewProfile {
                           .change(
                               FieldPath.ROOT.field("name"),
                               ignored ->
-                                  new design.inherent.reform.edit.DraftNode.Scalar(
+                                  new design.inherent.re_form.edit.DraftNode.Scalar(
                                       "Imported draft")),
                       "Stage reviewed profile"));
           if (!staged

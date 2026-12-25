@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "project": {
-    "repository": "inherent-design/reform",
+    "repository": "inherent-design/re-form",
     "displayName": "re:form",
-    "modId": "reform",
-    "artifactPrefix": "reform"
+    "modId": "re_form",
+    "artifactPrefix": "re-form"
   },
   "tooling": {
     "repository": "inherent-design/mc-mod-workflows",
-    "sha": "c8e1e1362ac3267c3e990eb6144a21ec593e3f08"
+    "sha": "f2ce82b023656b308cd1cb0880f5cd5e71491d8b"
   },
   "version": {
     "file": "gradle.properties",
@@ -164,7 +164,7 @@
   },
   "providers": {
     "enabled": true,
-    "profile": "reform-v2",
+    "profile": "re-form-v2",
     "config": "release-providers.json",
     "legacyTags": [
       "v0.6.2"

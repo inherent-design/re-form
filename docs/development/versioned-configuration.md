@@ -42,7 +42,7 @@ After interruption or an unknown result, call `reconcile(entryPoint, operationId
 
 A returned resume plan is service-minted observation, not serialized approval. `resume(entryPoint, plan)` requires a fresh admitted decision and the same original operation. With ORIGINAL it conditionally reuses retained target bytes; with TARGET it skips persistence and uses only the actual owner's safe publication policy. Changed source, declaration, format, permission, or lifetime invalidates the selection. OTHER/MISSING/UNAVAILABLE hold rather than overwrite. Unknown external application effects need their owner's reconciliation; they do not justify replaying a callback.
 
-The [real child-process recovery tests](../../core/src/test/java/design/inherent/reform/owner/MigrationProcessRecoveryTest.java) interrupt actual product backup/journal/replacement/publication boundaries and observe recovery from a fresh JVM. They are deliberately separate from the ordinary runnable example: a modeled phase or a successful in-process call does not prove crash behavior. [Verification](verification.md) records the actual tested snapshot and limitations.
+The [real child-process recovery tests](../../core/src/test/java/design/inherent/re_form/owner/MigrationProcessRecoveryTest.java) interrupt actual product backup/journal/replacement/publication boundaries and observe recovery from a fresh JVM. They are deliberately separate from the ordinary runnable example: a modeled phase or a successful in-process call does not prove crash behavior. [Verification](verification.md) records the actual tested snapshot and limitations.
 
 ## Restore conditionally
 
@@ -56,7 +56,7 @@ The public example verifies preview without effects, explicit upgrade, read-only
 
 ## Recovery files, limits, and privacy
 
-Recovery lives beside the owned source under `.reform-recovery/<source-key>/<operation-uuid>/`. The service owns the canonical source key and immutable records; callers should use returned references and diagnostics rather than assemble paths. Source bytes may be sensitive. Recovery preserves their confidentiality requirements, validates actual filesystem identity, and refuses unsupported permissions instead of making a more public copy. Do not put recovery bytes, secrets, or local paths in public reports.
+Recovery lives beside the owned source under `.re-form-recovery/<source-key>/<operation-uuid>/`. The service owns the canonical source key and immutable records; callers should use returned references and diagnostics rather than assemble paths. Source bytes may be sensitive. Recovery preserves their confidentiality requirements, validates actual filesystem identity, and refuses unsupported permissions instead of making a more public copy. Do not put recovery bytes, secrets, or local paths in public reports.
 
 Standard declaration limits are 32 versions, 31 steps, 128 changes, 64 diagnostics, 65,536 bytes per metadata record, and 32 state records. Standard retention admits at most eight settled points and 8 MiB per source. One unresolved operation and its reservation also participate in admission. Source parsing/draft/queue bounds remain independent. Full capacity or insufficient space refuses before effects; an unresolved or held point is not disposable merely because it is old. No silent truncation or uncontrolled pruning is offered.
 

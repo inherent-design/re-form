@@ -98,7 +98,7 @@ Image details retain preparation status, current versus earlier image provenance
 
 For example, create a provider once in an admitted custom-view factory, then return a cached declaration from its projection:
 
-See the [complete maintained example](../../examples/platform/src/main/java/example/reform/platform/PlatformLoadedGraphicChecks.java) for construction, imports, and the actual host/service bindings.
+See the [complete maintained example](../../examples/platform/src/main/java/example/re_form/platform/PlatformLoadedGraphicChecks.java) for construction, imports, and the actual host/service bindings.
 
 The declaration is a loaded-resource view. To preview edited profile output, use the actual document provider instead.
 

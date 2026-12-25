@@ -17,7 +17,7 @@ else:
     from native_library import select_library
 
 ROOT = Path(__file__).resolve().parents[1]
-MARKER = ".reform-form-fixture.json"
+MARKER = ".re-form-form-fixture.json"
 
 
 def create_fixture(fixture, token, client=True):
@@ -187,7 +187,7 @@ def run(java_home, timeout, lifecycle_only=False, recipe_only=False, structured_
     command = [str(ROOT / "gradlew"), "--no-daemon"]
     if java_home:
         command.append("-Dorg.gradle.java.home=" + str(java_home))
-    command.extend([f"-PreformVersion={version}", f"-PreformArtifact={library.module}", f"-PreformSha256={digest}", "-PnativeProbe=true"])
+    command.extend([f"-PreFormVersion={version}", f"-PreFormArtifact={library.module}", f"-PreFormSha256={digest}", "-PnativeProbe=true"])
     report_dir = ROOT / "build/reports/native-form"
     report_dir.mkdir(parents=True, exist_ok=True)
     token = str(uuid.uuid4())
@@ -269,7 +269,7 @@ def run(java_home, timeout, lifecycle_only=False, recipe_only=False, structured_
             if mode == "integrated":
                 sources = fixture / "config"
                 sources.mkdir(parents=True, exist_ok=True)
-                (sources / "reform-server-native.toml").write_text(
+                (sources / "re-form-server-native.toml").write_text(
                     "# Native server policy; no replacement JSON serializer.\nlevel = 4\n")
             if mode in ("workflow", "batch"):
                 sources = fixture / "config"
@@ -277,7 +277,7 @@ def run(java_home, timeout, lifecycle_only=False, recipe_only=False, structured_
                 (sources / "legacy registered-client.toml").write_text('live = 4\nworld = 1\ngame = 1\n')
                 (sources / "legacy-defaults.toml").write_text('level = 3\n')
             if mode == "defaults-invalid":
-                invalid = fixture / "config/reform_native_example/future_defaults.json"
+                invalid = fixture / "config/re_form_native_example/future_defaults.json"
                 invalid.parent.mkdir(parents=True, exist_ok=True)
                 invalid.write_text("{invalid future defaults")
             if mode == "registered":
@@ -299,15 +299,15 @@ def run(java_home, timeout, lifecycle_only=False, recipe_only=False, structured_
                 (sources / "counter.txt").write_text("count=6\n")
                 (sources / "broken.properties").write_text("enabled=TRUE\nsize=4\ntitle=before\n")
             if mode == "numeric":
-                source = fixture / "config/reform_native_example/numeric.json"
+                source = fixture / "config/re_form_native_example/numeric.json"
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text("{invalid numeric fixture")
             if mode == "malformed":
-                saved = fixture / "config/reform_native_example/preferences.json"
+                saved = fixture / "config/re_form_native_example/preferences.json"
                 (fixture / "native-form-valid.json").write_bytes(saved.read_bytes())
                 saved.write_text("{invalid retained input")
             if mode == "reentrant":
-                source = fixture / "config/reform_native_example_probe/lifecycle.json"
+                source = fixture / "config/re_form_native_example_probe/lifecycle.json"
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text("{invalid retained input")
             evidence = fixture / "native-form-report.json"

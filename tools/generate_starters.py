@@ -31,17 +31,17 @@ def generate(destination, version, author_path="both"):
         omitted = {"screen": ["ExampleClient", "SettingsClient", "SettingsExample", "ExampleSchema"],
                    "settings": ["ExampleClient", "ScreenClient", "ScreenExample", "SubjectControls"], "both": []}
         for name in omitted[author_path]:
-            (out / f'src/main/java/example/reform/{name}.java').unlink()
+            (out / f'src/main/java/example/re_form/{name}.java').unlink()
         entry = {"screen": "ScreenClient", "settings": "SettingsClient", "both": "ExampleClient"}[author_path]
-        (out / 'src/main/java/example/reform/ExampleEntry.java').write_text(f'''package example.reform;
-import design.inherent.reform.minecraft.client.ClientRegistration;
+        (out / 'src/main/java/example/re_form/ExampleEntry.java').write_text(f'''package example.re_form;
+import design.inherent.re_form.minecraft.client.ClientRegistration;
 /** Explicit generated starting path, not a runtime settings source. */
 final class ExampleEntry {{
   static void register(ClientRegistration registration) {{ {entry}.register(registration); }}
   private ExampleEntry() {{}}
 }}
 ''')
-        (out / 'src/main/resources/reform-example-path.json').write_text(json.dumps({'path': author_path}) + '\n')
+        (out / 'src/main/resources/re-form-example-path.json').write_text(json.dumps({'path': author_path}) + '\n')
         for name in ['gradlew', 'gradlew.bat', 'LICENSE-GRADLE.txt']:
             shutil.copy2(ROOT / name, out / name)
         shutil.copytree(ROOT / 'gradle/wrapper', out / 'gradle/wrapper')
@@ -54,11 +54,11 @@ final class ExampleEntry {{
         maven { url = 'https://maven.fabricmc.net/' }
     }
 }
-rootProject.name = 'reform-example'
+rootProject.name = 're-form-example'
 ''')
         (out / 'gradle.properties').write_text(f'''org.gradle.jvmargs=-Xmx2G
 org.gradle.workers.max=2
-reform_version={version}
+re_form_version={version}
 ''')
         build = f'''plugins {{
     id 'java'
@@ -69,9 +69,9 @@ reform_version={version}
             plugin = 'net.fabricmc.fabric-loom-remap' if target['remapMinecraft'] else 'net.fabricmc.fabric-loom'
             build += f"    id '{plugin}' version '{loom}'\n"
         build += f'''}}
-group = 'example.reform'
+group = 'example.re_form'
 version = '1.0.1'
-def reformVersion = providers.gradleProperty('reform_version').get()
+def reFormVersion = providers.gradleProperty('re_form_version').get()
 java {{ toolchain.languageVersion = JavaLanguageVersion.of({target['java']}) }}
 tasks.withType(JavaCompile).configureEach {{
     options.release = {target['java']}
@@ -87,23 +87,23 @@ repositories {{
         forRepository {{
             // An explicit local repository is only for an unpublished development candidate.
             // Ordinary release resolution has no local fallback.
-            if (providers.gradleProperty('reform_repository').isPresent()) {{
-                maven {{ url = uri(providers.gradleProperty('reform_repository').get()) }}
+            if (providers.gradleProperty('re_form_repository').isPresent()) {{
+                maven {{ url = uri(providers.gradleProperty('re_form_repository').get()) }}
             }} else {{
                 ivy {{
-                    url = uri('https://github.com/inherent-design/reform/releases/download')
-                    patternLayout {{ artifact 'v[revision]/reform-[revision]-mc{game}-{loader}.[ext]' }}
+                    url = uri('https://github.com/inherent-design/re-form/releases/download')
+                    patternLayout {{ artifact 'v[revision]/re-form-[revision]-mc{game}-{loader}.[ext]' }}
                     metadataSources {{ artifact() }}
                 }}
             }}
         }}
-        filter {{ includeModule 'design.inherent', 'reform-{loader}-{game}' }}
+        filter {{ includeModule 'design.inherent', 're-form-{loader}-{game}' }}
     }}
 }}
 '''
         if loader == 'neoforge':
             build += f'''dependencies {{
-    implementation("design.inherent:reform-{loader}-{game}:${{reformVersion}}") {{ transitive = false }}
+    implementation("design.inherent:re-form-{loader}-{game}:${{reFormVersion}}") {{ transitive = false }}
 }}
 neoForge {{
     version = '{loader_version}'
@@ -111,11 +111,11 @@ neoForge {{
         client {{ client(); gameDirectory = file('run') }}
         server {{ server(); gameDirectory = file('run-server'); programArgument '--nogui' }}
     }}
-    mods {{ reform_example {{ sourceSet sourceSets.main }} }}
+    mods {{ re_form_example {{ sourceSet sourceSets.main }} }}
 }}
 '''
             side = 'getDist()' if game == '26.3' else 'dist'
-            (out / 'src/main/java/example/reform/ExampleSide.java').write_text(f'''package example.reform;
+            (out / 'src/main/java/example/re_form/ExampleSide.java').write_text(f'''package example.re_form;
 final class ExampleSide {{
   static boolean isClient() {{ return net.neoforged.fml.loading.FMLEnvironment.{side}.isClient(); }}
   private ExampleSide() {{}}
@@ -127,24 +127,24 @@ final class ExampleSide {{
 loaderVersion="{target['fmlVersionRange']}"
 license="Apache-2.0"
 [[mods]]
-modId="reform_example"
+modId="re_form_example"
 version="1.0.1"
 displayName="re:form author examples"
 description="Settings and standalone screen examples."
-[[dependencies.reform_example]]
+[[dependencies.re_form_example]]
 modId="neoforge"
 type="required"
 versionRange="[{loader_version},{target['loaderUpperBound']})"
 side="BOTH"
-[[dependencies.reform_example]]
+[[dependencies.re_form_example]]
 modId="minecraft"
 type="required"
 versionRange="[{game}]"
 side="BOTH"
-[[dependencies.reform_example]]
-modId="reform"
+[[dependencies.re_form_example]]
+modId="re_form"
 type="required"
-versionRange="[${{reformVersion}}]"
+versionRange="[${{reFormVersion}}]"
 side="CLIENT"
 ''')
         else:
@@ -158,7 +158,7 @@ side="CLIENT"
                 build += f"    minecraft 'com.mojang:minecraft:{game}'\n"
             build += f'''    {dep} 'net.fabricmc:fabric-loader:{loader_version}'
     {dep} 'net.fabricmc.fabric-api:fabric-api:{pins[target['fabricApiVersionRef']]}'
-    {dep}("design.inherent:reform-{loader}-{game}:${{reformVersion}}") {{ transitive = false }}
+    {dep}("design.inherent:re-form-{loader}-{game}:${{reFormVersion}}") {{ transitive = false }}
     if (providers.gradleProperty('with_mod_menu').getOrElse('false').toBoolean())
         {mm} 'maven.modrinth:modmenu:{pins[target['modMenuVersionRef']]}'
 }}
@@ -167,21 +167,21 @@ loom {{ runs {{ client {{ client(); runDir 'run' }} }} }}
 '''
             meta = out / 'src/main/resources/fabric.mod.json'
             meta.write_text(json.dumps({
-                'schemaVersion': 1, 'id': 'reform_example', 'version': '1.0.1',
+                'schemaVersion': 1, 'id': 're_form_example', 'version': '1.0.1',
                 'name': 're:form author examples', 'description': 'Settings and standalone screen examples.',
                 'license': 'Apache-2.0', 'environment': 'client',
-                'entrypoints': {'main': ['example.reform.ExampleMod'], 'client': ['example.reform.FabricExampleClient']},
+                'entrypoints': {'main': ['example.re_form.ExampleMod'], 'client': ['example.re_form.FabricExampleClient']},
                 'depends': {'minecraft': game, 'java': f">={target['java']}", 'fabricloader': f'>={loader_version}',
-                            'fabric-api': '*', 'reform': '${reformVersion}'}}, indent=2)+'\n')
+                            'fabric-api': '*', 're_form': '${reFormVersion}'}}, indent=2)+'\n')
         build += '''tasks.named('processResources') {
-    inputs.property('reformVersion', reformVersion)
-    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand(reformVersion: reformVersion) }
+    inputs.property('reFormVersion', reFormVersion)
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand(reFormVersion: reFormVersion) }
 }
 '''
         (out / 'build.gradle').write_text(build)
         lessons = []
         if author_path in ('settings', 'both'):
-            lessons.append("`/examplesettings` opens the actual settings GUI after chat closes. Edit Enabled, Distance, and Label, then Save. `/examplechoices` offers Near/Far choices through the same owner without narrowing its numeric domain. Label is conditional on Enabled. `/exampleprefs` is the typed CLI, not a GUI command. The source is `run/config/reform_example/preferences.json` with a `schemaVersion`/`values` envelope. Invalid distance blocks Save; repair it without losing other draft values. Reopen to see saved values. `/examplevalue` captures the actual published distance at an explicit opening boundary or displays unavailable feedback.")
+            lessons.append("`/examplesettings` opens the actual settings GUI after chat closes. Edit Enabled, Distance, and Label, then Save. `/examplechoices` offers Near/Far choices through the same owner without narrowing its numeric domain. Label is conditional on Enabled. `/exampleprefs` is the typed CLI, not a GUI command. The source is `run/config/re_form_example/preferences.json` with a `schemaVersion`/`values` envelope. Invalid distance blocks Save; repair it without losing other draft values. Reopen to see saved values. `/examplevalue` captures the actual published distance at an explicit opening boundary or displays unavailable feedback.")
         if author_path in ('screen', 'both'):
             lessons.append("`/examplescreen` opens the standalone screen after chat closes. Toggle Enable preview, open details, and use Back to return to the same toggle. Resize and close; a new invocation starts fresh state. `/examplesubject` opens the four-family catalogue and its custom projected-value slot. Screen-only generation contains no settings schema or registration classes and creates no settings file.")
         lesson = "\n\n".join(lessons)
@@ -191,7 +191,7 @@ This independent {loader} {game} mod selects the **{author_path}** author path. 
 
 ## Run
 
-Select a published matching artifact in `gradle.properties`, then run `./gradlew build runClient` (Windows: `gradlew.bat build runClient`). The checked-in exact library pin is `{version}`; if that development coordinate has not been published, obtain its reviewed Maven candidate and explicitly pass `-Preform_repository=/absolute/path/to/repository`. There is no silent local fallback.
+Select a published matching artifact in `gradle.properties`, then run `./gradlew build runClient` (Windows: `gradlew.bat build runClient`). The checked-in exact library pin is `{version}`; if that development coordinate has not been published, obtain its reviewed Maven candidate and explicitly pass `-Pre_form_repository=/absolute/path/to/repository`. There is no silent local fallback.
 
 Join a disposable local world to use this path's client commands. This example changes no gameplay or server policy.
 
@@ -201,7 +201,7 @@ Join a disposable local world to use this path's client commands. This example c
 
 ## Change the examples
 
-`ExampleSchema` is neutral data/validation. `SettingsExample` registers one owner and its layout. `ScreenExample` is independent of both; it uses one complete local subject, real commands, and managed child/back lifetime. `ScreenClient` and `SettingsClient` wire their independent entries through the small `ExampleCommands` adapter. The generated entry selects the requested path; unused path sources are omitted. Labels are in `assets/reform_example/lang/en_us.json`.
+`ExampleSchema` is neutral data/validation. `SettingsExample` registers one owner and its layout. `ScreenExample` is independent of both; it uses one complete local subject, real commands, and managed child/back lifetime. `ScreenClient` and `SettingsClient` wire their independent entries through the small `ExampleCommands` adapter. The generated entry selects the requested path; unused path sources are omitted. Labels are in `assets/re_form_example/lang/en_us.json`.
 
 The exact build pin and packaged dependency requirement agree. Widen installed admission only after reviewing the API floor, upper family, qualifier guards, and tested inputs. Selecting a development artifact is not publication or proof of arbitrary compatible versions.
 ''')

@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "id": "reform",
+  "id": "re_form",
   "version": "${version}",
   "name": "re:form",
-  "icon": "assets/reform/logo.png",
+  "icon": "assets/re_form/logo.png",
   "description": "A configuration and UI component library for Minecraft mods.",
   "authors": [
     "inherent.design contributors"
   ],
   "license": "Apache-2.0",
   "environment": "*",
-  "accessWidener": "reform.accesswidener",
+  "accessWidener": "re-form.accesswidener",
   "mixins": [
-    "reform.client.mixins.json"
+    "re-form.client.mixins.json"
   ],
   "entrypoints": {
     "main": [
-      "design.inherent.reform.fabric.ReformFabric"
+      "design.inherent.re_form.fabric.ReFormFabric"
     ],
     "modmenu": [
-      "design.inherent.reform.fabric.client.ReformModMenu"
+      "design.inherent.re_form.fabric.client.ReFormModMenu"
     ],
     "jei_mod_plugin": [
-      "design.inherent.reform.minecraft.optional.jei.ReformJeiPlugin"
+      "design.inherent.re_form.minecraft.optional.jei.ReFormJeiPlugin"
     ]
   },
   "depends": {
@@ -32,8 +32,8 @@
     "java": ">=${javaVersion}"
   },
   "contact": {
-    "homepage": "https://github.com/inherent-design/reform",
-    "issues": "https://github.com/inherent-design/reform/issues"
+    "homepage": "https://github.com/inherent-design/re-form",
+    "issues": "https://github.com/inherent-design/re-form/issues"
   },
   "breaks": {
     "jei": [

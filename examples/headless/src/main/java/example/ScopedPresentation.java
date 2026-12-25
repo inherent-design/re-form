@@ -1,13 +1,13 @@
 package example;
 
-import design.inherent.reform.definition.DocumentId;
-import design.inherent.reform.owner.OwnerContext;
-import design.inherent.reform.owner.PolicyRefusal;
-import design.inherent.reform.presentation.ViewStateKey;
-import design.inherent.reform.presentation.ui.UiLimits;
-import design.inherent.reform.presentation.ui.UiObservation;
-import design.inherent.reform.presentation.ui.UiScope;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.definition.DocumentId;
+import design.inherent.re_form.owner.OwnerContext;
+import design.inherent.re_form.owner.PolicyRefusal;
+import design.inherent.re_form.presentation.ViewStateKey;
+import design.inherent.re_form.presentation.ui.UiLimits;
+import design.inherent.re_form.presentation.ui.UiObservation;
+import design.inherent.re_form.presentation.ui.UiScope;
+import design.inherent.re_form.value.ValueTypes;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 

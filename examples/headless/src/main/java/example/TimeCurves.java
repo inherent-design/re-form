@@ -1,9 +1,9 @@
 package example;
 
-import design.inherent.reform.authoring.ExactTime;
-import design.inherent.reform.authoring.Parameter;
-import design.inherent.reform.authoring.TimeCurve;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.authoring.ExactTime;
+import design.inherent.re_form.authoring.Parameter;
+import design.inherent.re_form.authoring.TimeCurve;
+import design.inherent.re_form.value.ValueTypes;
 import java.util.List;
 import java.util.Set;
 

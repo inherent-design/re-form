@@ -1,6 +1,6 @@
 # Security reporting
 
-Report vulnerabilities through [GitHub private vulnerability reporting](https://github.com/inherent-design/reform/security/advisories/new). Include the artifact checksum, source revision, Minecraft/loader target, reproduction, affected data or authority boundary, and expected behavior. Keep credentials, player data, and exploit details out of public issues.
+Report vulnerabilities through [GitHub private vulnerability reporting](https://github.com/inherent-design/re-form/security/advisories/new). Include the artifact checksum, source revision, Minecraft/loader target, reproduction, affected data or authority boundary, and expected behavior. Keep credentials, player data, and exploit details out of public issues.
 
 Use the [target configuration](docs/development/platform-targets.md) and [verification record](docs/development/verification.md) to identify supported inputs and actual checked scope. A fix needs qualification at the affected library and native boundaries.
 

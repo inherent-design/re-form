@@ -1,10 +1,10 @@
 # Native client bindings
 
-Portable client APIs use `design.inherent.reform.minecraft.client`. A `ClientRegistration` binds them to the actual owning loader container, configuration root, setup callback, command source and menu entry. It supplies no configuration schema, serializer, gameplay authority or settings override layer.
+Portable client APIs use `design.inherent.re_form.minecraft.client`. A `ClientRegistration` binds them to the actual owning loader container, configuration root, setup callback, command source and menu entry. It supplies no configuration schema, serializer, gameplay authority or settings override layer.
 
-NeoForge consumers create `NeoForgeClientRegistration.of(modBus, container)` from `design.inherent.reform.neoforge.client`. Fabric consumers create `FabricClientRegistration.of(container)` from `design.inherent.reform.fabric.client`, using their actual Fabric Loader container. Construct these on the physical client before native setup. The Fabric binding checks that its supplied container is the actual registered instance. Neither binding selects itself from foreign classes; Connector cannot cause a second bootstrap.
+NeoForge consumers create `NeoForgeClientRegistration.of(modBus, container)` from `design.inherent.re_form.neoforge.client`. Fabric consumers create `FabricClientRegistration.of(container)` from `design.inherent.re_form.fabric.client`, using their actual Fabric Loader container. Construct these on the physical client before native setup. The Fabric binding checks that its supplied container is the actual registered instance. Neither binding selects itself from foreign classes; Connector cannot cause a second bootstrap.
 
-Pass the registration to the ordinary client factories. [ClientExample](../../examples/native/src/main/java/example/reform/ClientExample.java) supplies complete construction, imports, and the actual host/service bindings.
+Pass the registration to the ordinary client factories. [ClientExample](../../examples/native/src/main/java/example/re_form/ClientExample.java) supplies complete construction, imports, and the actual host/service bindings.
 
 Factory calls register bounded metadata. They perform no source IO, register no keys and invent no effective values. [Client files](client-files.md) owns file formats, initialization and application semantics; [native keys](native-keys.md) owns actual Controls persistence. Caller-owned backends remain usable through the same form and operation APIs.
 
@@ -48,7 +48,7 @@ An admitted asynchronous command may finish after the chat frame closes. Retaine
 
 ## Optional menus and composition
 
-NeoForge uses the actual `IConfigScreenFactory` extension and refuses replacing an existing factory. Fabric's optional `ReformModMenu` entry supplies registered consumer factories through Mod Menu's provided-factory API. Mod Menu is compile-only, with separate game-specific pins, and is not required on a client or server. Without it, consumers can open `screen` or compose `ClientForm` through another native entry point.
+NeoForge uses the actual `IConfigScreenFactory` extension and refuses replacing an existing factory. Fabric's optional `ReFormModMenu` entry supplies registered consumer factories through Mod Menu's provided-factory API. Mod Menu is compile-only, with separate game-specific pins, and is not required on a client or server. Without it, consumers can open `screen` or compose `ClientForm` through another native entry point.
 
 A consumer that declares its own Mod Menu entry point must compose re:form through that entry instead of calling `registerMenu`. The Fabric binding refuses that competing ownership by inspecting lazy entry-point providers without instantiating their optional API classes. Duplicate re:form menu declarations also refuse replacement. Menu declarations are bounded, and none is installed for re:form's own library identity.
 
@@ -68,7 +68,7 @@ Preserve both native key identities. The 1.21.1 callback supplies key, scancode 
 
 ## Source migration and updates
 
-From 0.1.0, move portable client imports from `design.inherent.reform.neoforge.client` to `design.inherent.reform.minecraft.client`. Replace the mod-bus/container pair on file/key factories with the explicit registration. Direct command composition supplies its native source binding. `IntegratedSettings` and server file/command services also use the neutral namespace. Server file factories take `ServerRegistration`; native NeoForge registrations use `NeoForgeServerSettings` over that same lifetime. Native `ClientRegisteredSettings` and registered-config APIs remain NeoForge-specific. Native key modifiers project into `KeyBindingOptions.Modifier`; converting to a NeoForge enum belongs only at an explicit native boundary.
+From 0.1.0, move portable client imports from `design.inherent.re_form.neoforge.client` to `design.inherent.re_form.minecraft.client`. Replace the mod-bus/container pair on file/key factories with the explicit registration. Direct command composition supplies its native source binding. `IntegratedSettings` and server file/command services also use the neutral namespace. Server file factories take `ServerRegistration`; native NeoForge registrations use `NeoForgeServerSettings` over that same lifetime. Native `ClientRegisteredSettings` and registered-config APIs remain NeoForge-specific. Native key modifiers project into `KeyBindingOptions.Modifier`; converting to a NeoForge enum belongs only at an explicit native boundary.
 
 These source changes do not rename files, document IDs, settings keys, translation keys or saved representations. Published 0.1.0 artifacts and examples remain available under their immutable tag and coordinates.
 

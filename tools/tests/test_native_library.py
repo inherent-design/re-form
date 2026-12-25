@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class NativeLibrarySelection(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix="reform-native-selection-")
+        temporary = tempfile.TemporaryDirectory(prefix="re-form-native-selection-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         shutil.copytree(ROOT / "gradle", self.root / "gradle",
@@ -21,15 +21,15 @@ class NativeLibrarySelection(unittest.TestCase):
         self.product = self.root / "neoforge-1_21_1/build"
         selected = self.product / "publications/mavenJava/pom-default.xml"
         selected.parent.mkdir(parents=True)
-        self.pom = '<project xmlns="http://maven.apache.org/POM/4.0.0"><groupId>design.inherent</groupId><artifactId>reform-neoforge-1.21.1</artifactId><version>0.2.0-dev.11</version></project>'
+        self.pom = '<project xmlns="http://maven.apache.org/POM/4.0.0"><groupId>design.inherent</groupId><artifactId>re-form-neoforge-1.21.1</artifactId><version>0.2.0-dev.11</version></project>'
         selected.write_text(self.pom)
-        self.staging = self.root / "build/repository/design/inherent/reform-neoforge-1.21.1/0.2.0-dev.11"
+        self.staging = self.root / "build/repository/design/inherent/re-form-neoforge-1.21.1/0.2.0-dev.11"
         self.staging.mkdir(parents=True)
-        self.staged_pom = self.staging / "reform-neoforge-1.21.1-0.2.0-dev.11.pom"
+        self.staged_pom = self.staging / "re-form-neoforge-1.21.1-0.2.0-dev.11.pom"
         self.staged_pom.write_text(self.pom)
-        self.staged_jar = self.staging / "reform-neoforge-1.21.1-0.2.0-dev.11.jar"
+        self.staged_jar = self.staging / "re-form-neoforge-1.21.1-0.2.0-dev.11.jar"
         self.staged_jar.write_bytes(b"candidate-selection fixture")
-        jar = self.product / "libs/reform-0.2.0-dev.11-mc1.21.1-neoforge.jar"
+        jar = self.product / "libs/re-form-0.2.0-dev.11-mc1.21.1-neoforge.jar"
         jar.parent.mkdir(parents=True)
         jar.write_bytes(self.staged_jar.read_bytes())
 
@@ -56,7 +56,7 @@ class NativeLibrarySelection(unittest.TestCase):
             select_library(self.root, "neoforge-1_21_1", "0.2.0-SNAPSHOT")
 
     def test_staged_loader_identity_must_match(self):
-        self.staged_pom.write_text(self.pom.replace("reform-neoforge-1.21.1", "reform-fabric-1.21.1"))
+        self.staged_pom.write_text(self.pom.replace("re-form-neoforge-1.21.1", "re-form-fabric-1.21.1"))
         with self.assertRaisesRegex(ValueError, "identity differs"):
             select_library(self.root, "neoforge-1_21_1")
 

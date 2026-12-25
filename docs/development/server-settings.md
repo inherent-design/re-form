@@ -1,6 +1,6 @@
 # Server settings
 
-`design.inherent.reform.minecraft.configuration.ServerSettings.forServer(server)` binds the actual running `MinecraftServer` on its native thread. It supplies a server lifetime, shared bounded workers and explicit document factories without client classes or a process-global active value. Call it from an admitted server lifecycle callback; mod-constructor metadata and native server initialization are different boundaries. [Native registered settings](native-settings.md) and [owners](owners.md) retain their backend contracts.
+`design.inherent.re_form.minecraft.configuration.ServerSettings.forServer(server)` binds the actual running `MinecraftServer` on its native thread. It supplies a server lifetime, shared bounded workers and explicit document factories without client classes or a process-global active value. Call it from an admitted server lifecycle callback; mod-constructor metadata and native server initialization are different boundaries. [Native registered settings](native-settings.md) and [owners](owners.md) retain their backend contracts.
 
 ## Bind an actual source
 
@@ -50,7 +50,7 @@ A draft revision describes the client editor. A source observation or receipt re
 
 ## Native server commands
 
-In the loader's native command-registration callback, add `design.inherent.reform.minecraft.configuration.ServerPolicyCommands.branch(literal, definition)` for the actual declared file policy. NeoForge's `configuration.ServerPolicyCommands.registeredBranch(literal, documentId)` remains a convenience over its real native config provider. Register documents separately on server startup. These branches resolve registrations from the command's current server, so a dispatcher built before registration or rebuilt after data reload can use the current source. The library chooses no root. The two-argument factories use operator level two. The overloads let an addon choose one level for both reading and writing.
+In the loader's native command-registration callback, add `design.inherent.re_form.minecraft.configuration.ServerPolicyCommands.branch(literal, definition)` for the actual declared file policy. NeoForge's `configuration.ServerPolicyCommands.registeredBranch(literal, documentId)` remains a convenience over its real native config provider. Register documents separately on server startup. These branches resolve registrations from the command's current server, so a dispatcher built before registration or rebuilt after data reload can use the current source. The library chooses no root. The two-argument factories use operator level two. The overloads let an addon choose one level for both reading and writing.
 
 The native console and each current player have separate drafts held under the document's existing bounds. Commands share the generated form's typed validation, comparison, export and persistence services. A draft opened through commands is independent of a draft opened through the integrated form. Saves meet at the same owner and source revision checks. Lowered command permission and foreign feedback sources cannot inherit an existing editor's authority.
 
@@ -64,4 +64,4 @@ Each server lazily supplies two daemon workers, a 256-task queue and thirty-seco
 
 Explicit scope closure invalidates its documents, handles and editors. A deliberate replacement scope for the same still-running server starts with no inherited bindings and cannot revive old access. Normal native stopping prevents new binding. A stopped world never falls back to another server's handle or installation defaults.
 
-The ordinary server example selects a world-root JSON policy and an actual registered SERVER TOML config using the shared executor and lifetime. Native server commands work with re:form absent on a TCP client. Permission checks and retained status run on the actual server. [Server example](../../examples/native/src/main/java/example/reform/ServerPolicyExample.java), [verification](verification.md#qualification-scope).
+The ordinary server example selects a world-root JSON policy and an actual registered SERVER TOML config using the shared executor and lifetime. Native server commands work with re:form absent on a TCP client. Permission checks and retained status run on the actual server. [Server example](../../examples/native/src/main/java/example/re_form/ServerPolicyExample.java), [verification](verification.md#qualification-scope).

@@ -30,7 +30,7 @@ The focused tests cover redaction, immutable results, unchanged source/evaluatio
 
 ### Opt-in native inspection panel
 
-The API supplies `ClientUiInspector.component()` and an `Options` overload. Mount it explicitly as a separate semantic contribution. [PlatformInspectionChecks](../../examples/platform/src/main/java/example/reform/platform/PlatformInspectionChecks.java) gives a caller-owned inspector mount its own measured bounds and an existing target mount. It supplies the complete construction and host/service bindings.
+The API supplies `ClientUiInspector.component()` and an `Options` overload. Mount it explicitly as a separate semantic contribution. [PlatformInspectionChecks](../../examples/platform/src/main/java/example/re_form/platform/PlatformInspectionChecks.java) gives a caller-owned inspector mount its own measured bounds and an existing target mount. It supplies the complete construction and host/service bindings.
 
 Keep the normal mount lifecycle: add that stable child to the actual native screen, update outside paint, reflow its measured bounds, and close it with its owner. A capture target may instead delegate to the original `editor.form().componentInspection(formTarget, limits)` or `workflow.componentInspection(destination, limits)`. It must use an already existing supported target; it must not open a source or component to satisfy inspection. Capturing a subtree that contains the inspector itself refuses. The guarded `originContains(scope)` query uses actual ancestry rather than numeric identities, including when traversal omits a descendant.
 

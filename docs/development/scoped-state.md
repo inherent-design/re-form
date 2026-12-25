@@ -1,6 +1,6 @@
 # Scoped presentation state
 
-re:form provides a bounded presentation-state kernel in `design.inherent.reform.presentation.ui`. It can borrow an existing `OwnerContext` directly or open through `ClientViewContext.openScope(UiLimits)`. Neither entry creates a document, editing actor, workspace, worker pool, file, or graphics device. The caller's actual thread and lifetime checks remain authoritative.
+re:form provides a bounded presentation-state kernel in `design.inherent.re_form.presentation.ui`. It can borrow an existing `OwnerContext` directly or open through `ClientViewContext.openScope(UiLimits)`. Neither entry creates a document, editing actor, workspace, worker pool, file, or graphics device. The caller's actual thread and lifetime checks remain authoritative.
 
 This page owns the state/lifetime contracts. The implemented [mounted components](components.md), owner-backed field bindings, and shared picker surfaces build on this kernel; the [catalog](component-catalog.md) describes the complete API surface. The [semantic design](../design/semantic-ui/README.md) explains the implemented architecture and its ownership decisions. Source compilation and headless tests do not establish native input or rendering qualification.
 

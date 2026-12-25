@@ -1,20 +1,20 @@
 package example;
 
-import design.inherent.reform.definition.DocumentId;
-import design.inherent.reform.definition.FieldKey;
-import design.inherent.reform.definition.FieldPath;
-import design.inherent.reform.definition.RecordType;
-import design.inherent.reform.definition.Schema;
-import design.inherent.reform.edit.DraftLimits;
-import design.inherent.reform.edit.DraftNode;
-import design.inherent.reform.edit.DraftTree;
-import design.inherent.reform.serialization.JsonInput;
-import design.inherent.reform.serialization.JsonLimits;
-import design.inherent.reform.storage.JsonStore;
-import design.inherent.reform.storage.OwnedFile;
-import design.inherent.reform.storage.StorageBinding;
-import design.inherent.reform.value.TaggedType;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.definition.DocumentId;
+import design.inherent.re_form.definition.FieldKey;
+import design.inherent.re_form.definition.FieldPath;
+import design.inherent.re_form.definition.RecordType;
+import design.inherent.re_form.definition.Schema;
+import design.inherent.re_form.edit.DraftLimits;
+import design.inherent.re_form.edit.DraftNode;
+import design.inherent.re_form.edit.DraftTree;
+import design.inherent.re_form.serialization.JsonInput;
+import design.inherent.re_form.serialization.JsonLimits;
+import design.inherent.re_form.storage.JsonStore;
+import design.inherent.re_form.storage.OwnedFile;
+import design.inherent.re_form.storage.StorageBinding;
+import design.inherent.re_form.value.TaggedType;
+import design.inherent.re_form.value.ValueTypes;
 import java.nio.file.Files;
 
 /** Registered variants, retained inactive input and selected-only file persistence. */
@@ -42,7 +42,7 @@ final class TaggedEditing {
     var definition =
         Schema.<Mode>of(DocumentId.parse("example:tagged"), 1, type, () -> new Fixed(4));
     var json = new JsonLimits(8192, 32, 1024, 512, 64, 1024);
-    var root = Files.createTempDirectory("reform-public-tagged-");
+    var root = Files.createTempDirectory("re-form-public-tagged-");
     try {
       var path = root.resolve("prefs.json");
       Files.writeString(path, "{\"kind\":\"fixed\",\"settings\":{\"count\":4}}");

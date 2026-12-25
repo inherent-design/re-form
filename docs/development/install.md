@@ -2,7 +2,7 @@
 
 Use one combined artifact for your exact Minecraft and loader target. A mod author needs the target's runtime Java and build tooling; [contributor setup](../../CONTRIBUTING.md#set-up-a-checkout) is only for working on re:form itself.
 
-The canonical schema, host, and catalogue APIs begin in the **0.7 family**; explicit preview presentation and section selection require **0.8**. Use the source tag matching the artifact, and select a release containing the APIs you use; [verification](verification.md#current-published-coverage) records public availability. Unpublished trials require an exact reviewed candidate and an explicitly selected repository, as described below.
+This branch targets the 0.10 development line. [Migrate existing integrations](../publishing.md#migrate-from-091) before using its starter projects. Use the source tag matching the artifact, and select a release containing the APIs you use; [verification](verification.md#current-published-coverage) records public availability. Unpublished trials require an exact reviewed candidate and an explicitly selected repository, as described below.
 
 Generate the source projects with Python 3.11 or newer. Launch their Gradle wrapper with JDK 25; the generated build selects Java 21 or 25 for its target. Install the selected toolchain or allow Gradle to provision it before building. These launcher and generator requirements are separate from the installed game's runtime Java.
 
@@ -13,20 +13,20 @@ The [author starters](../../examples/starter/README.md) generate complete projec
 - [Settings menu](getting-started.md): a schema, one source owner, editable drafts, validation, history, and Save.
 - [Standalone screen](first-screen.md): local state and components, with no settings document or file.
 
-| Target directory  | Maven module                             | Runtime Java | Library dependency configuration           |
-| ----------------- | ---------------------------------------- | ------------ | ------------------------------------------ |
-| `neoforge-1_21_1` | `design.inherent:reform-neoforge-1.21.1` | 21           | `implementation`                           |
-| `fabric-1_21_1`   | `design.inherent:reform-fabric-1.21.1`   | 21           | `modImplementation` with official mappings |
-| `neoforge-26_3`   | `design.inherent:reform-neoforge-26.3`   | 25           | `implementation`                           |
-| `fabric-26_3`     | `design.inherent:reform-fabric-26.3`     | 25           | `implementation` without legacy remapping  |
+| Target directory  | Maven module                              | Runtime Java | Library dependency configuration           |
+| ----------------- | ----------------------------------------- | ------------ | ------------------------------------------ |
+| `neoforge-1_21_1` | `design.inherent:re-form-neoforge-1.21.1` | 21           | `implementation`                           |
+| `fabric-1_21_1`   | `design.inherent:re-form-fabric-1.21.1`   | 21           | `modImplementation` with official mappings |
+| `neoforge-26_3`   | `design.inherent:re-form-neoforge-26.3`   | 25           | `implementation`                           |
+| `fabric-26_3`     | `design.inherent:re-form-fabric-26.3`     | 25           | `implementation` without legacy remapping  |
 
 [Native targets](platform-targets.md) owns exact game, loader, and plugin inputs. Do not copy another game's mapping/dependency configuration unchanged. The generator owns these differences; it is preferable to maintaining separate handwritten setup recipes.
 
 ## Resolve an artifact
 
-Set the exact available version in the starter's `gradle.properties`. The generated build uses the [release asset repository](../publishing.md#consumer-resolution) exclusively for the selected module, with no local fallback. Minecraft supplies DFU and Gson. The combined installed mod is named `reform-<version>-mc<game>-<loader>.jar`; do not also install a core JAR or another target variant.
+Set the exact available version in the starter's `gradle.properties`. The generated build uses the [release asset repository](../publishing.md#consumer-resolution) exclusively for the selected module, with no local fallback. Minecraft supplies DFU and Gson. The combined installed mod is named `re-form-<version>-mc<game>-<loader>.jar`; do not also install a core JAR or another target variant.
 
-An unpublished, immutable development candidate can use an explicitly supplied `-Preform_repository=/absolute/path/to/repository`. This is a normal Maven repository selection, not proof of public availability. Retain its reviewed runtime/source identities. Remove that selection for a public-only build.
+An unpublished, immutable development candidate can use an explicitly supplied `-Pre_form_repository=/absolute/path/to/repository`. This is a normal Maven repository selection, not proof of public availability. Retain its reviewed runtime/source identities. Remove that selection for a public-only build.
 
 The starter declares the exact selected runtime coordinate. For a broader installed window, review the actual API floor, upper incompatible family, qualifier guard, and exclusions under [runtime admission](runtime-admission.md). A numeric loader interval may also admit development qualifiers; a stable-family policy needs its own reviewed qualifier guard. An admitted update is an attempt, not another tested version.
 

@@ -1,19 +1,19 @@
 package example;
 
-import design.inherent.reform.definition.DocumentId;
-import design.inherent.reform.definition.FieldKey;
-import design.inherent.reform.definition.FieldPath;
-import design.inherent.reform.definition.RecordType;
-import design.inherent.reform.definition.Schema;
-import design.inherent.reform.edit.DraftLimits;
-import design.inherent.reform.edit.DraftNode;
-import design.inherent.reform.serialization.JsonInput;
-import design.inherent.reform.serialization.JsonLimits;
-import design.inherent.reform.storage.JsonStore;
-import design.inherent.reform.storage.OwnedFile;
-import design.inherent.reform.storage.StorageBinding;
-import design.inherent.reform.value.ValueShape;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.definition.DocumentId;
+import design.inherent.re_form.definition.FieldKey;
+import design.inherent.re_form.definition.FieldPath;
+import design.inherent.re_form.definition.RecordType;
+import design.inherent.re_form.definition.Schema;
+import design.inherent.re_form.edit.DraftLimits;
+import design.inherent.re_form.edit.DraftNode;
+import design.inherent.re_form.serialization.JsonInput;
+import design.inherent.re_form.serialization.JsonLimits;
+import design.inherent.re_form.storage.JsonStore;
+import design.inherent.re_form.storage.OwnedFile;
+import design.inherent.re_form.storage.StorageBinding;
+import design.inherent.re_form.value.ValueShape;
+import design.inherent.re_form.value.ValueTypes;
 import java.nio.file.Files;
 import java.util.Optional;
 
@@ -37,7 +37,7 @@ final class OptionalEditing {
         Schema.of(
             DocumentId.parse("example:optional"), 1, type, () -> new Profile(Optional.empty()));
     var json = new JsonLimits(8192, 32, 1024, 512, 64, 1024);
-    var root = Files.createTempDirectory("reform-public-optional-");
+    var root = Files.createTempDirectory("re-form-public-optional-");
     try {
       var path = root.resolve("prefs.json");
       Files.writeString(path, "{}");

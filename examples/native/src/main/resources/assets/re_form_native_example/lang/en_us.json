@@ -1,0 +1,9 @@
+{
+  "re_form_native_example:settings/collections/fields/tones/choices/CAFE": "CAFÉ",
+  "key.re_form_native_example.primary": "Example primary action",
+  "key.re_form_native_example.secondary": "Example secondary action",
+  "re_form_native_example:settings/native_keys/fields/key.re_form_native_example.primary": "Primary action",
+  "re_form_native_example:settings/native_keys/fields/key.re_form_native_example.secondary": "Secondary action",
+  "re_form_native_example:settings/catalog/fields/global/minimum": "Lower global limit",
+  "re_form_native_example:settings/catalog/fields/global/minimum.help": "Example minimum threshold for authored profiles"
+}

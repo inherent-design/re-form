@@ -2,6 +2,8 @@
 
 Provider promotion copies inspected GitHub release files to the configured services. It reuses those bytes without building the project or editing project pages. [Publishing](../publishing.md) covers the checked artifacts and GitHub draft that precede this operation.
 
+The `re-form-v2` profile checks the repository, mod ID, and asset prefix together. Use it for renamed builds. The explicit pre-manifest exception retains the original filenames for v0.6.2. Earlier common manifests through 0.9.1 describe a different project identity. Preserve those release receipts and reconcile them separately before considering any retry. Never rename a published asset or widen the legacy exception to force a match.
+
 ## Inspect a published release
 
 From the repository root, set `TAG` to the existing published tag you intend to inspect. Replace `<version>` before running these commands:

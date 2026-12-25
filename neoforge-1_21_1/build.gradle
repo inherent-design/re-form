@@ -12,7 +12,7 @@ def nativeProbeEnabled = providers.gradleProperty('nativeProbe').map { it.toBool
 
 neoForge {
     if (nativeProbeEnabled) {
-        mods { reform_native_probe { sourceSet sourceSets.nativeProbe } }
+        mods { re_form_native_probe { sourceSet sourceSets.nativeProbe } }
         runs {
             nativeProbeServer {
                 server()
@@ -27,7 +27,7 @@ neoForge {
 tasks.register('nativeProbeJar', Jar) {
     group = 'verification'
     description = 'Build the opt-in, non-distributed native settings fixture.'
-    archiveFileName = 'reform-native-probe.jar'
+    archiveFileName = 're-form-native-probe.jar'
     from sourceSets.nativeProbe.output
 }
 tasks.named('check') { dependsOn 'nativeProbeClasses' }
@@ -38,7 +38,7 @@ tasks.register('nativeCameraRegression', JavaExec) {
     description = 'Compare native camera transforms with the shared projection without starting a client.'
     dependsOn 'nativeProbeClasses'
     classpath = sourceSets.nativeProbe.runtimeClasspath + project(':core').sourceSets.main.output
-    mainClass = 'design.inherent.reform.minecraft.client.NativeCameraRegression'
+    mainClass = 'design.inherent.re_form.minecraft.client.NativeCameraRegression'
     workingDir = layout.buildDirectory.dir('native-camera-regression').get().asFile
     doFirst { workingDir.mkdirs() }
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
@@ -50,7 +50,7 @@ tasks.register('nativeRecipePolicyRegression', JavaExec) {
     description = 'Check optional-viewer readiness without a client or a foreign API.'
     dependsOn 'nativeProbeClasses'
     classpath = sourceSets.nativeProbe.runtimeClasspath + project(':core').sourceSets.main.output
-    mainClass = 'design.inherent.reform.minecraft.client.NativeRecipePolicyRegression'
+    mainClass = 'design.inherent.re_form.minecraft.client.NativeRecipePolicyRegression'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 tasks.named('check') { dependsOn 'nativeRecipePolicyRegression' }

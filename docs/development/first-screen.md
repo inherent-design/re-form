@@ -6,7 +6,7 @@ Use components and local state without a settings document, source file, or edit
 
 Generate the [author starter](../../examples/starter/README.md) with `--path screen` after [installation](install.md), and build the appropriate target project. Run `runClient`, join a disposable world, and enter `/examplescreen`. The command closes chat, checks the captured source on the next client tick, and opens the managed screen once. It does not create a preferences document to obtain a host.
 
-[ScreenExample.java](../../examples/starter/src/main/java/example/reform/ScreenExample.java) is the complete screen source. [ScreenClient.java](../../examples/starter/src/main/java/example/reform/ScreenClient.java) supplies the independent entry point, and [ExampleCommands.java](../../examples/starter/src/main/java/example/reform/ExampleCommands.java) supplies guarded next-tick command opening. This generated path omits the settings schema and registration sources entirely. Its native configuration entry returns the managed screen; it does not also call `open()`.
+[ScreenExample.java](../../examples/starter/src/main/java/example/re_form/ScreenExample.java) is the complete screen source. [ScreenClient.java](../../examples/starter/src/main/java/example/re_form/ScreenClient.java) supplies the independent entry point, and [ExampleCommands.java](../../examples/starter/src/main/java/example/re_form/ExampleCommands.java) supplies guarded next-tick command opening. This generated path omits the settings schema and registration sources entirely. Its native configuration entry returns the managed screen; it does not also call `open()`.
 
 ## Declare a body
 

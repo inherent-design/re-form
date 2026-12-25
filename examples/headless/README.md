@@ -1,6 +1,6 @@
 # Public headless examples
 
-This independent application uses the neutral API packaged in each `design.inherent:reform-<loader>-<minecraft>` artifact. It has no library source-set dependency and runs without Minecraft, NeoForge, or Fabric Loader classes. Use it to learn value definitions, editing, file ownership, and neutral interaction models.
+This independent application uses the neutral API packaged in each `design.inherent:re-form-<loader>-<minecraft>` artifact. It has no library source-set dependency and runs without Minecraft, NeoForge, or Fabric Loader classes. Use it to learn value definitions, editing, file ownership, and neutral interaction models.
 
 ## Build and run the checks
 

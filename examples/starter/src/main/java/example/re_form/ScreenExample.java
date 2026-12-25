@@ -1,0 +1,87 @@
+package example.re_form;
+
+import design.inherent.re_form.definition.DocumentId;
+import design.inherent.re_form.minecraft.client.ClientReForm;
+import design.inherent.re_form.minecraft.client.ManagedScreen;
+import design.inherent.re_form.minecraft.client.ui.SubjectForms;
+import design.inherent.re_form.minecraft.client.ui.UiBody;
+import design.inherent.re_form.minecraft.client.ui.UiText;
+import design.inherent.re_form.minecraft.client.ui.Views;
+import design.inherent.re_form.presentation.ui.*;
+import design.inherent.re_form.value.ValueTypes;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** A screen without a document, file, or settings editor. */
+public final class ScreenExample {
+  public static ManagedScreen create(ClientReForm client, Screen parent) {
+    var host = new ManagedScreen[1];
+    UiBody body =
+        scope -> {
+          var enabled =
+              SubjectForms.of(
+                  scope,
+                  DocumentId.parse("re_form_example:screen_state"),
+                  ValueTypes.bool(),
+                  false,
+                  List.of(
+                      new SubjectForms.Toggle<Boolean>(
+                          "enabled",
+                          UiText.of(Component.translatable("example.screen.enabled")),
+                          UiText.of(Component.translatable("example.screen.enabled.help")),
+                          new UiLens<>(value -> value, (before, value) -> value))));
+          return Views.column(
+              "content",
+              enabled.content(),
+              Views.text(
+                  "state",
+                  UiText.of(Component.translatable("example.screen.state")),
+                  UiText.from(
+                      enabled.value(),
+                      value ->
+                          Component.translatable(
+                              value ? "example.screen.on" : "example.screen.off"))),
+              Views.action(
+                  "child",
+                  Component.translatable("example.screen.child"),
+                  command(
+                      () ->
+                          host[0].openChild(
+                              ignored ->
+                                  client
+                                      .screens()
+                                      .create(
+                                          host[0].screen(),
+                                          Component.translatable("example.screen.child"),
+                                          childScope ->
+                                              Views.text(
+                                                  "help",
+                                                  Component.translatable("example.screen.child"),
+                                                  Component.translatable(
+                                                      "example.screen.child.help")))
+                                      .screen()))));
+        };
+    host[0] = client.screens().create(parent, Component.translatable("example.screen.title"), body);
+    return host[0];
+  }
+
+  private static UiCommand<Void> command(Supplier<UiActionResult> action) {
+    return new UiCommand<>() {
+      public List<UiRead<?>> dependencies() {
+        return List.of();
+      }
+
+      public UiAvailability availability() {
+        return UiAvailability.READY;
+      }
+
+      public UiActionResult invoke(Void ignored) {
+        return action.get();
+      }
+    };
+  }
+
+  private ScreenExample() {}
+}

@@ -52,7 +52,7 @@ class NativeConsoleProbeTests(unittest.TestCase):
         result = {"exitCode": 0, "termination": None, "nativeConsole": {"status": "PASS"},
                   "nativeProcessExit": {"status": "EXPORTED", "exitCode": 0}}
         self.assertTrue(successful_boot(result, []))
-        self.assertFalse(successful_boot(result, ["config/reform/preferences.json"]))
+        self.assertFalse(successful_boot(result, ["config/re_form/preferences.json"]))
 
     def test_bare_qualification_requires_this_native_exit_not_just_the_wrapper(self):
         base = {"exitCode": 0, "termination": None, "nativeConsole": {"status": "PASS"}}

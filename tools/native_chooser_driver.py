@@ -129,7 +129,7 @@ def run(timeout, target=None, boots=1, manual_input=False):
     prepare_ax_driver()
     print(json.dumps({"input": "manual-assisted" if manual_input else "automated"}), flush=True)
     while time.monotonic() < end:
-        marker = FIXTURE / ".reform-form-fixture.json"
+        marker = FIXTURE / ".re-form-form-fixture.json"
         request = FIXTURE / "native-chooser-request.json"
         if not marker.is_file() or not request.is_file():
             if token is not None:

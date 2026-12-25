@@ -1,18 +1,18 @@
 package example;
 
-import design.inherent.reform.definition.DocumentId;
-import design.inherent.reform.definition.FieldKey;
-import design.inherent.reform.definition.FieldPath;
-import design.inherent.reform.definition.RecordType;
-import design.inherent.reform.definition.Schema;
-import design.inherent.reform.edit.DraftEdit;
-import design.inherent.reform.edit.DraftLimits;
-import design.inherent.reform.edit.DraftNode;
-import design.inherent.reform.edit.EditSession;
-import design.inherent.reform.serialization.JsonLimits;
-import design.inherent.reform.value.ValueShape;
-import design.inherent.reform.value.ValueType;
-import design.inherent.reform.value.ValueTypes;
+import design.inherent.re_form.definition.DocumentId;
+import design.inherent.re_form.definition.FieldKey;
+import design.inherent.re_form.definition.FieldPath;
+import design.inherent.re_form.definition.RecordType;
+import design.inherent.re_form.definition.Schema;
+import design.inherent.re_form.edit.DraftEdit;
+import design.inherent.re_form.edit.DraftLimits;
+import design.inherent.re_form.edit.DraftNode;
+import design.inherent.re_form.edit.EditSession;
+import design.inherent.re_form.serialization.JsonLimits;
+import design.inherent.re_form.value.ValueShape;
+import design.inherent.re_form.value.ValueType;
+import design.inherent.re_form.value.ValueTypes;
 import java.util.UUID;
 
 /** Exact JSON input for a declared custom value through the packaged draft/history API. */
